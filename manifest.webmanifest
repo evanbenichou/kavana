@@ -1,6 +1,10 @@
 {
   "id": "/kavana/",
   "name": "Kavana",
+  "short_name": "Kavana",
+  "description": "Siddour en français, horaires, mitsvot et calendrier juif. Prototype en test.",
+  "lang": "fr",
+  "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -183,10 +183,22 @@ export function objectifAtteint(n, suivi, objectif, israel) {
   const saint = estJourSaint(n, israel);
   let ok;
   if (objectif === 'minha') ok = Boolean(jour.minha);
-  else if (objectif === 'tefilines') ok = Boolean(jour.chaharit); // en attendant l'écran Mitsvot
+  else if (objectif === 'tefilines') ok = Boolean(jour.tefilines || (jour.chaharit && n < TEFILINES_NOTEES));
   else if (objectif === 'trois') ok = saint ? nb === 3 : prieresACocher(n, israel).every((p) => jour[p]);
   else ok = nb >= 1;
-  return ok ? true : (saint ? null : false);
+  // ’Hol Hamoed, l'usage des téfilines change selon les communautés : ces jours ne cassent rien non plus
+  const neutre = saint || (objectif === 'tefilines' && fetesDuJour(n, israel).some((f) => f.type === 'hol-hamoed'));
+  return ok ? true : (neutre ? null : false);
+}
+
+/** Avant ce jour, l'appli suivait les téfilines avec Cha'harit : les séries déjà commencées continuent */
+const TEFILINES_NOTEES = jourAbsolu({ a: 2026, m: 12, j: 28 });
+
+/** Suivi des prières complété par les téfilines notées dans l'onglet Mitsvot, pour l'objectif et la série */
+export function avecTefilines(suivi, mitsvot) {
+  const complet = { ...suivi };
+  for (const [jour, notees] of Object.entries(mitsvot)) if (notees.tefilines) complet[jour] = { ...suivi[jour], tefilines: true };
+  return complet;
 }
 
 /** Nombre de jours de suite où l'objectif est atteint (aujourd'hui ne casse rien tant qu'il n'est pas fini) */

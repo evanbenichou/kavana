@@ -36,7 +36,10 @@
   input { font: inherit; }
   input[type="search"] { -webkit-appearance: none; appearance: none; }
   input[type="search"]::-webkit-search-cancel-button { display: none; }
-  input[type="datetime-local"] { -webkit-appearance: none; appearance: none; min-height: 1.5em; text-align: left; }
+  input[type="datetime-local"], input[type="date"] { -webkit-appearance: none; appearance: none; min-height: 1.5em; text-align: left; }
+  input::-webkit-date-and-time-value { text-align: left; }
+  select { -webkit-appearance: none; appearance: none; color: inherit; font: inherit; text-overflow: ellipsis; }
+  option { background: var(--color-encre); color: var(--color-ivoire); }
 }
 
 @layer components {
@@ -86,7 +89,7 @@
   .version-active > :first-child { color: var(--color-nuit); }
 
   .ligne-ville { display: flex; width: 100%; min-height: 52px; align-items: center; gap: 12px; padding: 6px 4px; text-align: left; border-bottom: 1px solid rgb(245 239 224 / .09); }
-  .etiquette { border-radius: 14px; border: 1px solid rgb(201 162 39 / .5); padding: 3px 12px; font-size: 15px; font-weight: 600; color: var(--color-or-clair); }
+  .etiquette { display: inline-flex; min-height: 36px; align-items: center; gap: 4px; border-radius: 18px; border: 1px solid rgb(201 162 39 / .5); padding: 3px 9px 3px 13px; font-size: 15px; font-weight: 600; line-height: 1.15; text-align: left; color: var(--color-or-clair); }
 
   .notification { display: flex; align-items: center; gap: 13px; padding: 14px 16px; border-radius: 24px; text-align: left; background: rgb(70 66 58 / .62); box-shadow: 0 20px 44px rgb(0 0 0 / .55); animation: descendre .5s cubic-bezier(.2,.9,.3,1.1) .35s both; }
 
@@ -248,6 +251,44 @@
   .favoris::-webkit-scrollbar { display: none; }
   .favori { height: 100%; min-width: 118px; max-width: 200px; padding: 11px 16px; border-radius: 18px; border: 1px solid rgb(201 162 39 / .3); background: #17140E; text-align: left; }
 
+  /* ---------- Mitsvot ---------- */
+  .grille-7 { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); place-items: center; text-align: center; }
+  .bande { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 16px -8px 0; }
+  .bande-jour { display: flex; width: 100%; flex-direction: column; align-items: center; padding: 9px 0 6px; border-radius: 18px; border: 1px solid transparent; transition: background-color .2s; }
+  .bande-actif { border-color: rgb(201 162 39 / .5); background: #211A0C; }
+  .bande-rond { position: relative; display: block; width: min(42px, 11.4vw); height: min(42px, 11.4vw); margin-top: 6px; }
+  .bande-arc { transition: stroke-dasharray .45s ease-out; }
+  .mitsva { display: flex; align-items: center; border-bottom: 1px solid rgb(245 239 224 / .09); }
+  .mitsva:last-child { border-bottom: 0; }
+  .mitsva-coche { display: flex; min-width: 0; min-height: 68px; flex: 1; align-items: center; gap: 14px; padding: 9px 0; text-align: left; }
+  .grain-nouveau { animation: grain .75s cubic-bezier(.2, 1.7, .4, 1); }
+  .grenade-fete .grain-allume { animation: scintille 1.2s ease-in-out 2; }
+  .grenade-fete g:nth-of-type(3n) .grain-allume { animation-delay: .18s; }
+  .grenade-fete g:nth-of-type(3n + 1) .grain-allume { animation-delay: .36s; }
+  .pied-collant { position: sticky; bottom: 0; z-index: 5; margin: 18px -16px -24px; padding: 26px 16px 16px; background: linear-gradient(transparent, var(--color-nuit) 26px); }
+  .case-mois { width: calc(100% - 4px); height: 40px; border-radius: 13px; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .case-mois-ici { box-shadow: inset 0 0 0 1.5px var(--color-or-clair); }
+  .case-mois:disabled { opacity: .35; }
+
+  /* ---------- Calendrier ---------- */
+  .case-jour { display: flex; width: 100%; min-height: 60px; flex-direction: column; align-items: center; padding: 4px 0 3px; border-radius: 15px; border: 1.5px solid transparent; }
+  .case-saint { background: rgb(201 162 39 / .1); }
+  .case-fete { background: rgb(201 162 39 / .32); }
+  .case-choisie { border-color: var(--color-or-clair); }
+  .case-numero { display: grid; min-width: 28px; height: 26px; place-items: center; font-size: 17px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+  .case-ici { border-radius: 13px; background: var(--color-or); color: var(--color-nuit); }
+  .case-he { font-family: var(--font-titre); font-size: 15px; line-height: 1.05; color: var(--color-sable); }
+  .case-signes { display: flex; height: 11px; align-items: center; gap: 3px; }
+  .grille-chabbat { display: grid; grid-template-columns: minmax(0, 1fr) 54px 58px; align-items: center; gap: 10px; text-align: left; font-size: 17px; }
+  .grille-chabbat > :nth-child(n + 2) { text-align: right; }
+  .signe { display: inline-block; width: 6.5px; height: 6.5px; flex: none; }
+  .signe-jour { background: var(--color-or-clair); transform: rotate(45deg); }
+  .signe-jeune { width: 7.5px; height: 7.5px; border-radius: 50%; border: 1.6px solid var(--color-ivoire); }
+  .signe-fete { width: 15px; height: 15px; border-radius: 5px; background: rgb(201 162 39 / .42); }
+  .ligne-fete { display: flex; width: 100%; min-height: 50px; align-items: center; gap: 10px; border-top: 1px solid rgb(201 162 39 / .2); text-align: left; }
+  .fete-he { font-family: var(--font-titre); font-size: 46px; line-height: 1.12; color: var(--color-or); background: linear-gradient(165deg, #FBEDBE 18%, #D3AC38 52%, #93701A 88%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .fete-grand { font-size: clamp(50px, 17vw, 74px); }
+
   .annonce { position: absolute; left: 50%; bottom: 84px; z-index: 50; width: max-content; max-width: calc(100% - 40px); padding: 12px 20px; border-radius: 18px; background: #F0DFAE; color: #1B1505; font-size: 16px; font-weight: 600; line-height: 1.25; text-align: center; opacity: 0; visibility: hidden; transform: translate(-50%, 10px); transition: opacity .2s, transform .2s, visibility .2s; pointer-events: none; }
   .annonce-visible { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
 
@@ -277,6 +318,8 @@
 @keyframes repere { 0%, 45% { background: rgb(201 162 39 / .2); box-shadow: 0 0 0 12px rgb(201 162 39 / .2); } }
 @keyframes repere-flux { 0%, 45% { background: rgb(201 162 39 / .24); } }
 @keyframes minuteur { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes grain { from { transform: scale(.2); filter: brightness(2.2) drop-shadow(0 0 7px #FFE9A8); } 60% { filter: brightness(1.5) drop-shadow(0 0 5px #F6E3A1); } }
+@keyframes scintille { 45% { filter: brightness(1.45); } }
 @keyframes tracer { from { stroke-dashoffset: 26; } to { stroke-dashoffset: 0; } }
 
 .demarrage { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 32px; text-align: center; color: #B8AE98; }

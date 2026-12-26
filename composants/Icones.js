@@ -22,6 +22,8 @@ export const IconeLoupe = trace(['M10.8 17.6a6.8 6.8 0 1 0 0-13.6 6.8 6.8 0 0 0 
 export const IconeLieu = trace(['M12 21c4.3-4.3 6.5-7.7 6.5-10.7a6.5 6.5 0 0 0-13 0C5.5 13.3 7.7 16.7 12 21Z', 'M12 12.7a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8Z']);
 export const IconeHorloge = trace(['M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17Z', 'M12 7.5V12l3 2']);
 export const IconeChevron = trace(['M7 10l5 5 5-5']);
+export const IconeSuite = trace(['M9.5 6l6 6-6 6']);
+export const IconeCorbeille = trace(['M5 7h14M9.5 7V5.2c0-.7.5-1.200 1.200-1.200h2.600c.7 0 1.200.5 1.200 1.200V7M7 7l.8 11.300c.1.9.8 1.700 1.800 1.700h4.800c1 0 1.700-.8 1.800-1.700L17 7M10.200 11v5M13.800 11v5']);
 // Les mêmes dessins que sur le téléphone, pour les reconnaître au moment d'installer l'appli
 export const IconePartager = trace(['M12 14.5V3.5', 'M8.2 7.2 12 3.5l3.8 3.7', 'M8.5 10.5H7c-.8 0-1.5.7-1.5 1.5v7c0 .8.7 1.5 1.5 1.5h10c.8 0 1.5-.7 1.5-1.5v-7c0-.8-.7-1.5-1.5-1.5h-1.5']);
 export const IconePlus = trace(['M4 7.5C4 5.6 5.6 4 7.5 4h9C18.4 4 20 5.6 20 7.5v9c0 1.9-1.6 3.5-3.5 3.5h-9C5.6 20 4 18.4 4 16.5Z', 'M12 8.3v7.4M8.3 12h7.4']);
@@ -40,6 +42,18 @@ export function IconeFavori({ taille = 24, plein = false, className }) {
     strokeWidth="1.6" strokeLinejoin="round" className=${className} aria-hidden="true">
     <path d="M6.5 5.4c0-1 .8-1.9 1.9-1.9h7.2c1 0 1.9.8 1.9 1.9v15.1L12 16.4l-5.5 4.1Z" />
   </svg>`;
+}
+
+/** Flamme d'une date à retenir */
+export function IconeFlamme({ taille = 24, className }) {
+  return html`<svg width=${taille} height=${taille} viewBox="0 0 24 24" fill="currentColor" className=${className} aria-hidden="true">
+    <path d="M12.400 2.500c.9 3.700 5.800 6 5.800 11.300a6.200 6.200 0 0 1-12.400 0c0-2.700 1.500-4.500 2.900-6.100.2 1.800.8 2.800 1.900 3.400-.4-3.300.2-6.200 1.800-8.600Z" /></svg>`;
+}
+
+/** Fin croissant de lune : Roch ’Hodech */
+export function IconeCroissant({ taille = 24, className }) {
+  return html`<svg width=${taille} height=${taille} viewBox="0 0 24 24" fill="currentColor" className=${className} aria-hidden="true">
+    <path d="M15.500 2.800A9.600 9.600 0 1 0 21 17.600 8.600 8.600 0 1 1 15.500 2.800Z" /></svg>`;
 }
 
 /** Deux bougies de Chabbat */

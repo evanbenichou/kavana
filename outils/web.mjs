@@ -13,7 +13,7 @@ const DOSSIERS = ['composants', 'donnees', 'ecrans', 'lib', 'logique', 'polices'
 const NOIR = '#0A0A0A';
 const NOM = 'Kavana';
 const SLOGAN = 'Ton Siddour, à ton rythme. Ne rate plus aucune prière.';
-const DESCRIPTION = 'Siddour en français, horaires et suivi des prières. Prototype en test.';
+const DESCRIPTION = 'Siddour en français, horaires, mitsvot et calendrier juif. Prototype en test.';
 
 // Écrans de lancement des iPhone : largeur, hauteur, finesse de l'écran
 const IPHONES = [[375, 667, 2], [414, 736, 3], [375, 812, 3], [414, 896, 2], [414, 896, 3], [390, 844, 3], [428, 926, 3],
@@ -81,7 +81,8 @@ writeFileSync(join(sortie, 'index.html'), page);
 
 const icone = (px, purpose) => ({ src: `icones/icone-${px}.png`, sizes: `${px}x${px}`, type: 'image/png', purpose });
 writeFileSync(join(sortie, 'manifest.webmanifest'), `${JSON.stringify({
-  id: new URL(adresse).pathname, name: NOM, // propre à Kavana : un même compte GitHub peut héberger plusieurs applis short_name: NOM, description: DESCRIPTION, lang: 'fr', dir: 'ltr',
+  id: new URL(adresse).pathname, // propre à Kavana : un même compte GitHub peut héberger plusieurs applis
+  name: NOM, short_name: NOM, description: DESCRIPTION, lang: 'fr', dir: 'ltr',
   start_url: './', scope: './', display: 'standalone', orientation: 'portrait',
   background_color: NOIR, theme_color: NOIR, categories: ['lifestyle', 'books'],
   icons: [icone(192, 'any'), icone(512, 'any'), icone(512, 'maskable')],

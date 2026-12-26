@@ -67,7 +67,7 @@ export function Reglages({ profil, modifier, fermer, recommencer }) {
 
         <${Bloc} titre="Repartir de zéro">
           ${sur
-            ? html`<p className="mb-3 text-[16px] leading-snug">Tes réponses et toutes les prières notées seront effacées de ce téléphone.</p>
+            ? html`<p className="mb-3 text-[16px] leading-snug">Tes réponses, tes prières, tes mitsvot et tes dates seront effacées de ce téléphone.</p>
                 <div className="flex gap-3"><button type="button" onClick=${recommencer} className="bouton-ligne flex-1">Tout effacer</button><button type="button" onClick=${() => setSur(false)} className="bouton-ligne flex-1">Garder</button></div>`
             : html`<button type="button" onClick=${() => setSur(true)} className="bouton-ligne w-full">Recommencer depuis le début</button>`}
         <//>

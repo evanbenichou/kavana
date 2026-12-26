@@ -1,16 +1,16 @@
 # Kavana
 
-Un siddour en français : les prières de semaine et les bérakhot, les horaires de ta ville et le suivi de tes prières.
+Un siddour en français : les prières de semaine et les bérakhot, les horaires de ta ville, le suivi de tes prières et de tes mitsvot, et le calendrier juif expliqué.
 
 **Ouvrir l'appli : https://evanbenichou.github.io/kavana/**
 
-C'est un prototype en test. La traduction, la phonétique et les règles doivent encore être relues par un rabbin de chaque rite : garde ton siddour habituel à portée de main.
+C'est un prototype en test. La traduction, la phonétique, les règles et les explications des fêtes doivent encore être relues par un rabbin de chaque rite : garde ton siddour habituel à portée de main.
 
 ## L'installer sur ton téléphone
 
 Ouvre le lien ci-dessus dans Safari (iPhone) ou Chrome (Android) : la première page donne les étapes. Une fois installée, l'appli s'ouvre en plein écran et marche sans réseau.
 
-Tes réponses et tes prières notées restent sur ton téléphone. Rien n'est envoyé ailleurs.
+Tes réponses, tes prières, tes mitsvot et tes dates restent sur ton téléphone. Rien n'est envoyé ailleurs.
 
 ## Les mises à jour
 
@@ -23,7 +23,7 @@ Ce qui arrive sur la branche `main` est mis en ligne par GitHub Pages en une ou 
 | `index.html`, `app.js` | Le démarrage de l'appli |
 | `ecrans/`, `composants/` | Ce que l'on voit à l'écran |
 | `logique/` | Horaires, calendrier hébraïque, règles du jour, sauvegarde |
-| `donnees/` | Textes des prières, villes, versets |
+| `donnees/` | Textes des prières, fiches des fêtes, mitsvot, villes, versets |
 | `icones/`, `manifest.webmanifest`, `sw.js` | Icône, plein écran et utilisation sans réseau |
 | `lib/`, `polices/` | React, htm et les polices, fournis avec l'appli |
 | `outils/` | Sources des textes et du style, et fabrication de cette version |

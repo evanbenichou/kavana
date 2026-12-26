@@ -1,7 +1,7 @@
 // Que dit-on aujourd'hui ? Règles qui choisissent les passages du jour : pluie, Roch ’Hodech, jeûnes, Ta’hanoun…
 // Vérifiées jour par jour avec Hebcal. À faire valider par un rabbin avant la publication.
 
-import { jourSemaine, versHebreu, depuisHebreu, fetesDuJour, estJourSaint, jourAbsolu, omer } from './calendrier.js';
+import { jourSemaine, versHebreu, depuisHebreu, fetesDuJour, estJourSaint, jourAbsolu, omer, yomHaatsmaout } from './calendrier.js';
 
 const avec = (n, israel, ids) => fetesDuJour(n, israel).some((f) => ids.includes(f.id) || ids.includes(f.type));
 
@@ -48,16 +48,6 @@ function jourSansTahanoun(n, israel, jerusalem) {
   if (mois === 'iyar' && annee >= 5708 && n === yomHaatsmaout(annee)) return { nom: 'Yom Haatsmaout', selon: true };
   if (mois === 'iyar' && annee >= 5727 && jour === 28) return { nom: 'Yom Yerouchalayim', selon: true };
   return null;
-}
-
-/** 5 Iyar, avancé ou retardé pour ne jamais toucher Chabbat */
-function yomHaatsmaout(annee) {
-  const n = depuisHebreu(annee, 'iyar', 5);
-  const j = jourSemaine(n);
-  if (j === 5) return n - 1;
-  if (j === 6) return n - 2;
-  if (j === 1 && annee >= 5764) return n + 1;
-  return n;
 }
 
 /** Ta’hanoun à Minha : { dire: 'oui' | 'non' | 'selon', raison } */

@@ -4,8 +4,11 @@ import { html, useEffect, useRef, cx } from './base.js';
 import { IconeFermer } from './Icones.js';
 import { useRetour } from '../logique/retour.js';
 
-/** voile : assombrit l'écran derrière. Sans voile, on voit le texte changer pendant les réglages. */
-export function Feuille({ titre, fermer, children, voile = true }) {
+/**
+ * voile : assombrit l'écran derrière. Sans voile, on voit le texte changer pendant les réglages.
+ * onglet : ouverte depuis un onglet qui défile. Elle se place alors au-dessus de la page, pas dedans.
+ */
+export function Feuille({ titre, fermer, children, voile = true, onglet = false }) {
   const boite = useRef(null);
   useRetour(true, fermer);
   useEffect(() => {
@@ -15,7 +18,7 @@ export function Feuille({ titre, fermer, children, voile = true }) {
     document.addEventListener('keydown', echap, true);
     return () => { document.removeEventListener('keydown', echap, true); avant?.focus?.({ preventScroll: true }); };
   }, []);
-  return html`<div className="absolute inset-0 z-40 flex flex-col justify-end">
+  const feuille = html`<div className="absolute inset-0 z-40 flex flex-col justify-end">
     <button type="button" tabIndex="-1" aria-label="Fermer" onClick=${fermer} className=${cx('absolute inset-0 cursor-default', voile && 'voile')} />
     <div ref=${boite} tabIndex="-1" role="dialog" aria-modal="true" aria-label=${titre} className="feuille">
       <header role="presentation" className="flex items-center justify-between gap-3 pb-1 pl-6 pr-3 pt-3">
@@ -25,4 +28,6 @@ export function Feuille({ titre, fermer, children, voile = true }) {
       <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-[max(24px,env(safe-area-inset-bottom))]">${children}</div>
     </div>
   </div>`;
+  const dessus = onglet && document.getElementById('dessus');
+  return dessus ? window.ReactDOM.createPortal(feuille, dessus) : feuille;
 }

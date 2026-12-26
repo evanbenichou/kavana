@@ -17,7 +17,7 @@ export const NIVEAUX = [
 export const CHOIX_OBJECTIFS = [
   { id: 'une', nom: 'Une prière par jour', detail: 'Pour prendre le rythme.' },
   { id: 'minha', nom: 'Ne plus rater Minha', detail: 'La plus facile à oublier en pleine journée.' },
-  { id: 'tefilines', nom: 'Mettre les téfilines chaque matin', detail: 'Sauf Chabbat et fêtes. Suivi avec Cha’harit pour l’instant.' },
+  { id: 'tefilines', nom: 'Mettre les téfilines chaque matin', detail: 'Sauf Chabbat et fêtes.' },
   { id: 'trois', nom: 'Prier les trois prières', detail: 'Cha’harit, Minha et Arvit.' },
 ];
 
@@ -123,14 +123,6 @@ export const LIRE_LA_PHONETIQUE = [
 
 /** Écrans pas encore construits */
 export const BIENTOT = {
-  mitsvot: {
-    titre: 'Mitsvot', quand: 'Cet écran arrive bientôt', progres: 0.6,
-    texte: 'Ta liste du jour à cocher : téfilines, tsitsit, birkat hamazon, étude, tsédaka. Avec ton historique.',
-  },
-  calendrier: {
-    titre: 'Calendrier', quand: 'Cet écran arrive bientôt', progres: 0.6,
-    texte: 'Le mois hébraïque, les fêtes expliquées, les jeûnes, la conversion de dates et tes yahrzeits.',
-  },
   communaute: {
     titre: 'Communauté', quand: 'Cet écran arrivera plus tard', progres: 0.3,
     texte: 'Trouver un minyan près de toi et t’encourager entre amis, si tu le souhaites.',

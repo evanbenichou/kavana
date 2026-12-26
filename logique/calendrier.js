@@ -244,6 +244,53 @@ export function omer(n) {
   return jour >= 1 && jour <= 49 ? jour : 0;
 }
 
+/* ---------- Journées d’Israël et Chabbatot particuliers ---------- */
+
+/** 5 Iyar, avancé ou retardé pour ne jamais toucher Chabbat */
+export function yomHaatsmaout(annee) {
+  const n = depuisHebreu(annee, 'iyar', 5);
+  const j = jourSemaine(n);
+  if (j === 5) return n - 1;
+  if (j === 6) return n - 2;
+  if (j === 1 && annee >= 5764) return n + 1;
+  return n;
+}
+
+/** Yom Hachoah, Yom Hazikaron, Yom Haatsmaout, Yom Yerouchalayim. À part des fêtes : ces jours ne changent pas les prières de l'appli. */
+export function journeesDIsrael(n) {
+  const { annee, mois } = versHebreu(n);
+  const l = [];
+  if (mois === 'nissan' && annee >= 5711) {
+    let choah = depuisHebreu(annee, 'nissan', 27);
+    if (jourSemaine(choah) === 5) choah -= 1; else if (jourSemaine(choah) === 0) choah += 1;
+    if (n === choah) l.push({ id: 'yom-hachoah', nom: 'Yom Hachoah', type: 'israel' });
+  }
+  if (mois === 'iyar' && annee >= 5708) {
+    const independance = yomHaatsmaout(annee);
+    if (n === independance - 1) l.push({ id: 'yom-hazikaron', nom: 'Yom Hazikaron', type: 'israel' });
+    if (n === independance) l.push({ id: 'yom-haatsmaout', nom: 'Yom Haatsmaout', type: 'israel' });
+    if (annee >= 5727 && n === depuisHebreu(annee, 'iyar', 28)) l.push({ id: 'yom-yerouchalayim', nom: 'Yom Yerouchalayim', type: 'israel' });
+  }
+  return l;
+}
+
+/** « Chabbat Zakhor », « Chabbat Chouva »… ou null */
+export function chabbatParticulier(n, israel = false) {
+  if (jourSemaine(n) !== 6) return null;
+  const { annee, mois, jour } = versHebreu(n);
+  const avant = (m, j) => { const d = depuisHebreu(annee, m, j); return n <= d && n > d - 7; }; // dernier Chabbat jusqu'à cette date comprise
+  if (mois === 'tichri' && jour > 2 && jour < 10) return 'Chabbat Chouva';
+  if (avant('adar', 1)) return 'Chabbat Chekalim';
+  if (avant('adar', 13)) return 'Chabbat Zakhor';
+  if (avant('nissan', 1)) return 'Chabbat Ha’hodech';
+  if (n === depuisHebreu(annee, 'nissan', 1) - 7 - ((jourSemaine(depuisHebreu(annee, 'nissan', 1)) + 1) % 7)) return 'Chabbat Para';
+  if (avant('nissan', 14)) return 'Chabbat Hagadol';
+  if (avant('av', 9)) return 'Chabbat ’Hazon';
+  if (mois === 'av' && jour > 9 && jour <= 16) return 'Chabbat Na’hamou';
+  if (parachiotDuChabbat(n, israel).includes(15)) return 'Chabbat Chira';
+  return null;
+}
+
 /* ---------- Paracha de la semaine ---------- */
 
 export const PARACHIOT = [

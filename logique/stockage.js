@@ -6,6 +6,10 @@ const CLE_SUIVI = 'kavana.suivi';
 const CLE_SIDDOUR = 'kavana.siddour';
 const CLE_LECTURE = 'kavana.lecture';
 const CLE_FAVORIS = 'kavana.favoris';
+const CLE_MITSVOT = 'kavana.mitsvot';
+const CLE_LISTE = 'kavana.liste-mitsvot';
+const CLE_DATES = 'kavana.dates';
+const CLE_VUS = 'kavana.vus';
 
 function lire(cle, defaut) {
   try {
@@ -62,6 +66,29 @@ export const ecrireLecture = (lecture) => ecrire(CLE_LECTURE, lecture);
 export const lireFavoris = () => { const f = lire(CLE_FAVORIS, []); return Array.isArray(f) ? f : []; };
 export const ecrireFavoris = (favoris) => ecrire(CLE_FAVORIS, favoris);
 
+/** Mitsvot notées, jour par jour : { "2026-12-27": { tefilines: 1735..., etude: 1 } }. 1 : notée après coup, sans heure. */
+export const lireMitsvot = () => lire(CLE_MITSVOT, {});
+export const ecrireMitsvot = (histoire) => ecrire(CLE_MITSVOT, histoire);
+
+/** Liste choisie : { suivies: ['tefilines', 'perso-1'], perso: [{ id, nom }], depuis: { tefilines: jour } }. null tant que rien n'est choisi. */
+export function lireListe() {
+  const l = lire(CLE_LISTE, null);
+  if (!Array.isArray(l?.suivies)) return null;
+  return { suivies: l.suivies.filter((x) => typeof x === 'string'), perso: Array.isArray(l.perso) ? l.perso.filter((p) => p?.id && p?.nom) : [], depuis: l.depuis ?? {} };
+}
+export const ecrireListe = (liste) => ecrire(CLE_LISTE, liste);
+
+/** Dates à retenir : [{ id, type: 'anniversaire' | 'yahrzeit', nom, annee, mois, jour }], en date hébraïque */
+export function lireDates() {
+  const d = lire(CLE_DATES, []);
+  return Array.isArray(d) ? d.filter((x) => x?.id && x?.mois && Number(x.jour) > 0 && Number(x.annee) > 0) : [];
+}
+export const ecrireDates = (dates) => ecrire(CLE_DATES, dates);
+
+/** Nouveaux onglets déjà ouverts, pour enlever leur pastille */
+export const lireVus = () => { const v = lire(CLE_VUS, []); return Array.isArray(v) ? v : []; };
+export const ecrireVus = (vus) => ecrire(CLE_VUS, vus);
+
 export function toutEffacer() {
-  [CLE_PROFIL, CLE_SUIVI, CLE_SIDDOUR, CLE_LECTURE, CLE_FAVORIS].forEach((c) => ecrire(c, null));
+  [CLE_PROFIL, CLE_SUIVI, CLE_SIDDOUR, CLE_LECTURE, CLE_FAVORIS, CLE_MITSVOT, CLE_LISTE, CLE_DATES, CLE_VUS].forEach((c) => ecrire(c, null));
 }

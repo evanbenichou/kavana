@@ -4,7 +4,8 @@
 import { useEffect, useRef } from '../composants/base.js';
 
 const pile = []; // écrans ouverts, du plus ancien au plus récent
-let entrees = 0; // entrées que nous avons ajoutées dans l'historique
+// Entrées que nous avons ajoutées dans l'historique. Après une mise à jour, la page se recharge mais elles sont toujours là.
+let entrees = Number(window.history.state?.kavana) || 0;
 let demandes = 0; // retours lancés par nous-mêmes, à ne pas prendre pour ceux de l'utilisateur
 let prevu = false;
 
