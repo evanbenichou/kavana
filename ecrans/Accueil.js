@@ -1,0 +1,392 @@
+// Écran d'accueil : le cadran du jour, les trois prières, Chabbat et jeûnes, la semaine, les horaires, le verset.
+
+import { html, Fragment, useState, useMemo, useEffect, useRef, cx } from '../composants/base.js';
+import { Cadran, LIBELLES } from '../composants/Cadran.js';
+import { Chiffres } from '../composants/Chiffres.js';
+import { Etoile, pointesAllumees } from '../composants/Etoile.js';
+import { Particules } from '../composants/Particules.js';
+import { IconeReglages, IconeCoche, IconeBougies, IconeChevron } from '../composants/Icones.js';
+import { useHorloge } from '../logique/horloge.js';
+import {
+  dateCivile, jourSemaine, cle, fetesDuJour, omer, parachaDeLaSemaine, dateHebraiqueFr, dateHebraiqueHe, estJourSaint,
+} from '../logique/calendrier.js';
+import { zmanim, instant, hhmm, duree, heureLocale, HEURE } from '../logique/zmanim.js';
+import {
+  PRIERES, NOMS, NOMS_HE, OBJECTIFS, jourCivil, jourDePriere, jourHebraique, fenetres, statut, peutSeNoter, lendemain, blocSaint, blocTermine,
+  prieresDuBloc, sortieDeChabbat, jeuneProche, priereEnAvant, serie, semaine,
+} from '../logique/journee.js';
+import { lectureDuJour, lectureEnCours } from '../logique/lecture.js';
+import { dateFr, majuscule, jourRelatif, JOURS } from '../logique/dates.js';
+import { ZMANIM } from '../donnees/textes.js';
+import { versetDuJour } from '../donnees/versets.js';
+
+const ordinal = (n) => (n === 1 ? '1er' : `${n}e`);
+const estKippour = (bloc) => bloc.ids.includes('kippour');
+/** « pendant Chabbat », « pendant la fête », « pendant Kippour » */
+const pendant = (bloc) => `pendant ${estKippour(bloc) ? 'Kippour' : (bloc.fete ? 'la fête' : 'Chabbat')}`;
+
+export function Accueil({ profil, suivi, lecture, cocher, ouvrirSiddour, ouvrirExtrait, ouvrirReglages }) {
+  const ms = useHorloge();
+  const lieu = profil.ville;
+  const minute = Math.floor(ms / 60000);
+
+  // Tous les horaires sont arrondis à la minute : inutile de refaire ces calculs chaque seconde
+  const jour = useMemo(() => {
+    const n = jourDePriere(ms, lieu);
+    const civil = jourCivil(ms, lieu);
+    const hebreu = jourHebraique(ms, lieu);
+    const f = fenetres(lieu, n);
+    const coche = suivi[cle(n)] ?? {};
+    const saint = estJourSaint(n, lieu.israel);
+    const veille = !saint && estJourSaint(n + 1, lieu.israel);
+    const statuts = {};
+    for (const p of PRIERES) {
+      // Un jour saint, rien à cocher sur le moment ; la veille au soir, Arvit se note après la havdala
+      const repos = saint && p !== 'arvit';
+      const reportee = p === 'arvit' && estJourSaint(n + 1, lieu.israel);
+      if (!coche[p] && repos) statuts[p] = 'repos';
+      else if (!coche[p] && reportee) statuts[p] = 'reportee';
+      else statuts[p] = statut(f[p], ms, Boolean(coche[p]));
+    }
+    return {
+      n, civil, hebreu, f, coche, saint, veille, statuts,
+      bloc: blocSaint(ms, lieu), termine: blocTermine(ms, lieu), jeune: jeuneProche(ms, lieu),
+      minuit: instant(dateCivile(n), lieu.tz), z: zmanim(lieu, dateCivile(n)),
+    };
+  }, [minute, lieu, suivi]);
+
+  const toutesFaites = PRIERES.every((p) => jour.statuts[p] === 'faite');
+  const fete = useCelebration(toutesFaites, jour.n);
+  const { bloc, termine } = jour;
+
+  return html`<div className="relative mx-auto w-full max-w-[480px] px-4 pb-10 pt-[max(18px,var(--haut))]">
+    <div className="premier-ecran"><${EnTete} profil=${profil} jour=${jour} ms=${ms} ouvrirReglages=${ouvrirReglages} />
+
+    <section className="relative mt-3" aria-label="Prochaine prière">
+      ${fete && html`<${Particules} mode="eclat" nombre=${90} className="z-10" />`}
+      <${Cadran} minuit=${jour.minuit} lever=${jour.z.lever} coucher=${jour.z.coucher} fenetres=${jour.f} statuts=${jour.statuts} ms=${ms} plein=${bloc.enCours}>
+        <${CentreDuCadran} jour=${jour} ms=${ms} lieu=${lieu} suivi=${suivi} />
+      <//>
+      <${Actions} jour=${jour} ms=${ms} lieu=${lieu} suivi=${suivi} toutesFaites=${toutesFaites} prenom=${profil.prenom} lecture=${lecture}
+        cocher=${cocher} ouvrirSiddour=${ouvrirSiddour} />
+    </section></div>
+
+    ${termine && html`<${CarteHavdala} bloc=${termine} ouvrir=${() => ouvrirExtrait({ priere: 'berakhot', id: 'havdala' })} />`}
+    ${!bloc.enCours && jour.civil === bloc.premier - 1 && html`<${CarteBloc} bloc=${bloc} ms=${ms} lieu=${lieu} ouvrir=${() => ouvrirExtrait({ priere: 'berakhot', id: 'bougies' })} />`}
+    ${jour.jeune && html`<${CarteJeune} jeune=${jour.jeune} ms=${ms} lieu=${lieu} civil=${jour.civil} />`}
+    ${termine && html`<${CarteRattrapage} bloc=${termine} suivi=${suivi} cocher=${cocher} />`}
+
+    ${bloc.enCours
+      ? html`<${PrieresDuBloc} bloc=${bloc} lieu=${lieu} />`
+      : html`<${PrieresDuJour} jour=${jour} ms=${ms} lieu=${lieu} cocher=${cocher} />`}
+
+    <${Semaine} profil=${profil} suivi=${suivi} n=${jour.n} />
+    <${Horaires} lieu=${lieu} ms=${ms} civil=${jour.civil} />
+    <${Verset} n=${jour.n} />
+    <p className="mt-8 text-center text-[14px] leading-snug text-cendre">Horaires calculés sur ton téléphone pour ${lieu.nom}.<br />À confirmer avec ton rabbin ou ta communauté.</p>
+  </div>`;
+}
+
+/** Éclat de poussière d'or, une seule fois, quand la troisième prière du jour est cochée */
+function useCelebration(toutesFaites, n) {
+  const avant = useRef({ toutesFaites, n });
+  const [active, setActive] = useState(false);
+  useEffect(() => {
+    const vient = toutesFaites && !avant.current.toutesFaites && avant.current.n === n;
+    avant.current = { toutesFaites, n };
+    if (!vient) return undefined;
+    setActive(true);
+    const t = setTimeout(() => setActive(false), 3200);
+    return () => clearTimeout(t);
+  }, [toutesFaites, n]);
+  return active;
+}
+
+/* ---------- En-tête ---------- */
+
+function EnTete({ profil, jour, ms, ouvrirReglages }) {
+  const lieu = profil.ville;
+  const { h } = heureLocale(ms, lieu.tz);
+  let salut = h >= 18 || h < 4 || ms >= jour.z.coucher ? 'Bonsoir' : 'Bonjour';
+  if (jour.bloc.enCours) salut = jour.bloc.souhait;
+  else if (jour.termine && sortieDeChabbat(jour.termine)) salut = 'Chavoua Tov';
+  const paracha = parachaDeLaSemaine(jour.termine ? jour.civil + 1 : jour.civil, lieu.israel);
+  const jours = fetesDuJour(jour.hebreu, lieu.israel).filter((f) => f.type !== 'jeune');
+  const compte = omer(jour.hebreu);
+
+  return html`<header>
+    <div className="flex items-start justify-between gap-3">
+      <h1 className="font-titre text-[34px] leading-[1.1] text-ivoire">${salut}${profil.prenom && html` ${profil.prenom}`}</h1>
+      <button type="button" onClick=${ouvrirReglages} className="-mr-1 -mt-1 flex min-h-12 min-w-14 flex-none flex-col items-center justify-center gap-0.5 text-or-clair" aria-label="Réglages"><${IconeReglages} /><span className="text-[13px] font-semibold leading-none">Réglages</span></button>
+    </div>
+    <div className="mt-1.5 flex items-end justify-between gap-4 text-[16px] leading-snug">
+      <p><span className="font-semibold">${majuscule(dateFr(jour.civil))}</span><br /><span className="text-sable">${dateHebraiqueFr(jour.hebreu)}</span></p>
+      <p className="text-right"><span lang="he" dir="rtl" className="font-titre text-[23px] leading-none text-or-clair">${dateHebraiqueHe(jour.hebreu)}</span><br />
+        <span className="text-sable">${paracha.fete ? `Chabbat ${paracha.texte}` : `Paracha ${paracha.texte}`}</span></p>
+    </div>
+    ${(jours.length > 0 || compte > 0) && html`<ul className="mt-3 flex flex-wrap gap-2">
+      ${jours.map((f, i) => html`<li key=${i} className="etiquette">${f.nom}${f.type === 'hanouka' && `, ${ordinal(f.rang)} jour`}</li>`)}
+      ${compte > 0 && html`<li className="etiquette">Omer, ${ordinal(compte)} jour</li>`}
+    </ul>`}
+  </header>`;
+}
+
+/* ---------- Centre du cadran et boutons ---------- */
+
+function situation({ jour, ms, lieu, suivi }) {
+  if (jour.bloc.enCours) return { type: 'saint' };
+  const avant = priereEnAvant(ms, lieu, suivi);
+  // La veille de Chabbat ou d'une fête, une fois Minha derrière soi, le prochain rendez-vous est l'allumage
+  if (avant.statut === 'a-venir' && avant.debut >= jour.bloc.entree) return { type: 'veille' };
+  return { type: 'priere', ...avant };
+}
+
+function CentreDuCadran({ jour, ms, lieu, suivi }) {
+  const s = situation({ jour, ms, lieu, suivi });
+  if (s.type === 'saint') {
+    const { bloc } = jour;
+    return html`<p className="titre-centre text-sable">HAVDALA</p>
+      <p className="heure-centre">${hhmm(bloc.fin, lieu.tz)}</p>
+      <p className="legende-centre">${JOURS[jourSemaine(bloc.dernier)]}</p>`;
+  }
+  if (s.type === 'veille') {
+    return html`<p className="titre-centre text-or-clair">BOUGIES</p>
+      <${Chiffres} ms=${jour.bloc.entree - ms} className="mt-0.5" />
+      <p className="legende-centre legende-longue">avant l’allumage</p>`;
+  }
+  const fin = s.statut === 'encore-possible' ? s.tardive : s.limite;
+  return html`<p className="titre-centre text-or-clair">${NOMS[s.priere].toUpperCase()}</p>
+    <${Chiffres} ms=${(s.statut === 'a-venir' ? s.debut : fin) - ms} className="mt-0.5" />
+    <p className="legende-centre">${s.statut === 'a-venir' ? 'avant le début' : 'avant la fin'}</p>`;
+}
+
+function Actions({ jour, ms, lieu, suivi, lecture, toutesFaites, prenom, cocher, ouvrirSiddour }) {
+  const s = situation({ jour, ms, lieu, suivi });
+  const { bloc } = jour;
+  if (s.type === 'saint') {
+    return html`<p className="mx-auto mt-1 max-w-[20rem] text-balance text-center text-[17px] leading-snug text-ivoire">
+      Rien à cocher ${pendant(bloc)} : ton étoile est déjà pleine.</p>`;
+  }
+  if (s.type === 'veille') return null;
+  const avantLeSoleil = s.statut === 'en-cours' && ms < s.debut;
+  const heures = avantLeSoleil
+    ? html`Le mieux : à partir de <strong>${hhmm(s.debut, lieu.tz)}</strong>. Si tu ne peux pas attendre, c’est déjà possible.`
+    : s.statut === 'encore-possible'
+    ? html`Heure limite passée à ${hhmm(s.limite, lieu.tz)}, encore possible jusqu’à <strong>${hhmm(s.tardive, lieu.tz)}</strong>`
+    : html`${{ demain: 'Demain, de', 'ce matin': 'Ce matin, de' }[lendemain(s.n, ms, lieu)] ?? 'De'} <strong>${hhmm(s.debut, lieu.tz)}</strong> à <strong>${hhmm(s.limite, lieu.tz)}</strong>`;
+  const ouverte = s.statut !== 'a-venir';
+  const aReprendre = lectureEnCours(lectureDuJour(lecture, s.n, s.priere));
+  return html`<${Fragment}>
+    ${toutesFaites && html`<p className="mb-1 text-center font-titre text-[23px] leading-tight text-or-clair">Tes trois prières sont faites.<br />Kol hakavod${prenom && ` ${prenom}`} !</p>`}
+    <p className="mt-1 text-balance text-center text-[17px] leading-snug text-ivoire">${heures}</p>
+    <div className="actions">
+      <button type="button" onClick=${() => ouvrirSiddour(s.priere)} className=${ouverte ? 'bouton-or flex-[1.35]' : 'bouton-ligne flex-1'}>${aReprendre ? `Reprendre ${NOMS[s.priere]}` : (ouverte ? 'Prier maintenant' : `Ouvrir ${NOMS[s.priere]}`)}</button>
+      ${ouverte && html`<button type="button" onClick=${() => cocher(s.n, s.priere)} className="bouton-ligne flex-1">Je l’ai faite</button>`}
+    </div>
+  <//>`;
+}
+
+/* ---------- Les trois prières ---------- */
+
+function BoutonFaite({ faite, partielle, desactive, heure, surClic, nom }) {
+  return html`<button type="button" onClick=${surClic} disabled=${desactive} aria-pressed=${faite}
+    aria-label=${faite ? `${nom} faite${partielle ? ' en partie' : ''}. Toucher pour annuler` : `J’ai fait ${nom}`} className=${cx('faite', faite && 'faite-oui')}>
+    <span className="faite-rond" aria-hidden="true">${faite && html`<${IconeCoche} taille=${20} className="coche" />`}</span>
+    <span className="text-[15px] font-semibold leading-tight">${faite ? html`${partielle ? 'En partie' : 'Faite'}${heure && html`<br /><span className="font-normal text-sable">${heure}</span>`}` : 'Je l’ai faite'}</span>
+  </button>`;
+}
+
+function PrieresDuJour({ jour, ms, lieu, cocher }) {
+  const liste = jour.saint ? ['arvit'] : PRIERES;
+  return html`<section className="mt-9">
+    <h2 className="titre titre-section">${jour.saint ? 'CE SOIR' : 'TES PRIÈRES DU JOUR'}</h2>
+    <div className="mt-4 flex flex-col gap-3">
+      ${liste.map((p) => {
+        const s = jour.statuts[p];
+        const f = jour.f[p];
+        const active = s === 'en-cours' || s === 'encore-possible';
+        let detail = LIBELLES[s];
+        if (s === 'a-venir') detail = `Commence dans ${duree(f.debut - ms)}`;
+        if (s === 'en-cours') detail = `Encore ${duree(f.limite - ms)}`;
+        if (s === 'encore-possible') detail = `Encore possible jusqu’à ${hhmm(f.tardive, lieu.tz)}`;
+        if (s === 'passee') detail = 'Passée, tu peux encore la noter';
+        if (s === 'reportee') detail = 'À noter après la havdala';
+        if (s === 'faite') detail = 'Faite';
+        const moment = jour.coche[p];
+        return html`<article key=${p} className=${cx('carte flex items-center gap-3 py-4 pl-5 pr-3.5', active && 'carte-active')}>
+          <div className="flex-1">
+            <h3 className="flex items-baseline gap-2.5"><span className="font-titre text-[25px] leading-none">${NOMS[p]}</span>
+              <span lang="he" dir="rtl" className="font-titre text-[20px] leading-none text-or">${NOMS_HE[p]}</span></h3>
+            <p className="mt-1.5 text-[16px] tabular-nums">${hhmm(f.debut, lieu.tz)} à ${hhmm(f.limite, lieu.tz)}</p>
+            ${s !== 'faite' && html`<p className=${cx('text-[15px] leading-snug', active ? 'font-semibold text-or-clair' : 'text-sable')}>${detail}</p>`}
+          </div>
+          ${s !== 'reportee' && html`<${BoutonFaite} nom=${NOMS[p]} faite=${s === 'faite'} partielle=${jour.coche.partielles?.includes(p)} desactive=${s === 'a-venir' && !peutSeNoter(f, ms)} surClic=${() => cocher(jour.n, p)}
+            heure=${peutSeNoter(f, moment) && moment < (f.tardive ?? f.limite) ? `à ${hhmm(moment, lieu.tz)}` : ''} />`}
+        </article>`;
+      })}
+    </div>
+  </section>`;
+}
+
+/* ---------- Chabbat, fêtes et jeûnes ---------- */
+
+/** À la sortie de Chabbat ou d'une fête : la première chose à faire avant de reprendre la semaine */
+function CarteHavdala({ bloc, ouvrir }) {
+  // Les épices et la bougie sont pour la sortie de Chabbat. Après Kippour, on garde la flamme ; après une fête, seulement le vin.
+  let phrase = 'Un verre de vin pour séparer la fête des jours ordinaires.';
+  if (estKippour(bloc)) phrase = 'Un verre de vin et une flamme allumée avant Kippour.';
+  else if (sortieDeChabbat(bloc)) phrase = 'Un verre de vin, des épices, une bougie : la semaine commence.';
+  return html`<section className="carte carte-active mt-6 px-5 py-5">
+    <h2 className="font-titre text-[26px] leading-[1.1]">Havdala</h2>
+    <p className="mt-1.5 text-[16px] leading-snug text-sable">${phrase}</p>
+    <button type="button" onClick=${ouvrir} className="bouton-ligne mt-4 w-full">Ouvrir le texte de la Havdala</button>
+  </section>`;
+}
+
+function CarteBloc({ bloc, ms, lieu, ouvrir }) {
+  const p = parachaDeLaSemaine(bloc.premier, lieu.israel);
+  const titre = bloc.fete ? bloc.nom : `Chabbat ${p.texte}`;
+  return html`<section className="carte carte-active mt-6 px-5 py-5">
+    <div className="flex items-center gap-4">
+      <${IconeBougies} taille=${52} />
+      <div className="flex-1"><h2 className="font-titre text-[26px] leading-[1.1]">${titre}</h2>
+        <p className="mt-0.5 text-[16px] text-or-clair">Allumage dans ${duree(bloc.entree - ms)}</p></div>
+    </div>
+    <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-or/20 pt-4">
+      <div><dt className="text-[15px] text-sable">Bougies ce soir</dt><dd className="font-titre text-[32px] leading-tight">${hhmm(bloc.entree, lieu.tz)}</dd></div>
+      <div><dt className="text-[15px] text-sable">Havdala ${JOURS[jourSemaine(bloc.dernier)]}</dt><dd className="font-titre text-[32px] leading-tight">${hhmm(bloc.fin, lieu.tz)}</dd></div>
+    </dl>
+    ${!estKippour(bloc) && html`<button type="button" onClick=${ouvrir} className="bouton-ligne mt-4 w-full">La bénédiction des bougies</button>`}
+  </section>`;
+}
+
+function PrieresDuBloc({ bloc, lieu }) {
+  const p = parachaDeLaSemaine(bloc.premier, lieu.israel);
+  return html`<section className="carte carte-active mt-7 px-5 py-5">
+    <div className="flex items-center gap-4"><${IconeBougies} taille=${48} />
+      <h2 className="flex-1 font-titre text-[26px] leading-[1.1]">${bloc.fete ? bloc.nom : `Chabbat ${p.texte}`}</h2></div>
+    <dl className="mt-4 border-t border-or/20 pt-2">
+      ${prieresDuBloc(bloc).map(({ n, priere }) => {
+        const f = fenetres(lieu, n)[priere];
+        return html`<div key=${`${n}${priere}`} className="flex items-baseline justify-between gap-3 py-1.5 text-[17px]">
+          <dt>${NOMS[priere]} <span className="text-sable">${JOURS[jourSemaine(n)]}</span></dt>
+          <dd className="tabular-nums text-or-clair">${hhmm(f.debut, lieu.tz)} à ${hhmm(f.limite, lieu.tz)}</dd>
+        </div>`;
+      })}
+    </dl>
+    <p className="mt-3 text-[15px] leading-snug text-sable">Après la havdala, tu pourras noter les prières que tu as faites.</p>
+  </section>`;
+}
+
+function CarteRattrapage({ bloc, suivi, cocher }) {
+  // Minha de la veille se dit souvent juste après l'allumage : on la note ici, sauf si elle l'a déjà été sur le moment
+  const veille = { n: bloc.premier - 1, priere: 'minha' };
+  const liste = [...(suivi[cle(veille.n)]?.minha > 1 ? [] : [veille]), ...prieresDuBloc(bloc)];
+  return html`<section className="carte mt-6 px-5 py-5">
+    <h2 className="font-titre text-[25px] leading-tight">Et ${pendant(bloc)} ?</h2>
+    <p className="mt-1 text-[16px] leading-snug text-sable">Note ce que tu as prié. ${bloc.fete ? 'Une fête' : 'Chabbat'} ne casse jamais ta série.</p>
+    <ul className="mt-3 flex flex-col">
+      ${liste.map(({ n, priere }) => {
+        const faite = Boolean(suivi[cle(n)]?.[priere]);
+        return html`<li key=${`${n}${priere}`}><button type="button" aria-pressed=${faite} onClick=${() => cocher(n, priere, true)} className=${cx('rattrapage', faite && 'faite-oui')}>
+          <span className="faite-rond" aria-hidden="true">${faite && html`<${IconeCoche} taille=${20} className="coche" />`}</span>
+          <span className="flex-1 text-left text-[17px]">${NOMS[priere]} <span className="text-sable">${JOURS[jourSemaine(n)]}</span></span>
+        </button></li>`;
+      })}
+    </ul>
+  </section>`;
+}
+
+function CarteJeune({ jeune, ms, lieu, civil }) {
+  const jourDebut = jourCivil(jeune.debut, lieu);
+  const jourFin = jourCivil(jeune.fin, lieu);
+  const heures = [hhmm(jeune.debut, lieu.tz), hhmm(jeune.fin, lieu.tz)];
+  return html`<section className="carte mt-6 px-5 py-5">
+    <h2 className="font-titre text-[25px] leading-tight">${jeune.nom}</h2>
+    <p className="mt-1 text-[17px] leading-snug">${jeune.enCours
+      ? html`Il se termine à <strong className="text-or-clair">${hhmm(jeune.fin, lieu.tz)}</strong>, dans ${duree(jeune.fin - ms)}.`
+      : (jourDebut === jourFin
+        ? html`${jourRelatif(jourDebut, civil)}, de <strong className="text-or-clair">${heures[0]}</strong> à <strong className="text-or-clair">${heures[1]}</strong>.`
+        : html`Il commence à <strong className="text-or-clair">${heures[0]}</strong> et se termine ${jourRelatif(jourFin, civil).toLowerCase()} à <strong className="text-or-clair">${heures[1]}</strong>.`)}</p>
+    <p className="mt-2 text-[15px] leading-snug text-sable">Si le jeûne est un risque pour ta santé, demande à un médecin et à un rabbin.</p>
+  </section>`;
+}
+
+/* ---------- Semaine ---------- */
+
+const INITIALES = ['D', 'L', 'M', 'M', 'J', 'V', 'C'];
+
+function Semaine({ profil, suivi, n }) {
+  const { israel } = profil.ville;
+  const jours = semaine(n, suivi, profil.objectif, israel);
+  const suite = serie(n, suivi, profil.objectif, israel);
+  const total = jours.reduce((t, j) => t + j.prieres, 0);
+  return html`<section className="mt-10">
+    <h2 className="titre titre-section">TA SEMAINE</h2>
+    <div className="carte mt-4 px-4 pb-5 pt-5">
+      <ol className="grid grid-cols-7">
+        ${jours.map((j, i) => html`<li key=${j.n} className="flex flex-col items-center gap-1.5" aria-label=${`${JOURS[i]} : ${j.saint && !j.prieres ? 'jour de repos' : `${j.prieres} prière${j.prieres > 1 ? 's' : ''}`}`}>
+          <${Etoile} taille=${36} allumees=${pointesAllumees(suivi[cle(j.n)])} pleine=${(j.saint && !j.futur) || j.prieres === 3} attenuee=${(j.saint && j.prieres < 3) || j.futur} />
+          <span className=${cx('text-[14px]', j.aujourdhui ? 'font-bold text-or-clair' : 'text-sable')}>${INITIALES[i]}</span>
+        </li>`)}
+      </ol>
+      <div className="mt-4 border-t border-or/15 px-1 pt-4">
+        <p className="font-titre text-[27px] leading-tight">${suite > 1 ? `${suite} jours de suite` : (suite === 1 ? 'Premier jour de ta série' : 'Ta série commence ici')}</p>
+        <p className="mt-1 text-[16px] leading-snug text-sable">Objectif : ${OBJECTIFS[profil.objectif].toLowerCase().replace('minha', 'Minha')}</p>
+        <p className="mt-0.5 text-[16px] leading-snug text-sable">${total === 0 ? 'Aucune prière notée depuis dimanche.' : `${total} prière${total > 1 ? 's' : ''} notée${total > 1 ? 's' : ''} depuis dimanche.`}</p>
+      </div>
+    </div>
+  </section>`;
+}
+
+/* ---------- Horaires ---------- */
+
+function Horaires({ lieu, ms, civil }) {
+  const passes = ms >= zmanim(lieu, dateCivile(civil)).nuit; // le soir, on montre d'office ceux de demain
+  const [choix, setChoix] = useState(null);
+  const [ouvert, setOuvert] = useState(null);
+  const demain = choix ?? passes;
+  const z = zmanim(lieu, dateCivile(civil + (demain ? 1 : 0)));
+  const prochain = demain ? null : ZMANIM.find(({ id }) => z[id] > ms)?.id;
+  return html`<section className="mt-10">
+    <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2.5">
+      <h2 className="titre titre-section">HORAIRES</h2>
+      <div className="flex rounded-full border border-or/25 p-1 text-[15px] font-semibold" role="radiogroup" aria-label="Jour affiché">
+        ${[[false, 'Aujourd’hui'], [true, 'Demain']].map(([v, nom]) => html`<button key=${nom} type="button" role="radio" aria-checked=${demain === v} onClick=${() => setChoix(v)}
+          className=${cx('min-h-9 rounded-full px-3.5', demain === v ? 'bg-or text-nuit' : 'text-sable')}>${nom}</button>`)}
+      </div>
+    </div>
+    <ol className="fil mt-4">
+      ${ZMANIM.map(({ id, nom, texte }) => {
+        const passe = !demain && z[id] <= ms;
+        const actif = ouvert === id;
+        return html`<li key=${id} className=${cx('fil-ligne', passe && 'fil-passe', id === prochain && 'fil-prochain')}>
+          <button type="button" aria-expanded=${actif} onClick=${() => setOuvert(actif ? null : id)} className="flex min-h-12 w-full items-center gap-3 text-left">
+            <span className="w-[3.4rem] text-[18px] font-semibold tabular-nums">${hhmm(z[id], lieu.tz)}</span>
+            <span className="fil-point" aria-hidden="true" />
+            <span className="flex-1 text-[17px]">${nom}${id === prochain && html`<span className="block text-[14px] leading-tight text-or-clair">dans ${duree(z[id] - ms)}</span>`}</span>
+            <${IconeChevron} taille=${20} className=${cx('text-cendre transition-transform duration-200', actif && 'rotate-180')} />
+          </button>
+          ${actif && html`<p className="deplie pb-3 pl-[5.6rem] pr-2 text-[15px] leading-snug text-sable">${texte}${id === 'finChema' && z.finChemaTot ? ` Selon le Maguen Avraham, c’est plus tôt : ${hhmm(z.finChemaTot, lieu.tz)}.` : ''}${id === 'aube' && z.aubeDeSecours ? ' En ce moment, le soleil ne descend pas assez bas à cette latitude : on compte 72 minutes avant son lever.' : ''}</p>`}
+        </li>`;
+      })}
+    </ol>
+    <p className="mt-3 text-[15px] leading-snug text-sable">Une heure solaire dure ${Math.round((z.heureSolaire / HEURE) * 60)} minutes ${demain ? 'demain' : 'aujourd’hui'} : c’est un douzième du temps entre le lever et le coucher du soleil.</p>
+  </section>`;
+}
+
+/* ---------- Verset ---------- */
+
+function Verset({ n }) {
+  const v = versetDuJour(n);
+  return html`<section className="mt-10">
+    <h2 className="titre titre-section">VERSET DU JOUR</h2>
+    <figure className="carte mt-4 px-6 py-7 text-center">
+      <blockquote>
+        <p lang="he" dir="rtl" className="text-balance font-hebreu text-[25px] leading-[1.65] text-or-clair">${v.he}</p>
+        <p className="mt-3 text-balance text-[18px] leading-[1.5]">${v.fr}</p>
+      </blockquote>
+      <figcaption className="mt-3 text-[15px] text-sable">${v.source}</figcaption>
+    </figure>
+  </section>`;
+}

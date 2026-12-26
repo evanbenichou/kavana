@@ -1,0 +1,188 @@
+// Point d'entrée : onboarding au premier lancement, puis les onglets.
+
+import { html, useState, useEffect, useMemo, useRef, useCallback, cx } from './composants/base.js';
+import { Navigation } from './composants/Navigation.js';
+import { Protection } from './composants/Protection.js';
+import { PageInstallation } from './composants/Installer.js';
+import { Onboarding } from './ecrans/Onboarding.js';
+import { Accueil } from './ecrans/Accueil.js';
+import { Reglages, BandeauTest } from './ecrans/Reglages.js';
+import { Bientot } from './ecrans/Bientot.js';
+import { Siddour } from './ecrans/Siddour.js';
+import { Lecteur } from './ecrans/Lecteur.js';
+import { Extrait } from './ecrans/Extrait.js';
+import { Recherche } from './ecrans/Recherche.js';
+import {
+  lireProfil, ecrireProfil, lireSuivi, ecrireSuivi, lireSiddour, ecrireSiddour, lireLecture, ecrireLecture, lireFavoris, ecrireFavoris, toutEffacer,
+} from './logique/stockage.js';
+import { chargerTexte, riteDuTexte, rangerLecture, reglagesDeDepart } from './logique/lecture.js';
+import { useHorloge, simuler, estSimulee, maintenant, lireDecalage, poserDecalage } from './logique/horloge.js';
+import { useRetour } from './logique/retour.js';
+import { estWeb, peutSInstaller } from './logique/version.js';
+import { suivreLesMisesAJour, garderLaMemoire } from './logique/miseajour.js';
+import { cle } from './logique/calendrier.js';
+import { PRIERES, priereEnAvant } from './logique/journee.js';
+
+// Lettres discrètes en arrière-plan. Ni י ni ה ni ו ni א : aucun Nom ne peut se former par hasard.
+const LETTRES = [['ש', '-6%', '4%', 340], ['מ', '58%', '30%', 300], ['ע', '-12%', '56%', 320], ['ת', '60%', '78%', 280]];
+
+function Fond() {
+  return html`<div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+    ${LETTRES.map(([l, x, y, t]) => html`<span key=${l} lang="he" className="lettre-fond" style=${{ left: x, top: y, fontSize: `${t}px` }}>${l}</span>`)}
+  </div>`;
+}
+
+let aReprendre = null; // ce que la version précédente du prototype avait d'ouvert, utilisé une seule fois
+
+function Appli() {
+  const [depart] = useState(() => { const d = aReprendre; aReprendre = null; return d; });
+  const [profil, setProfil] = useState(lireProfil);
+  const [suivi, setSuivi] = useState(lireSuivi);
+  const [onglet, setOnglet] = useState(depart?.onglet ?? 'accueil');
+  const [reglages, setReglages] = useState(false);
+  const [siddour, setSiddour] = useState(lireSiddour); // réglages de lecture changés par l'utilisateur
+  const [lecture, setLecture] = useState(lireLecture); // place gardée dans les prières du jour
+  const [lecteur, setLecteur] = useState(depart?.lecteur ?? null); // prière ouverte en plein écran
+  const [extrait, setExtrait] = useState(depart?.extrait ?? null); // bénédiction, favori ou résultat ouvert en plein écran
+  const [recherche, setRecherche] = useState(false);
+  const [vueSiddour, setVueSiddour] = useState(depart?.vueSiddour ?? 'prieres'); // 'prieres' | 'berakhot'
+  const [favoris, setFavoris] = useState(lireFavoris);
+  const [annonce, setAnnonce] = useState(null); // petit message qui disparaît tout seul
+  useEffect(() => { if (!annonce) return undefined; const t = setTimeout(() => setAnnonce(null), 2400); return () => clearTimeout(t); }, [annonce]);
+  const brouillon = useRef(depart?.brouillon ?? null);
+  const [installation, setInstallation] = useState(peutSInstaller); // page « Installe Kavana », avant les questions
+  const dernierAppui = useRef({ quand: 0, quoi: '' });
+  // Le second coup d'un double appui sur « Terminer » ou « Fermer » ne doit rien toucher sur l'écran retrouvé dessous
+  const retrouve = useRef(0);
+  const tropTot = () => Date.now() - retrouve.current < 350;
+  const fermer = (poser) => () => { retrouve.current = Date.now(); poser(null); };
+  const ms = useHorloge();
+  const test = estSimulee();
+  const page = useRef(null);
+
+  // En heure de test, on travaille sur des copies : le vrai suivi et la vraie place ne sont jamais modifiés
+  const [suiviTest, setSuiviTest] = useState(depart?.suiviTest ?? null);
+  const [lectureTest, setLectureTest] = useState(depart?.lectureTest ?? {});
+  const copies = useRef(test); // moment pour lequel les copies ont été faites
+  useEffect(() => { if (copies.current === test) return; copies.current = test; setSuiviTest(test ? suivi : null); setLectureTest({}); }, [test]);
+  const visible = test ? (suiviTest ?? suivi) : suivi;
+
+  // Les textes se chargent en avance, pour s'ouvrir sans attendre : d'abord la prière du moment, puis les autres
+  const rite = profil && riteDuTexte(profil);
+  const priere = profil ? priereEnAvant(ms, profil.ville, visible).priere : null;
+  useEffect(() => {
+    if (!rite) return undefined;
+    chargerTexte(priere, rite).catch(() => {});
+    const t = setTimeout(() => ['berakhot', ...PRIERES].forEach((p) => chargerTexte(p, rite).catch(() => {})), 1500);
+    return () => clearTimeout(t);
+  }, [rite]);
+  const lire = useMemo(() => ({ ...reglagesDeDepart(profil?.niveau), ...siddour }), [profil?.niveau, siddour]);
+  useEffect(() => { if (siddour) ecrireSiddour(siddour); }, [siddour]);
+  const garder = useCallback((n, priere, changer) => (test ? setLectureTest : setLecture)((l) => {
+    const suite = rangerLecture(l, n, priere, changer(l[cle(n)]?.[priere]));
+    if (!test) ecrireLecture(suite);
+    return suite;
+  }), [test]);
+
+  // Si une nouvelle version du prototype arrive pendant l'onboarding, une lecture ou un test, on reprend au même endroit
+  const ouvert = useRef(null);
+  ouvert.current = { onglet, vueSiddour, lecteur, extrait, ...(test ? { suiviTest, lectureTest } : {}) };
+  useEffect(() => { window.claude?.hot?.snapshot?.(() => ({ brouillon: brouillon.current, decalage: lireDecalage(), ...ouvert.current })); }, []);
+  useEffect(() => { page.current?.scrollTo(0, 0); }, [onglet, test]);
+  useRetour(Boolean(profil) && onglet !== 'accueil', () => setOnglet('accueil'));
+
+  if (!profil && installation) {
+    return html`<${Fond} /><main className="relative mx-auto h-full w-full max-w-[480px]"><${PageInstallation} continuer=${() => setInstallation(false)} /></main>`;
+  }
+  if (!profil) {
+    return html`<${Fond} /><main className="relative mx-auto h-full w-full max-w-[480px]">
+      <${Onboarding} depart=${brouillon.current} surProgres=${(b) => { brouillon.current = b; }}
+        surFin=${(p) => { const propre = { ...p, prenom: p.prenom.trim(), depuis: Date.now() }; brouillon.current = null; retrouve.current = Date.now(); ecrireProfil(propre); setProfil(propre); if (estWeb) garderLaMemoire(); }} />
+    </main>`;
+  }
+
+  const modifier = (p) => { ecrireProfil(p); setProfil(p); };
+  const regler = (c) => setSiddour({ ...siddour, ...c });
+
+  /** Coche ou décoche une prière. rattrapage : notée après coup, on ne garde pas d'heure. */
+  const cocher = (n, priere, rattrapage = false) => {
+    // Un double appui ne doit ni décocher, ni noter la prière suivante qui vient de prendre la place
+    const { quand, quoi } = dernierAppui.current;
+    const ici = `${n}/${priere}`;
+    const presse = Date.now() - quand;
+    if (tropTot() || (presse < 500 && (quoi === ici || !rattrapage))) return;
+    dernierAppui.current = { quand: Date.now(), quoi: ici };
+    const jour = { ...(visible[cle(n)] ?? {}) };
+    jour.partielles = (jour.partielles ?? []).filter((p) => p !== priere);
+    if (jour[priere]) delete jour[priere]; else jour[priere] = rattrapage ? 1 : maintenant();
+    poser(n, jour);
+  };
+  /** Prière terminée dans le Siddour, en entier ou en partie */
+  const noter = (n, priere, partielle) => {
+    const jour = { ...(visible[cle(n)] ?? {}), [priere]: maintenant() };
+    jour.partielles = [...(jour.partielles ?? []).filter((p) => p !== priere), ...(partielle ? [priere] : [])];
+    poser(n, jour);
+  };
+  const poser = (n, jour) => {
+    if (!jour.partielles?.length) delete jour.partielles;
+    const nouveau = { ...visible, [cle(n)]: jour };
+    if (test) setSuiviTest(nouveau); else { ecrireSuivi(nouveau); setSuivi(nouveau); }
+  };
+
+  /** Ouvre une prière. Le soir, quand Arvit est faite, « Cha'harit » est celle du lendemain. */
+  const ouvrirSiddour = (p) => {
+    const avant = priereEnAvant(maintenant(), profil.ville, visible);
+    setExtrait(null);
+    setRecherche(false);
+    setLecteur({ priere: p, jour: p === avant.priere ? avant.n : null });
+  };
+  /** Ferme le Siddour. gardee : la lecture est en cours, on rassure sur la place gardée. */
+  const fermerLecteur = (gardee) => { fermer(setLecteur)(); if (gardee === true) setAnnonce({ texte: 'Ta place est gardée' }); };
+
+  /** Ajoute ou retire un favori, comme « arvit/chema » ou « berakhot/havdala » */
+  const basculer = (f) => {
+    const present = favoris.includes(f);
+    const suite = present ? favoris.filter((x) => x !== f) : [...favoris, f];
+    ecrireFavoris(suite);
+    setFavoris(suite);
+    setAnnonce({ texte: present ? 'Retiré de tes favoris' : 'Ajouté à tes favoris, en haut du Siddour' });
+  };
+
+  const recommencer = () => {
+    toutEffacer(); simuler(null);
+    setSuivi({}); setSiddour(null); setLecture({}); setFavoris([]); setProfil(null); setReglages(false); setOnglet('accueil'); setVueSiddour('prieres');
+  };
+
+  return html`<${Fond} />
+    <div className="relative flex h-full flex-col">
+      ${test && html`<${BandeauTest} lieu=${profil.ville} ms=${ms} />`}
+      <div className="relative flex min-h-0 flex-1 flex-col" style=${{ '--haut': test ? '0px' : 'env(safe-area-inset-top)' }}>
+        <main ref=${page} className=${cx('defilant min-h-0 flex-1 overflow-y-auto overflow-x-hidden', test && 'sous-bandeau')}>
+          <div key=${onglet} className="fondu min-h-full">
+            ${onglet === 'accueil' && html`<${Accueil} profil=${profil} suivi=${visible} cocher=${cocher} ouvrirReglages=${() => setReglages(true)} ouvrirSiddour=${ouvrirSiddour} ouvrirExtrait=${setExtrait} lecture=${test ? lectureTest : lecture} />`}
+            ${onglet === 'siddour' && html`<${Siddour} profil=${profil} suivi=${visible} reglages=${lire} lecture=${test ? lectureTest : lecture} favoris=${favoris}
+              vue=${vueSiddour} changerVue=${setVueSiddour} ouvrir=${ouvrirSiddour} ouvrirExtrait=${setExtrait} chercher=${() => setRecherche(true)} />`}
+            ${onglet !== 'accueil' && onglet !== 'siddour' && html`<${Bientot} onglet=${onglet} retour=${() => setOnglet('accueil')} />`}
+          </div>
+        </main>
+        <${Navigation} onglet=${onglet} surChoix=${(o) => { if (!tropTot()) setOnglet(o); }} />
+        ${recherche && html`<${Recherche} rite=${rite} priere=${priere} ouvrirExtrait=${setExtrait} fermer=${fermer(setRecherche)} />`}
+        ${lecteur && html`<${Lecteur} key=${`${test}-${lecteur.priere}-${lecteur.jour}`} profil=${profil} priere=${lecteur.priere} jour=${lecteur.jour} reprendre suivi=${visible} reglages=${lire} regler=${regler}
+          lecture=${test ? lectureTest : lecture} garder=${garder} noter=${noter} favoris=${favoris} basculer=${basculer} fermer=${fermerLecteur} />`}
+        ${extrait && html`<${Extrait} key=${`${test}-${extrait.priere}-${extrait.id}-${extrait.bloc}`} profil=${profil} ou=${extrait} reglages=${lire} regler=${regler}
+          favoris=${favoris} basculer=${basculer} ouvrirPriere=${ouvrirSiddour} aller=${setExtrait} fermer=${fermer(setExtrait)} />`}
+        <p role="status" className=${cx('annonce', annonce && 'annonce-visible')}>${annonce?.texte}</p>
+      </div>
+    </div>
+    ${reglages && html`<${Reglages} profil=${profil} modifier=${modifier} fermer=${fermer(setReglages)} recommencer=${recommencer} />`}`;
+}
+
+const demarrer = (donnees) => {
+  const racine = document.getElementById('app');
+  racine.dataset.pret = '';
+  poserDecalage(donnees?.decalage);
+  aReprendre = donnees;
+  window.ReactDOM.createRoot(racine).render(html`<${Protection}><${Appli} /><//>`);
+};
+if (estWeb) suivreLesMisesAJour();
+if (window.claude?.hot?.ready) window.claude.hot.ready(demarrer); else demarrer(window.claude?.hot?.data ?? {});
