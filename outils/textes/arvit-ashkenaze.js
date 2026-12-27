@@ -30,7 +30,7 @@ export default {
  {id:'barekhou',titre:'Barékhou',he:'ברכו',intro:'Deux versets, puis, avec un minyan, l’appel à la prière.',blocs:[
   ...T(M['Vehu Rachum'][1],[['והוא רחום',RAHOUM],['יהוה הושיעה',TROIS_VERSETS[2]]]),
   ...barekhouA(M.Barchu[1],M.Barchu[3]).map((b)=>({...b,si:'minyan'}))]},
- {id:'chema',titre:'Le Chéma et ses bénédictions',he:'קריאת שמע',intro:'Deux bénédictions, les trois passages du Chéma, puis deux bénédictions.',blocs:[
+ {id:'chema',pose:'assis',titre:'Le Chéma et ses bénédictions',he:'קריאת שמע',intro:'Deux bénédictions, les trois passages du Chéma, puis deux bénédictions.',blocs:[
   titre('Celui qui fait venir le soir'),
   ...T(Q['First Blessing before Shema'][0],[
     ['ברוך אתה','Béni sois-Tu, Éternel, notre Dieu, Roi du monde,'],
@@ -83,7 +83,7 @@ export default {
     ['ושמור','Garde nos départs et nos retours, pour la vie et pour la paix, dès maintenant et à jamais.'],
     ['ברוך אתה','Béni sois-Tu, Éternel, qui gardes Ton peuple Israël à jamais.',{cloture:true}]]),
  ]},
- {id:'baroukh-leolam',titre:'Baroukh Hachem léolam',he:'ברוך יהוה לעולם',si:'!israel',facultatif:'Selon ta communauté',
+ {id:'baroukh-leolam',pose:'assis',titre:'Baroukh Hachem léolam',he:'ברוך יהוה לעולם',si:'!israel',facultatif:'Selon ta communauté',
   intro:'Dit hors d’Israël. L’usage change d’une communauté à l’autre, surtout à la sortie de Chabbat et des fêtes : fais comme la tienne.',blocs:[
   ...V(Q['Third Blessing after Shema'][1],[['Psalms',89,53],['Psalms',135,21],['Psalms',72,18],['Psalms',72,19],['Psalms',104,31],['Psalms',113,2],['I_Samuel',12,22],['I_Kings',18,39],['Zechariah',14,9],['Psalms',33,22],['Psalms',106,47],['Psalms',86,9],['Psalms',86,10],['Psalms',79,13],
     'Béni soit l’Éternel le jour, béni soit l’Éternel la nuit, béni soit l’Éternel quand nous nous couchons, béni soit l’Éternel quand nous nous levons,',
@@ -107,10 +107,10 @@ export default {
   ...T(G[0],[['ויהי נעם','Que la douceur de l’Éternel, notre Dieu, soit sur nous. Affermis pour nous l’œuvre de nos mains, oui, affermis l’œuvre de nos mains.']]),
   titre('Psaume 91'),
   ...V(G[1],[...suite('Psalms',91,1,16),['Psalms',91,16]].slice(0,(G[1].match(/:/g)??[]).length))]},
- {id:'veata-kadoch',titre:'Véata kadoch',he:'ואתה קדוש',si:'kadoch',intro:'Des versets sur la sainteté de D., avec leur traduction en araméen.',blocs:[
+ {id:'veata-kadoch',pose:'assis',titre:'Véata kadoch',he:'ואתה קדוש',si:'kadoch',intro:'Des versets sur la sainteté de D., avec leur traduction en araméen.',blocs:[
   ...kedouchaFinale(G.slice(2,9).join(' ')),...finDeKedoucha(G[9],G[10])]},
  deMinha('kaddich-chalem'),
- {id:'omer',titre:'Le compte de l’Omer',he:'ספירת העומר',si:'omer',intro:INTRO_OMER,blocs:[
+ {id:'omer',pose:'debout',titre:'Le compte de l’Omer',he:'ספירת העומר',si:'omer',intro:INTRO_OMER,blocs:[
   dire(AIDE_OMER),
   ...T(O[4],[['ברוך אתה',BENEDICTION_OMER]]),
   ...compteDeLOmer(Array.from({length:49},(_,i)=>O[5+i].replace(/^[\s\S]*<br\s*\/?>\s*\d+\.\s*/,''))),
@@ -118,7 +118,7 @@ export default {
   titre('Psaume 67'),...PSAUME_67(O[55]),
   titre('Ana békoa’h'),...anaBekoah(O.slice(56,64))]},
  deMinha('alenou'),
- {id:'ledavid',titre:'Psaume 27',he:'לדוד יהוה אורי',si:'ledavid',facultatif:'Selon ta communauté',intro:'De Roch ’Hodech Eloul à la fin de Souccot, beaucoup de communautés ajoutent ce psaume.',
+ {id:'ledavid',pose:'libre',titre:'Psaume 27',he:'לדוד יהוה אורי',si:'ledavid',facultatif:'Selon ta communauté',intro:'De Roch ’Hodech Eloul à la fin de Souccot, beaucoup de communautés ajoutent ce psaume.',
   blocs:V(M.LeDavid[1],suite('Psalms',27,1,14))},
  deMinha('kaddich-yatom'),
  ]};

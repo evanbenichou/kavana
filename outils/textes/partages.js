@@ -20,7 +20,7 @@ const CHUT={voix:'basse'};
 export const chema=(p)=>{
  const {suite:reste={},menace={}}=VOIX_DU_CHEMA[p.voix]??{};
  return [
-  dire(`Couvre-toi les yeux de la main droite et pense à chaque mot.${p.voix?' Lis au moins assez fort pour t’entendre.':''}`),
+  dire(p.voix?'Pense que tu vas accomplir la mitsva du Chéma. Couvre-toi les yeux de la main droite, lis assez fort pour t’entendre et allonge le dernier mot, « é’had ».':'Couvre-toi les yeux de la main droite et pense à chaque mot.'),
   ...T(p.ecoute.replace(/<\/?big>/g,''),[['שמע',ECOUTE]],p.voix?{voix:'haute'}:{}).map((b)=>({...b,cloture:true})),
   ...T(p.baroukh,[['ברוך','Béni soit le Nom de Son règne glorieux, à tout jamais.']],{sauterDebut:true,...CHUT}),
   ...T(p.aimer,[
@@ -42,12 +42,17 @@ export const chema=(p)=>{
   ...T(p.tsitsit,[
     ['ויאמר','L’Éternel dit à Moché :'],
     ['דבר','Parle aux enfants d’Israël et dis-leur de se faire des tsitsit aux coins de leurs vêtements, de génération en génération, et de mettre au tsitsit de chaque coin un fil d’azur.'],
-    ['והיה לכם','Ce sera pour vous un tsitsit : en le voyant, vous vous souviendrez de toutes les mitsvot de l’Éternel et vous les accomplirez,',p.gestes?{note:'Regarde tes tsitsit et embrasse-les.'}:{}],
+    ['והיה לכם','Ce sera pour vous un tsitsit : en le voyant, vous vous souviendrez de toutes les mitsvot de l’Éternel et vous les accomplirez,',p.gestes?{note:'Regarde tes tsitsit, passe-les sur tes yeux et embrasse-les.'}:{}],
     ['ולא','et vous ne suivrez pas votre cœur et vos yeux, qui vous égarent.'],
-    ['למען תזכרו','Ainsi vous vous souviendrez, vous accomplirez toutes Mes mitsvot et vous serez saints pour votre Dieu.'],
+    ['למען תזכרו','Ainsi vous vous souviendrez, vous accomplirez toutes Mes mitsvot et vous serez saints pour votre Dieu.',{note:'Prononce bien le « z » de « tizkérou ».'}],
     ['אני יהוה','Je suis l’Éternel, votre Dieu, qui vous ai fait sortir du pays d’Égypte pour être votre Dieu. Je suis l’Éternel, votre Dieu.']],reste),
  ];
 };
+/** Après « émet » : l'officiant redit trois mots, et le Chéma en compte 248. Sans minyan, on les redit soi-même (usage sépharade). */
+export const VERITE='L’Éternel, votre Dieu, est vérité.';
+export const REDIS='Redis toi-même ces trois mots : avec eux, le Chéma compte 248 mots.';
+export const emet=(texte)=>T(texte,[['אמת','C’est vrai,'],['יהוה אלהיכם',VERITE,{si:'minyan',role:'Officiant'}]])
+  .flatMap((b)=>{if(!b.role)return [b];const {role,...x}=b;return [b,{...x,si:'!minyan',note:REDIS}];});
 export const MI_KHAMOKHA='« Qui est comme Toi parmi les puissants, Éternel ? Qui est comme Toi, magnifique en sainteté, redoutable et digne de louanges, auteur de merveilles ? »';
 
 /* ---------- « Véata kadoch » : la kédoucha de la fin de l'office ---------- */
@@ -92,7 +97,7 @@ export const anaBekoah=(lignes)=>[
 ].flatMap((fr,i)=>T(lignes[i],[[PREMIERS[i],fr]])).concat(T(lignes[7],[['ברוך','Béni soit le Nom de Son règne glorieux, à tout jamais.']],{sauterDebut:true,...CHUT}));
 const PREMIERS=['אנא','קבל','נא','ברכם','חסין','יחיד','שועתנו'];
 export const INTRO_OMER='On compte les 49 jours entre Pessa’h et Chavouot, chaque soir après la tombée de la nuit.';
-export const AIDE_OMER='Debout. Dis la bénédiction, puis compte le jour. Si tu as oublié un jour entier, continue à compter sans la bénédiction.';
+export const AIDE_OMER='Dis la bénédiction, puis compte le jour. Si tu as oublié un jour entier, continue à compter sans la bénédiction.';
 
 /* ---------- L'Amida, la même aux trois offices à quelques passages près ---------- */
 const contient=(b,mot)=>(b.si??'').split('+').includes(mot);

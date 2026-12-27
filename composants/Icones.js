@@ -10,6 +10,9 @@ const trace = (chemins) => function Icone({ taille = 24, className }) {
 };
 
 export const IconeBoussole = trace(['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z', 'm15.900 8.100-2.300 5.500-5.500 2.300 2.300-5.500Z']);
+// La posture pendant la prière
+export const IconeDebout = trace(['M12 6.600a2.200 2.200 0 1 0 0-4.400 2.200 2.200 0 0 0 0 4.400Z', 'M12 9v6.500', 'M8.300 13.200 9.500 9.800c.3-.6.8-.8 1.400-.8h2.200c.6 0 1.100.2 1.400.8l1.200 3.400', 'M12 15.500 10 21.800M12 15.500l2 6.300']);
+export const IconeAssis = trace(['M9.500 6.600a2.200 2.200 0 1 0 0-4.400 2.200 2.200 0 0 0 0 4.400Z', 'M9.500 9v6h5.500v6.800', 'M9.500 11l3.300 1.900h2.700', 'M6 10.500V21.800M6 18h5.500']);
 export const IconeEtoile = trace(['M12 2.6 20.2 16.8H3.8Z', 'M12 21.4 3.8 7.2h16.4Z']);
 export const IconeLivre = trace(['M12 6.2C10 4.7 7 4.2 3.5 4.6v13.6c3.5-.4 6.5.1 8.5 1.6', 'M12 6.2c2-1.5 5-2 8.5-1.6v13.6c-3.5-.4-6.5.1-8.5 1.6Z']);
 export const IconeListe = trace(['M4 6.2 5.3 7.5 7.8 5', 'M11.5 6.2H20', 'M4 12.2l1.3 1.3L7.8 11', 'M11.5 12.2H20', 'M4 18.2l1.3 1.3L7.8 17', 'M11.5 18.2H20']);

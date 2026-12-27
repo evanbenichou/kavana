@@ -6,6 +6,7 @@ import { Feuille } from '../composants/Feuille.js';
 import { ReglagesLecture, APropos } from '../composants/ReglagesLecture.js';
 import { Etoile, pointesAllumees } from '../composants/Etoile.js';
 import { Particules } from '../composants/Particules.js';
+import { BoutonFaite } from '../composants/BoutonFaite.js';
 import { Direction, FeuilleBoussole } from '../composants/Boussole.js';
 import { IconeFermer, IconeTexte, IconeCoche, IconeChevron, IconeFavori } from '../composants/Icones.js';
 import { NOMS, NOMS_HE, PRIERES, jourDePriere, lendemain, fenetres, statut, peutSeNoter } from '../logique/journee.js';
@@ -15,16 +16,18 @@ import {
 } from '../logique/lecture.js';
 import { cle, dateHebraiqueFr } from '../logique/calendrier.js';
 import { hhmm, duree, MINUTE } from '../logique/zmanim.js';
+import { tefilinesLe } from '../logique/mitsvot.js';
 import { maintenant, useHorloge } from '../logique/horloge.js';
 import { dateFr, majuscule } from '../logique/dates.js';
 import { useRetour } from '../logique/retour.js';
+import { garderEcranAllume } from '../logique/ecran.js';
 
 const DROIT = { chema: 'droit au Chéma', amida: 'droit à l’Amida' };
 const DIT = { chaharit: 'le Chéma et l’Amida', minha: 'l’Amida', arvit: 'le Chéma et l’Amida' };
 
 const total = (sections, niveau) => sections.filter((x) => !x.facultatif).reduce((t, x) => t + minutes(x.mots, niveau), 0);
 
-export function Lecteur({ profil, priere, jour, reprendre, suivi, reglages: r, regler, lecture, garder, noter, favoris, basculer, fermer }) {
+export function Lecteur({ profil, priere, jour, reprendre, suivi, reglages: r, regler, lecture, garder, noter, favoris, basculer, mitsvot, liste, cocherMitsva, fermer }) {
   const lieu = profil.ville;
   const rite = riteDuTexte(profil);
   const [n] = useState(() => jour ?? jourDePriere(maintenant(), lieu));
@@ -71,6 +74,10 @@ export function Lecteur({ profil, priere, jour, reprendre, suivi, reglages: r, r
   const dejaNotee = Boolean(suivi[cle(n)]?.[priere]);
   const complete = essentielDit(priere, faites);
 
+  // L'écran reste allumé pendant qu'on lit, ou qu'on cherche Jérusalem
+  const allume = Boolean(section) || feuille === 'boussole';
+  useEffect(() => (allume ? garderEcranAllume() : undefined), [allume]);
+
   const ouverte = useRef(0); // moment où la page affichée est arrivée
   const ouvrir = (id, bloc = null) => { ouverte.current = Date.now(); setFeuille(null); setEntete(true); setDepart(bloc); setPage(id); };
   const garderPlace = useCallback((bloc) => ranger((p) => ({ faites: [], ...p, section: idSection, bloc, finie: false })), [idSection, ranger]);
@@ -96,6 +103,10 @@ export function Lecteur({ profil, priere, jour, reprendre, suivi, reglages: r, r
   const quitter = () => { if (commencee && !dejaNotee && peutNoter) setFeuille('pause'); else fermer(); };
   useRetour(true, () => fermer(commencee));
 
+  // À la fin de Cha'harit, on aide à enlever les téfilines et à les noter : si on les suit, ou si on vient de lire leur page
+  const porteTefilines = priere === 'chaharit' && !autre && !contexte.neufAv && tefilinesLe(n, lieu, rite) !== 'non'
+    && (faites.includes('tallit') || profil.objectif === 'tefilines' || Boolean(liste?.suivies.includes('tefilines')));
+
   const favori = favoris.includes(`${priere}/${idSection}`);
   const suivante = sections[index + 1];
   return html`<div className="lecteur" style=${tailles(r)} role="dialog" aria-modal="true" aria-label=${NOMS[priere]}>
@@ -114,7 +125,8 @@ export function Lecteur({ profil, priere, jour, reprendre, suivi, reglages: r, r
       ${suivante && html`<p className="mt-3 text-center text-[16px] text-sable">Ensuite : ${enPhrase(suivante.titre)}, environ ${minutes(suivante.mots, profil.niveau)} min</p>
         <button type="button" onClick=${quitter} className="bouton-texte">M’arrêter ici</button>`}
     <//>`}
-    ${page === 'fin' && texte && html`<${Fin} ...${{ profil, priere, n, suivi, peutNoter, autre, fermer }} />`}
+    ${page === 'fin' && texte && html`<${Fin} ...${{ profil, priere, n, suivi, peutNoter, autre, fermer }}
+      tefilines=${porteTefilines && html`<${FinTefilines} lieu=${lieu} heure=${mitsvot[cle(n)]?.tefilines} cocher=${() => cocherMitsva(n, 'tefilines')} />`} />`}
 
     ${page !== 'fin' && html`<header className=${cx('lecteur-entete', !entete && 'lecteur-entete-cachee')}>
       <button type="button" onClick=${quitter} className="bouton-icone" aria-label="Fermer le Siddour"><${IconeFermer} /></button>
@@ -287,7 +299,17 @@ function Minuteur({ min }) {
 
 /* ---------- Page de fin ---------- */
 
-function Fin({ profil, priere, n, suivi, peutNoter, autre, fermer }) {
+/** Comment enlever ses téfilines, et de quoi noter la mitsva sans quitter la page */
+function FinTefilines({ lieu, heure, cocher }) {
+  const faite = Boolean(heure);
+  return html`<article className="carte mb-5 flex items-center gap-3 py-4 pl-5 pr-3.5">
+    <div className="min-w-0 flex-1"><h2 className="font-titre text-[23px] leading-none">Tes téfilines</h2>
+      <p className="mt-1.5 text-[16px] leading-snug text-sable">Enlève celle de la tête, puis celle du bras.</p></div>
+    <${BoutonFaite} nom="Téfilines" faite=${faite} libelle=${['Mises', 'Je les ai mises']} dire="J’ai mis les téfilines" heure=${heure > 1 ? `à ${hhmm(heure, lieu.tz)}` : ''} surClic=${cocher} />
+  </article>`;
+}
+
+function Fin({ profil, priere, n, suivi, peutNoter, autre, tefilines, fermer }) {
   const jour = suivi[cle(n)] ?? {};
   const partielle = jour.partielles?.includes(priere);
   const [allume, setAllume] = useState(false);
@@ -306,6 +328,6 @@ function Fin({ profil, priere, n, suivi, peutNoter, autre, fermer }) {
       <h1 className="mt-10 font-titre text-[38px] leading-tight text-or-clair">${titre}</h1>
       <p className="mt-2 max-w-[19rem] text-balance text-[19px] leading-snug">${phrase}</p>
     </div>
-    <div className="relative pb-[max(24px,env(safe-area-inset-bottom))]"><button type="button" onClick=${fermer} className="bouton-or">Terminer</button></div>
+    <div className="relative pb-[max(24px,env(safe-area-inset-bottom))]">${peutNoter && tefilines}<button type="button" onClick=${fermer} className="bouton-or">Terminer</button></div>
   </div>`;
 }

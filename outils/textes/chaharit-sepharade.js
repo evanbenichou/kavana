@@ -1,8 +1,8 @@
 // Cha’harit des jours de semaine, rite sépharade
 import './corrections.js';
-import {SEF,T,V,R,suite,dire,titre,vocalise} from './outils.js';
+import {SEF,T,V,R,suite,dire,titre,pose,vocalise} from './outils.js';
 import {INTRO_ACHRE,INTRO_KADDICH} from './commun.js';
-import {TROIS_VERSETS,RAHOUM,chema,MI_KHAMOKHA,amidaChaharit} from './partages.js';
+import {TROIS_VERSETS,RAHOUM,chema,MI_KHAMOKHA,amidaChaharit,emet} from './partages.js';
 import {BENI,F,courte,INTRO_PSAUMES,YEHI_KHEVOD,DAVID,MER_FIN,PSAUMES_DU_JOUR,levites,psaumesDuHallel,INTRO_HALLEL} from './matin.js';
 import MINHA,{kaddich} from './minha-sepharade.js';
 import ARVIT,{barekhou} from './arvit-sepharade.js';
@@ -12,6 +12,10 @@ const deMinha=(id)=>MINHA.sections.find((s)=>s.id===id);
 const deArvit=(id)=>ARVIT.sections.find((s)=>s.id===id);
 const apres=(blocs,t)=>blocs.slice(blocs.findIndex((b)=>b.titre?.startsWith(t)));
 const c=vocalise; // enlève les consignes hébraïques
+// Consignes du siddour source : debout jusqu'à « Ata hou Adonaï haÉlohim », et trois pièces pour la tsédaka à « bakol »
+const david=(blocs)=>blocs.flatMap((b)=>{const mot=b.mots[0].c;
+  if(mot==='ומצאת')return [pose('asseoir'),b];
+  return [mot==='והעשר'?{...b,note:'À « bakol », si tu peux, mets trois pièces à la tsédaka : deux ensemble, puis la troisième.'}:b];});
 const femme=(mot)=>({note:`Une femme dit « ${mot} ».`});
 // Cette phrase n’a pas de voyelles dans la source : je les ai ajoutées
 const LEVITES=(i)=>`הַיּוֹם יוֹם ${['אֶחָד','שֵׁנִי','שְׁלִישִׁי','רְבִיעִי','חֲמִישִׁי','הַשִּׁשִּׁי'][i]} בְּשַׁבַּת קֹדֶשׁ, הַשִּׁיר שֶׁהָיוּ הַלְוִיִּם אוֹמְרִים עַל הַדּוּכָן:`;
@@ -53,7 +57,7 @@ export default {
     ['מעזי','des insolents et de l’insolence, d’un homme mauvais, du mauvais penchant, d’un mauvais ami, d’un mauvais voisin, d’un accident, du mauvais œil et de la médisance,'],
     ['מדין','d’un procès dur et d’un adversaire dur, qu’il soit ou non de l’Alliance.']]),
  ]},
- {id:'torah',titre:'Les bénédictions de la Torah',he:'ברכות התורה',intro:'On les dit une fois par jour, avant toute étude. Juste après, on étudie déjà quelques lignes.',blocs:[
+ {id:'torah',pose:'libre',titre:'Les bénédictions de la Torah',he:'ברכות התורה',intro:'On les dit une fois par jour, avant toute étude. Juste après, on étudie déjà quelques lignes.',blocs:[
   ...T(BT[1],[['ברוך אתה',BENI],['אשר קדשנו','qui nous as sanctifiés par Tes mitsvot et nous as confié les paroles de la Torah.',{cloture:true}]]),
   ...T(BT[2],[
     ['והערב נא','De grâce, Éternel notre Dieu, rends douces les paroles de Ta Torah dans notre bouche et dans la bouche de Ton peuple, la maison d’Israël,'],
@@ -69,16 +73,17 @@ export default {
     ['והבאת','ramener la paix entre un homme et son prochain, entre un mari et sa femme ; et l’étude de la Torah les vaut toutes.']]),
  ]},
  {id:'tallit',titre:'Tallit et téfilines',he:'טלית ותפלין',facultatif:'Si tu les portes',intro:'Pour ceux qui les portent, avant de commencer la prière.',blocs:[
-  titre('Le tallit'),dire('Avant de t’envelopper dedans.'),
+  titre('Le tallit'),pose('debout'),dire('Avant de t’envelopper dedans.'),
   ...T(X['Order of Talit'][2],[['ברוך אתה',BENI],['אשר קדשנו',F.tallit,{cloture:true}]]),
   titre('Les téfilines'),
   dire('Pendant ’Hol Hamoed, on ne les met pas.',{si:'holHamoed'}),dire('Le 9 Av, beaucoup de communautés ne les mettent qu’à Minha.',{si:'neufAv'}),
-  dire('Pose celle du bras, dis la bénédiction, puis serre la lanière. Mets ensuite celle de la tête, sans parler entre les deux.',{si:'!holHamoed'}),
+  dire('Commence par celle du bras : le bras gauche, ou le droit si tu es gaucher, sur le muscle, tournée vers le cœur. Dis la bénédiction en pensant aussi à celle de la tête, puis serre.',{si:'!holHamoed'}),
   ...T(X['Order of Tefillin'][2],[['ברוך אתה',BENI],['אשר קדשנו',F.tefilines,{cloture:true}]],{si:'!holHamoed'}),
+  dire('Enroule la lanière sept fois autour de l’avant-bras. Sans parler entre les deux, pose celle de la tête au milieu, juste au-dessus du front, à la racine des cheveux. Finis par trois tours autour du majeur.',{si:'!holHamoed'}),
   titre('Les deux passages de la Torah (Exode 13)',{si:'!holHamoed'}),dire('Si le temps te manque, tu peux les lire à la fin.',{si:'!holHamoed'}),
   ...V(X['Order of Tefillin'][4],suite('Exodus',13,1,10),{si:'!holHamoed'}),...V(X['Order of Tefillin'][5],suite('Exodus',13,11,16),{si:'!holHamoed'}),
  ]},
- {id:'korbanot',titre:'Les offrandes',he:'קרבנות',facultatif:true,intro:'Au Temple, la journée commençait par une offrande. Si le temps te manque, passe à Hodou.',blocs:[
+ {id:'korbanot',pose:'libre',titre:'Les offrandes',he:'קרבנות',facultatif:true,intro:'Au Temple, la journée commençait par une offrande. Si le temps te manque, passe à Hodou.',blocs:[
   ...T(G[1],[
     ['לשם יחוד','Pour unir le Saint, béni soit-Il, et Sa présence, avec crainte et amour, avec amour et crainte,'],
     ['ליחדא','pour réunir les lettres de Son Nom dans une unité parfaite, au nom de tout Israël,'],
@@ -92,7 +97,7 @@ export default {
     ['והריני מזמן','et je prépare ma bouche à prier devant le Roi des rois, le Saint, béni soit-Il.']]),
   ...apres(deMinha('korbanot').blocs,'L’offrande'),
  ]},
- {id:'hodou',titre:'Hodou',he:'הודו',intro:'Des versets de remerciement, pris dans les Chroniques et les Psaumes.',blocs:[
+ {id:'hodou',pose:'libre',titre:'Hodou',he:'הודו',intro:'Des versets de remerciement, pris dans les Chroniques et les Psaumes.',blocs:[
   ...V(H[1],suite('I_Chronicles',16,8,22)),...V(H[2],suite('I_Chronicles',16,23,36)),
   ...V(H[3],[['Psalms',99,5],['Psalms',99,9],RAHOUM,['Psalms',40,12],['Psalms',25,6],['Psalms',68,35],['Psalms',68,36]]),
   ...V(H[4],[['Psalms',94,1],['Psalms',94,2],['Psalms',3,9],...TROIS_VERSETS,['Psalms',28,9],['Psalms',33,20],['Psalms',33,21],['Psalms',33,22],['Psalms',85,8],['Psalms',44,27],['Psalms',81,11],['Psalms',144,15],['Psalms',13,6]]),
@@ -102,8 +107,8 @@ export default {
   ...V(H[10],[['Zechariah',14,9]]),...V(H[11],[['Psalms',106,47],['Psalms',106,48],['Psalms',150,6]]),
   titre('Psaume 67'),...V(H[14],suite('Psalms',67,1,8)),
  ]},
- {id:'baroukh-cheamar',titre:'Baroukh chéamar',he:'ברוך שאמר',intro:'La bénédiction qui ouvre les Pessouké dézimra, les versets de louange.',blocs:[
-  dire('À partir d’ici, on ne parle plus jusqu’à la fin de l’Amida. Beaucoup se lèvent pour cette bénédiction.'),
+ {id:'baroukh-cheamar',pose:'debout',titre:'Baroukh chéamar',he:'ברוך שאמר',intro:'La bénédiction qui ouvre les Pessouké dézimra, les versets de louange.',blocs:[
+  dire('À partir d’ici, on ne parle plus jusqu’à la fin de l’Amida.'),
   ...T(c(P[1]),[
     ['ברוך שאמר','Béni soit Celui qui a parlé, et le monde fut. Béni soit-Il. Béni soit Celui qui dit et qui fait. Béni soit Celui qui décide et accomplit.'],
     ['ברוך עושה','Béni soit l’auteur du commencement. Béni soit Celui qui a pitié de la terre. Béni soit Celui qui a pitié des créatures. Béni soit Celui qui récompense ceux qui Le craignent.'],
@@ -114,23 +119,23 @@ export default {
     ['יחיד','unique, vie des mondes, Roi loué et célébré, dont le grand Nom est à jamais.'],
     ['ברוך אתה','Béni sois-Tu, Éternel, Roi loué par des louanges.',{cloture:true}]]),
   titre('Psaume 100'),...V(P[2],suite('Psalms',100,1,5)),
-  titre('Yéhi khévod'),dire('Tu peux t’asseoir.'),
+  titre('Yéhi khévod'),pose('asseoir'),
   ...V(c(P[4]),YEHI_KHEVOD([RAHOUM,TROIS_VERSETS[2]])),
  ]},
- {id:'achre',titre:'Achré',he:'אשרי',intro:INTRO_ACHRE,blocs:achre(),avant:deMinha('achre').avant},
- {id:'psaumes',titre:'Les psaumes de louange',he:'הללויה',intro:INTRO_PSAUMES,blocs:[
+ {id:'achre',pose:'assis',titre:'Achré',he:'אשרי',intro:INTRO_ACHRE,blocs:achre(),avant:deMinha('achre').avant},
+ {id:'psaumes',pose:'assis',titre:'Les psaumes de louange',he:'הללויה',intro:INTRO_PSAUMES,blocs:[
   ...[[146,10,7],[147,20,8],[148,14,9],[149,9,10],[150,6,11]].flatMap(([n,v,i])=>[titre(`Psaume ${n}`),...V(P[i],suite('Psalms',n,1,v))]),
   ...V(P[12],[['Psalms',89,53],['Psalms',135,21],['Psalms',72,18],['Psalms',72,19]]),
  ]},
- {id:'chant-mer',titre:'Le chant de la mer',he:'אז ישיר',intro:'David remercie l’Éternel, puis Israël chante après la traversée de la mer.',blocs:[
-  titre('Vayvarekh David'),dire('Debout, jusqu’au verset sur Abram.'),
-  ...V(c(P[14]),DAVID),
+ {id:'chant-mer',pose:'debout',titre:'Le chant de la mer',he:'אז ישיר',intro:'David remercie l’Éternel, puis Israël chante après la traversée de la mer.',blocs:[
+  titre('Vayvarekh David'),
+  ...david(V(c(P[14]),DAVID)),
   titre('Az yachir (Exode 14 et 15)'),
   ...V(P[15],suite('Exodus',14,30,31)),
   ...V(P[16],[...suite('Exodus',15,1,18),R('Exodus',15,18).replace(/\s*»$/,''),'Le règne de l’Éternel est établi à tout jamais.',['Exodus',15,19]]),
   ...V(P[17],MER_FIN),
  ]},
- {id:'yichtabah',titre:'Yichtaba’h',he:'ישתבח',intro:'La bénédiction qui ferme les Pessouké dézimra.',blocs:[
+ {id:'yichtabah',pose:'libre',titre:'Yichtaba’h',he:'ישתבח',intro:'La bénédiction qui ferme les Pessouké dézimra.',blocs:[
   ...T(P[18],[
     ['ישתבח','Que Ton Nom soit loué à jamais, notre Roi, Dieu, Roi grand et saint, dans le ciel et sur la terre.'],
     ['כי לך','Car c’est à Toi, Éternel notre Dieu et Dieu de nos pères, que reviennent à jamais'],
@@ -142,7 +147,7 @@ export default {
  ]},
  {...deMinha('hatsi-kaddich')},
  {id:'barekhou',titre:'Barékhou',he:'ברכו',si:'minyan',intro:'L’appel à la prière.',blocs:barekhou(P[23],P[24])},
- {id:'chema',titre:'Le Chéma et ses bénédictions',he:'קריאת שמע',intro:'Deux bénédictions, les trois passages du Chéma, puis la bénédiction de la délivrance.',blocs:[
+ {id:'chema',pose:'assis',titre:'Le Chéma et ses bénédictions',he:'קריאת שמע',intro:'Deux bénédictions, les trois passages du Chéma, puis la bénédiction de la délivrance.',blocs:[
   titre('Celui qui crée la lumière'),
   ...T(C[1].normalize('NFD').replace('אֶל בָּרוּךְ גָּדוֹל'.normalize('NFD'),'אֵל בָּרוּךְ גָּדוֹל'),[ // faute de frappe de la source
     ['ברוך אתה',BENI],
@@ -190,7 +195,7 @@ export default {
     ['ברוך אתה','Béni sois-Tu, Éternel, qui choisis Ton peuple Israël avec amour.',{cloture:true}]]),
   titre('Chéma Israël'),
   ...chema({ecoute:C[10],baroukh:C[11],aimer:C[12],ecouter:C[13],tsitsit:c(C[14]),voix:'sepharade',gestes:true}),
-  ...T(c(C[15]),[['אמת','C’est vrai,'],['יהוה אלהיכם','L’Éternel, votre Dieu, est vérité.',{si:'minyan',role:'Officiant'}]]),
+  ...emet(c(C[15])),
   titre('La délivrance'),
   ...T(C[16],[['ויציב','et solide, sûr, durable, droit, fidèle, aimé, cher, désiré, agréable, redoutable, puissant, juste, accepté, bon et beau : voilà ce qu’est cette parole pour nous, à tout jamais.']]),
   ...T(c(C[17]),[
@@ -211,7 +216,7 @@ export default {
     ['ויכסו','Les eaux ont recouvert leurs oppresseurs ; il n’en est pas resté un seul.'],
     ['על זאת','Pour cela, les bien-aimés ont loué et exalté Dieu. Ils ont offert des mélodies, des chants et des louanges, des bénédictions et des remerciements au Roi, Dieu vivant et éternel.'],
     ['רם ונשא','Haut et élevé, grand et redoutable, Il abaisse les orgueilleux jusqu’à terre et relève les humbles jusqu’aux hauteurs. Il fait sortir les prisonniers, libère les humbles, aide les pauvres et répond à Son peuple Israël quand il crie vers Lui.']]),
-  dire('Lève-toi : l’Amida commence juste après cette bénédiction, sans s’interrompre.'),
+  pose('debout'),dire('L’Amida commence juste après cette bénédiction, sans s’interrompre.'),
   ...T(C[20],[
     ['תהילות','Louanges au Dieu très haut, leur libérateur ; béni soit-Il, et béni. Moché et les enfants d’Israël Te chantèrent un chant, avec une grande joie, et tous dirent :'],
     ['מי כמכה',MI_KHAMOKHA],
@@ -228,7 +233,7 @@ export default {
    ...[24,25,26].flatMap((v,i)=>V(c(M[61+i]).replace(/[,.]?\s*$/,':'),[['Numbers',6,v]],{si:'minyan',role:'Officiant',rep:'Kén yéhi ratson'})),
  ]})},
  deMinha('avinou'),
- {id:'hallel',titre:'Hallel',he:'הלל',si:'hallel',intro:INTRO_HALLEL,blocs:[
+ {id:'hallel',pose:'debout',titre:'Hallel',he:'הלל',si:'hallel',intro:INTRO_HALLEL,blocs:[
   ...T(HA[4],[['ברוך אתה',BENI],['אשר קדשנו','qui nous as sanctifiés par Tes mitsvot et nous as ordonné de dire tout le Hallel.',{cloture:true}]],{si:'hallelEntier'}),
   dire('Aujourd’hui, le Hallel est abrégé. Ce siddour le donne sans bénédiction ; certaines communautés la disent.',{si:'!hallelEntier'}),
   ...psaumesDuHallel(HA),
@@ -251,7 +256,7 @@ export default {
   titre('Après la lecture'),
   ...T(c(TO[18]),[['ברוך אתה',`${BENI} qui nous as donné Ta Torah, une Torah de vérité, et as planté en nous la vie éternelle.`],['ברוך אתה',F.donneTorah,{cloture:true,rep:'Amén'}]]),
  ]},
- {id:'ouva-letsion',titre:'Achré et Ouva létsion',he:'ובא לציון',intro:'Encore une fois Achré, puis des versets d’espoir et de sainteté.',blocs:[
+ {id:'ouva-letsion',pose:'assis',titre:'Achré et Ouva létsion',he:'ובא לציון',intro:'Encore une fois Achré, puis des versets d’espoir et de sainteté.',blocs:[
   ...V(X.Ashrei[1],[['Psalms',33,22]]),
   titre('Achré'),...achre(),
   titre('Psaume 20',{si:'lamnatseah'}),...V(X.Ashrei[5],suite('Psalms',20,1,10),{si:'lamnatseah'}),
@@ -261,9 +266,10 @@ export default {
     ['ואני','« Et Moi, voici Mon alliance avec eux, dit l’Éternel : Mon esprit qui est sur toi, et Mes paroles que J’ai mises dans ta bouche,'],
     ['לא ימושו','ne quitteront ni ta bouche, ni celle de tes enfants, ni celle des enfants de tes enfants, dit l’Éternel, dès maintenant et à jamais. »'],['ואתה קדוש',null]]),
   ...deArvit('veata-kadoch').blocs,
- ]},
+  dire('Si tu es pressé, tu peux enlever tes téfilines à partir d’ici. Beaucoup les gardent jusqu’à la fin.',{si:'tefilines+!minyan'}),
+ ],avant:deMinha('achre').avant},
  deMinha('kaddich-titkabal'),
- {id:'beit-yaakov',titre:'Bét Yaakov',he:'בית יעקב',blocs:[
+ {id:'beit-yaakov',pose:'libre',titre:'Bét Yaakov',he:'בית יעקב',blocs:[
   titre('Psaume 86',{si:'tahanoun'}),...V(Y[2],suite('Psalms',86,1,17),{si:'tahanoun'}),
   titre('Maison de Yaakov'),
   ...T(Y[3],[
@@ -276,7 +282,7 @@ export default {
     ['למען','afin que tous les peuples de la terre sachent que l’Éternel est Dieu, et qu’il n’y en a pas d’autre.']]),
   titre('Psaume 124'),...V(Y[4],suite('Psalms',124,1,8)),
  ]},
- {id:'psaume-du-jour',titre:'Le psaume du jour',he:'שיר של יום',intro:'Au Temple, les Lévites chantaient un psaume différent chaque jour de la semaine.',blocs:[
+ {id:'psaume-du-jour',pose:'libre',titre:'Le psaume du jour',he:'שיר של יום',intro:'Au Temple, les Lévites chantaient un psaume différent chaque jour de la semaine.',blocs:[
   ...PSAUMES_DU_JOUR.flatMap(([n,a,b],i)=>[
     titre(`Psaume ${n}`,{si:`jour${i}`}),
     ...T(LEVITES(i),[['היום',levites(i)]],{si:`jour${i}`}),
@@ -286,7 +292,7 @@ export default {
   ...V(J[26],[['Psalms',106,47],['Psalms',106,48],['Psalms',135,21],['Psalms',72,18],['Psalms',72,19]]),
  ]},
  deMinha('kaddich-chelama'),
- {id:'kave',titre:'Kavé et l’encens',he:'קוה',intro:'Les derniers passages avant Alénou.',blocs:[
+ {id:'kave',pose:'libre',titre:'Kavé et l’encens',he:'קוה',intro:'Les derniers passages avant Alénou.',blocs:[
   ...V(K[1],[['Psalms',27,14],['I_Samuel',2,2],['Psalms',18,32]]),
   titre('En kÉlohénou'),
   ...T(K[2],[
@@ -313,6 +319,7 @@ export default {
     ['יהא','qu’il y ait pour nous, pour eux et pour vous la grâce, la bonté et la compassion, de la part du Maître du ciel et de la terre ; dites : Amen.',{rep:'Amén'}],['+אמן',null]]),
   ...deMinha('kaddich-chelama').blocs.slice(-2),
  ]},
+ {id:'barekhou-fin',titre:'Barékhou',he:'ברכו',si:'minyan',facultatif:'Selon ta communauté',intro:'L’officiant le redit, pour ceux qui sont arrivés en retard.',blocs:barekhou(P[23],P[24])},
  deMinha('alenou'),
  ]};
 

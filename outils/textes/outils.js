@@ -97,3 +97,5 @@ export function V(source,refs,{point,...commun}={}){
 export const suite=(livre,c,a,b)=>Array.from({length:b-a+1},(_,i)=>[livre,c,a+i]);
 export const dire=(texte,o={})=>({consigne:typo(texte),...o});
 export const titre=(texte,o={})=>({titre:typo(texte),...o});
+/** Posture à prendre à partir d'ici : 'debout', 'assis', 'asseoir' (on peut s'asseoir), 'libre' (debout ou assis). En tête d'une section, on met « pose » sur la section. */
+export const pose=(p,o={})=>({pose:p,...o});

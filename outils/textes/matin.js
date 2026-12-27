@@ -52,5 +52,5 @@ export const psaumesDuHallel=(H)=>{
     ...T(h(H[21]),[['אנא','De grâce, Éternel, donne-nous la réussite !',deux]]),
     ...V(h(H[22]),suite('Psalms',118,26,29),deux)];
 };
-export const INTRO_HALLEL='Des psaumes de joie et de remerciement, dits debout.';
+export const INTRO_HALLEL='Des psaumes de joie et de remerciement.';
 export {TROIS_VERSETS,R};

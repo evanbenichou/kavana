@@ -312,7 +312,7 @@ export function manquesDuJour(c) {
   const imprime = 'prends un siddour imprimé pour ce passage';
   if (c.veilleDeKippour) l.push(`Veille de Kippour : un Vidouï s’ajoute à la fin de l’Amida. Il n’est pas encore dans l’appli, ${imprime}.`);
   if (c.priere === 'chaharit') {
-    if (c.yaale) l.push(`Moussaf, la prière qui suit Cha’harit à ${c.noms.yaale}, n’est pas encore dans l’appli : ${imprime}.`);
+    if (c.yaale) l.push(`Moussaf, la prière qui suit Cha’harit à ${c.noms.yaale}, n’est pas encore dans l’appli : ${imprime}.${c.tefilines ? ' Enlève tes téfilines avant de la commencer.' : ''}`);
     if (c.jeune && !c.neufAv) l.push('Les Séli’hot du jeûne ne sont pas encore dans l’appli.');
   }
   if (c.neufAv && c.priere !== 'minha') l.push(`Les Kinot${c.priere === 'arvit' ? ' et la Méguilat Ekha' : ''} ne sont pas encore dans l’appli.`);

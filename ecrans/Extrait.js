@@ -12,6 +12,7 @@ import { contexteOffice, contexteBerakhot, quandSeDit, forcer } from '../logique
 import { chargerTexte, riteDuTexte, jourDuTexte, preparerSection } from '../logique/lecture.js';
 import { maintenant } from '../logique/horloge.js';
 import { useRetour } from '../logique/retour.js';
+import { garderEcranAllume } from '../logique/ecran.js';
 
 const choisis = (section, ou) => {
   const depart = { ...(section.choixDepart ? { [section.choixDepart]: true } : {}), ...(ou.choix ? { [section.choixDepart]: false, [ou.choix]: true } : {}) };
@@ -33,6 +34,7 @@ export function Extrait({ profil, ou, reglages: r, regler, favoris, basculer, ou
   const [entete, setEntete] = useState(true);
   const [ms] = useState(maintenant);
   useRetour(true, fermer);
+  useEffect(() => garderEcranAllume(), []); // l'écran reste allumé pendant qu'on lit
 
   useEffect(() => {
     let actif = true;

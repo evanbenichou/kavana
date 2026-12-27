@@ -1,6 +1,7 @@
 // Bénédictions du quotidien, rite sépharade
 import './corrections.js';
 import {SEF,T,V,R,suite,dire,titre,vocalise as c} from './outils.js';
+import {VERITE,REDIS} from './partages.js';
 import {BENI,MITSVA,F,RAHOUM,chema,GROUPES,ALIMENTS,AIDE,FR_ALIMENTS,NOMS_ALIMENTS,deuxLignes,CHOIX_AL_HAMIHYA,debutAlHamihya,finAlHamihya,fetesAlHamihya,LUMIERE,HAMAVDIL,HAMAVDIL_FIN,INTRO_HAVDALA,FETE_EN_SEMAINE,CHEHEHEYANOU,HRHM,ANGE,bougies} from './berakhot.js';
 import MINHA from './minha-sepharade.js';
 import CHAHARIT from './chaharit-sepharade.js';
@@ -26,7 +27,7 @@ export default {
  aliment('mezonot',E[2]),aliment('vin',E[4]),aliment('arbre',E[6]),aliment('terre',E[8]),aliment('chehakol',E[10]),
  {id:'birkat-hamazon',groupe:'apres',titre:'Après un repas avec du pain',nom:'Birkat hamazon',he:'ברכת המזון',intro:'On s’assoit pour la dire, à l’endroit où l’on a mangé, dès qu’on a mangé au moins un kazayit de pain, environ 27 g.',
   choix:[{id:'zimoun',titre:'Nous sommes trois hommes ou plus'}],blocs:[
-  titre('Avant de commencer'),
+  titre('Avant de commencer'),dire('Rince d’abord le bout de tes doigts : ce sont les maïm a’haronim, les « dernières eaux ».'),
   ...V(W[2],suite('Psalms',67,1,8)),
   ...V(W[3],[['Psalms',34,2],['Ecclesiastes',12,13],['Psalms',145,21],['Psalms',115,18],'Et il me dit : « Voici la table qui est devant l’Éternel. »']),
   titre('Le zimoun',zim),dire('Un convive invite les autres à bénir. À partir de dix, on ajoute « Élohénou » après « névarékh » et après « baroukh ».',zim),
@@ -133,6 +134,7 @@ export default {
     ['ברוך אתה','Béni sois-Tu, Éternel, qui éclaires le monde entier par Ta gloire.',{cloture:true}]]),
   titre('Chéma Israël'),
   ...chema({ecoute:K[8],baroukh:K[9],aimer:K[10],ecouter:K[11],tsitsit:c(K[12])}),
+  ...T(c(K[13]),[['יהוה אלהיכם',VERITE,{note:REDIS}]]),
   titre('La protection de la nuit'),
   ...V(K[14],suite('Psalms',149,5,6)),
   ...V(K[16],suite('Numbers',6,24,26)),

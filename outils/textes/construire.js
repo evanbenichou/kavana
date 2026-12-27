@@ -1,5 +1,5 @@
 // Outil de préparation, pas utilisé par l'appli : fabrique les fichiers JSON du dossier donnees/.
-// Un passage par ligne : he (hébreu), ph (phonétique), fr (français), si (condition du jour), ajout, rep, role, note, cloture.
+// Un passage par ligne : he (hébreu), ph (phonétique), fr (français), si (condition du jour), ajout, rep, role, note, voix, cloture ; ou une aide : titre, consigne, pose.
 // Pour corriger un mot, le plus simple est de modifier directement le fichier JSON.
 // Lancer : SOURCES=/dossier/des/siddourim node outils/textes/construire.js
 import fs from 'fs';
@@ -22,7 +22,7 @@ const PARTIES=[
  ['psaumes','Les psaumes du matin',['hodou','baroukh-cheamar','achre','psaumes','chant-mer','yichtabah','hatsi-kaddich']],
  ['coeur','Le Chéma et l’Amida',['barekhou','chema','amida']],
  ['suite','Après l’Amida',['avinou','hallel','yehi-chem','tahanoun','hatsi-kaddich-2','lecture-torah','ouva-letsion','kaddich-titkabal','kaddich-chalem']],
- ['fin','Pour finir',['beit-yaakov','psaume-du-jour','kaddich-chelama','kave','kaddich-israel','alenou','kaddich-yatom','ledavid']],
+ ['fin','Pour finir',['beit-yaakov','psaume-du-jour','kaddich-chelama','kave','kaddich-israel','barekhou-fin','alenou','kaddich-yatom','ledavid']],
 ];
 const COURT=['reveil','torah','tallit','baroukh-cheamar','achre','yichtabah','hatsi-kaddich','barekhou','chema','amida','alenou'];
 const enPlus=(P,s)=>{
@@ -54,9 +54,9 @@ for(const P of LISTE){
     aRelire:'Traduction française et phonétique provisoires : à faire relire par un rabbin avant publication.'};
   w(JSON.stringify(tete).slice(0,-1)+',"sections":[');
   P.sections.forEach((s,i)=>{
-    const {blocs,avant,sansMarques,...t}=s;
+    const {blocs,avant,sansMarques,pose,...t}=s;
     w(JSON.stringify({...t,...enPlus(P,s)}).slice(0,-1)+',"blocs":[');
-    const l=[];
+    const l=pose?[{pose}]:[];
     blocs.forEach((b)=>{
       if(!b.mots){l.push(b);return;}
       if(avant&&b.mots[0].c==='פותח')l.push(Object.values(avant)[0]); // aide placée avant « Potéa’h »

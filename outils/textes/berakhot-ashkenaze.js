@@ -27,6 +27,7 @@ export default {
  aliment('pain',PR[1]),aliment('mezonot',PR[2]),aliment('vin',PR[3]),aliment('arbre',PR[4]),aliment('terre',PR[5]),aliment('chehakol',PR[6]),
  {id:'birkat-hamazon',groupe:'apres',titre:'Après un repas avec du pain',nom:'Birkat hamazon',he:'ברכת המזון',intro:'On s’assoit pour la dire, à l’endroit où l’on a mangé, dès qu’on a mangé au moins un kazayit de pain, environ 30 g.',
   choix:[{id:'zimoun',titre:'Nous sommes trois hommes ou plus'}],blocs:[
+  dire('Beaucoup rincent d’abord le bout de leurs doigts : ce sont les maïm a’haronim, les « dernières eaux ».'),
   titre('Psaume 126',{si:'!tahanoun'}),dire('On commence par ce psaume les jours de fête et les jours sans Ta’hanoun.',{si:'!tahanoun'}),
   ...V(W[3],suite('Psalms',126,1,6),{si:'!tahanoun'}),
   titre('Le zimoun',zim),dire('Un convive invite les autres à bénir. À partir de dix, on ajoute « Élohénou » après « névarékh » et après « baroukh ».',zim),

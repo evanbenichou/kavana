@@ -2,6 +2,7 @@
 
 import { html, Fragment, useMemo, memo, cx } from './base.js';
 import { geometrie } from './Etoile.js';
+import { IconeDebout, IconeAssis } from './Icones.js';
 
 // Ajouts liés à la saison (discrets) et au jour (mis en valeur)
 const SAISONS = { hiver: 'Version d’hiver', ete: 'Version d’été', pluie: 'Version d’hiver', sansPluie: 'Version d’été' };
@@ -16,7 +17,14 @@ function EtoileNumero({ n }) {
   </svg>`;
 }
 
+// Debout ou assis : comme la voix, toujours affiché
+const POSES = { debout: 'Debout', assis: 'Assis', asseoir: 'Tu peux t’asseoir', libre: 'Debout ou assis' };
+const DESSINS = { debout: IconeDebout, assis: IconeAssis, asseoir: IconeAssis };
+const Pose = ({ b }) => html`<p data-b=${b.i} className=${cx('pose', b.pose === 'debout' && 'pose-debout')}>
+  ${DESSINS[b.pose] && html`<${DESSINS[b.pose]} taille=${24} />`}${POSES[b.pose]}</p>`;
+
 function Aide({ b, r }) {
+  if (b.pose) return html`<${Pose} b=${b} />`;
   if (b.benediction) {
     return html`<div data-b=${b.i} className="benediction" role=${r.explications ? undefined : 'separator'} aria-label=${r.explications ? undefined : `Bénédiction ${b.benediction}`}>
       <${EtoileNumero} n=${b.benediction} />

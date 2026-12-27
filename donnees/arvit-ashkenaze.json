@@ -6,6 +6,7 @@
  {"he":"בָּרוּךְ יְהֹוָה הַמְבֹרָךְ לְעוֹלָם וָעֶד:","ph":"Baroukh Adonaï hamévorakh léolam vaéd.","fr":"Béni soit l’Éternel, qui est béni, à tout jamais.","role":"Tous, puis l’officiant","si":"minyan"}
 ]},
 {"id":"chema","titre":"Le Chéma et ses bénédictions","he":"קריאת שמע","intro":"Deux bénédictions, les trois passages du Chéma, puis deux bénédictions.","blocs":[
+ {"pose":"assis"},
  {"titre":"Celui qui fait venir le soir"},
  {"he":"בָּרוּךְ אַתָּה יְהֹוָה אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם","ph":"Baroukh ata Adonaï Élohénou mélékh haolam","fr":"Béni sois-Tu, Éternel, notre D., Roi du monde,"},
  {"he":"אֲשֶׁר בִּדְבָרוֹ מַעֲרִיב עֲרָבִים בְּחָכְמָה פּוֹתֵחַ שְׁעָרִים וּבִתְבוּנָה מְשַׁנֶּה עִתִּים וּמַחֲלִיף אֶת־הַזְּמַנִּים","ph":"Achér bidvaro maariv aravim bé’hokhma potéa’h chéarim ouvitvouna méchané itim ouma’halif ét hazémanim","fr":"qui, par Ta parole, amènes le soir. Avec sagesse, Tu ouvres les portes du ciel ; avec intelligence, Tu changes les heures et Tu fais alterner les saisons,"},
@@ -23,7 +24,7 @@
  {"he":"בָּרוּךְ אַתָּה יְהֹוָה אוֹהֵב עַמּוֹ יִשְׂרָאֵל:","ph":"Baroukh ata Adonaï ohév amo Yisraél.","fr":"Béni sois-Tu, Éternel, qui aimes Ton peuple Israël.","cloture":true},
  {"titre":"Chéma Israël"},
  {"he":"אֵל מֶלֶךְ נֶאֱמָן:","ph":"El mélékh nééman.","fr":"D., Roi fidèle.","si":"!minyan","note":"Seulement sans minyan."},
- {"consigne":"Couvre-toi les yeux de la main droite et pense à chaque mot. Lis au moins assez fort pour t’entendre."},
+ {"consigne":"Pense que tu vas accomplir la mitsva du Chéma. Couvre-toi les yeux de la main droite, lis assez fort pour t’entendre et allonge le dernier mot, « é’had »."},
  {"he":"שְׁמַע יִשְׂרָאֵל יְהֹוָה אֱלֹהֵינוּ יְהֹוָה אֶחָד:","ph":"Chéma Yisraél Adonaï Élohénou Adonaï é’had.","fr":"Écoute, Israël : l’Éternel est notre D., l’Éternel est un.","voix":"haute","cloture":true},
  {"he":"בָּרוּךְ שֵׁם כְּבוֹד מַלְכוּתוֹ לְעוֹלָם וָעֶד:","ph":"Baroukh chém kévod malkhouto léolam vaéd.","fr":"Béni soit le Nom de Son règne glorieux, à tout jamais.","voix":"basse"},
  {"he":"וְאָהַבְתָּ אֵת יְהֹוָה אֱלֹהֶיךָ בְּכָל־לְבָבְךָ וּבְכָל־נַפְשְׁךָ וּבְכָל־מְאֹדֶךָ:","ph":"Véahavta ét Adonaï Élohékha békhol lévavékha ouvékhol nafchékha ouvékhol méodékha.","fr":"Tu aimeras l’Éternel, ton D., de tout ton cœur, de toute ton âme et de toutes tes forces.","voix":"normale"},
@@ -44,7 +45,7 @@
  {"he":"דַּבֵּר אֶל־בְּנֵי יִשְׂרָאֵל וְאָמַרְתָּ אֲלֵהֶם וְעָשׂוּ לָהֶם צִיצִת עַל־כַּנְפֵי בִגְדֵיהֶם לְדֹרֹתָם וְנָתְנוּ עַל־צִיצִת הַכָּנָף פְּתִיל תְּכֵלֶת:","ph":"Dabér él béné Yisraél véamarta aléhém véassou lahém tsitsit al kanfé vigdéhém lédorotam vénatnou al tsitsit hakanaf pétil tékhélét.","fr":"Parle aux enfants d’Israël et dis-leur de se faire des tsitsit aux coins de leurs vêtements, de génération en génération, et de mettre au tsitsit de chaque coin un fil d’azur.","voix":"normale"},
  {"he":"וְהָיָה לָכֶם לְצִיצִת וּרְאִיתֶם אֹתוֹ וּזְכַרְתֶּם אֶת־כָּל־מִצְוֹת יְהֹוָה וַעֲשִׂיתֶם אֹתָם","ph":"Véhaya lakhém létsitsit ouréïtém oto ouzékhartém ét kol mitsvot Adonaï vaassitém otam","fr":"Ce sera pour vous un tsitsit : en le voyant, vous vous souviendrez de toutes les mitsvot de l’Éternel et vous les accomplirez,","voix":"normale"},
  {"he":"וְלֹא תָתוּרוּ אַחֲרֵי לְבַבְכֶם וְאַחֲרֵי עֵינֵיכֶם אֲשֶׁר־אַתֶּם זֹנִים אַחֲרֵיהֶם:","ph":"Vélo tatourou a’haré lévavkhém véa’haré énékhém achér atém zonim a’haréhém.","fr":"et vous ne suivrez pas votre cœur et vos yeux, qui vous égarent.","voix":"normale"},
- {"he":"לְמַעַן תִּזְכְּרוּ וַעֲשִׂיתֶם אֶת־כָּל־מִצְוֹתָי וִהְיִיתֶם קְדֹשִׁים לֵאלֹהֵיכֶם:","ph":"Lémaan tizkérou vaassitém ét kol mitsvotaï vihyitém kédochim lÉlohékhém.","fr":"Ainsi vous vous souviendrez, vous accomplirez toutes Mes mitsvot et vous serez saints pour votre D.","voix":"normale"},
+ {"he":"לְמַעַן תִּזְכְּרוּ וַעֲשִׂיתֶם אֶת־כָּל־מִצְוֹתָי וִהְיִיתֶם קְדֹשִׁים לֵאלֹהֵיכֶם:","ph":"Lémaan tizkérou vaassitém ét kol mitsvotaï vihyitém kédochim lÉlohékhém.","fr":"Ainsi vous vous souviendrez, vous accomplirez toutes Mes mitsvot et vous serez saints pour votre D.","voix":"normale","note":"Prononce bien le « z » de « tizkérou »."},
  {"he":"אֲנִי יְהֹוָה אֱלֹהֵיכֶם אֲשֶׁר הוֹצֵאתִי אֶתְכֶם מֵאֶרֶץ מִצְרַיִם לִהְיוֹת לָכֶם לֵאלֹהִים אֲנִי יְהֹוָה אֱלֹהֵיכֶם:","ph":"Ani Adonaï Élohékhém achér hotséti étkhém mééréts Mitsrayim lihyot lakhém lÉlohim ani Adonaï Élohékhém.","fr":"Je suis l’Éternel, votre D., qui vous ai fait sortir du pays d’Égypte pour être votre D. Je suis l’Éternel, votre D.","voix":"normale"},
  {"he":"אֱמֶת","ph":"Émét","fr":"C’est vrai,"},
  {"he":"יְהֹוָה אֱלֹהֵיכֶם אֱמֶת:","ph":"Adonaï Élohékhém émét.","fr":"L’Éternel, votre D., est vérité.","si":"minyan","role":"Officiant"},
@@ -75,6 +76,7 @@
  {"he":"בָּרוּךְ אַתָּה יְהֹוָה שׁוֹמֵר עַמּוֹ יִשְׂרָאֵל לָעַד:","ph":"Baroukh ata Adonaï chomér amo Yisraél laad.","fr":"Béni sois-Tu, Éternel, qui gardes Ton peuple Israël à jamais.","cloture":true}
 ]},
 {"id":"baroukh-leolam","titre":"Baroukh Hachem léolam","he":"ברוך יהוה לעולם","si":"!israel","facultatif":"Selon ta communauté","intro":"Dit hors d’Israël. L’usage change d’une communauté à l’autre, surtout à la sortie de Chabbat et des fêtes : fais comme la tienne.","blocs":[
+ {"pose":"assis"},
  {"he":"בָּרוּךְ יְהֹוָה לְעוֹלָם אָמֵן וְאָמֵן:","ph":"Baroukh Adonaï léolam amén véamén.","fr":"Loué soit l’Éternel à jamais ! Amen et Amen !"},
  {"he":"בָּרוּךְ יְהֹוָה מִצִּיּוֹן שֹׁכֵן יְרוּשָׁלָםִ הַלְלוּיָהּ:","ph":"Baroukh Adonaï miTsiyon chokhén Yérouchalaïm halélouya.","fr":"Que l’Éternel soit béni de Sion, Lui qui demeure à Jérusalem. Alléluia !"},
  {"he":"בָּרוּךְ יְהֹוָה אֱלֹהִים אֱלֹהֵי יִשְׂרָאֵל עֹשֵׂה נִפְלָאוֹת לְבַדּוֹ:","ph":"Baroukh Adonaï Élohim Élohé Yisraél ossé niflaot lévado.","fr":"Loué soit le Seigneur D., le D. d’Israël, qui seul accomplit des merveilles !"},
@@ -99,6 +101,7 @@
  {"he":"בָּרוּךְ אַתָּה יְהֹוָה הַמֶּלֶךְ בִּכְבוֹדוֹ תָּמִיד יִמְלוֹךְ עָלֵינוּ לְעוֹלָם וָעֶד וְעַל כָּל מַעֲשָׂיו:","ph":"Baroukh ata Adonaï hamélékh bikhvodo tamid yimlokh alénou léolam vaéd véal kol maassav.","fr":"Béni sois-Tu, Éternel, Roi dans Ta gloire. Règne toujours sur nous, à tout jamais, et sur toutes Tes œuvres.","cloture":true}
 ]},
 {"id":"hatsi-kaddich","titre":"’Hatsi Kaddich","he":"חצי קדיש","si":"minyan","intro":"L’officiant le dit à voix haute, avec un minyan. L’assemblée répond « Amén ».","blocs":[
+ {"pose":"debout"},
  {"he":"יִתְגַּדַּל וְיִתְקַדַּשׁ שְׁמֵהּ רַבָּא","ph":"Yitgadal véyitkadach chémé raba","fr":"Que Son grand Nom soit grandi et sanctifié","rep":"Amén"},
  {"he":"בְּעָלְמָא דִּי־בְרָא כִרְעוּתֵהּ וְיַמְלִיךְ מַלְכוּתֵהּ","ph":"Béaléma di véra khirouté véyamlikh malkhouté","fr":"dans le monde qu’Il a créé selon Sa volonté ; qu’Il établisse Son règne,"},
  {"he":"בְּחַיֵּיכוֹן וּבְיוֹמֵיכוֹן וּבְחַיֵּי דְכָל־בֵּית יִשְׂרָאֵל בַּעֲגָלָא וּבִזְמַן קָרִיב וְאִמְרוּ אָמֵן:","ph":"Bé’hayékhon ouvéyomékhon ouvé’hayé dékhol bét Yisraél baagala ouvizman kariv véïmrou amén.","fr":"de votre vivant et de vos jours, et du vivant de toute la maison d’Israël, vite et bientôt ; dites : Amen.","rep":"Amén"},
@@ -108,8 +111,9 @@
  {"he":"לְעֵלָּא לְעֵלָּא מִכָּל־בִּרְכָתָא וְשִׁירָתָא","ph":"Lééla lééla mikol birkhata véchirata","fr":"bien au-dessus de toutes les bénédictions et de tous les chants,","si":"techouva","ajout":"techouva"},
  {"he":"תֻּשְׁבְּחָתָא וְנֶחָמָתָא דַּאֲמִירָן בְּעָלְמָא וְאִמְרוּ אָמֵן:","ph":"Touchbé’hata véné’hamata daamiran béaléma véïmrou amén.","fr":"de toutes les louanges et de toutes les consolations que l’on dit dans le monde ; dites : Amen.","rep":"Amén"}
 ]},
-{"id":"amida","titre":"Amida","he":"עמידה","intro":"Le cœur de la prière : dix-neuf bénédictions dites debout, à voix basse, sans s’interrompre.","amida":true,"blocs":[
- {"consigne":"Debout, pieds joints, face à Jérusalem. Recule de trois pas, puis avance de trois pas."},
+{"id":"amida","titre":"Amida","he":"עמידה","intro":"Le cœur de la prière : dix-neuf bénédictions, dites sans s’interrompre.","amida":true,"blocs":[
+ {"pose":"debout"},
+ {"consigne":"Pieds joints, face à Jérusalem. Recule de trois pas, puis avance de trois pas."},
  {"he":"אֲדֹנָי שְׂפָתַי תִּפְתָּח וּפִי יַגִּיד תְּהִלָּתֶךָ:","ph":"Adonaï séfataï tifta’h oufi yaguid téhilatékha.","fr":"Seigneur, ouvre mes lèvres, et ma bouche dira Ta louange.","voix":"amida"},
  {"benediction":1,"titre":"Les pères","nom":"Avot"},
  {"consigne":"Incline-toi à « Baroukh », redresse-toi au nom de D."},
@@ -120,7 +124,7 @@
  {"he":"וְזוֹכֵר חַסְדֵי אָבוֹת וּמֵבִיא גוֹאֵל לִבְנֵי בְנֵיהֶם לְמַעַן שְׁמוֹ בְּאַהֲבָה:","ph":"Vézokhér ’hasdé avot oumévi goél livné vénéhém lémaan chémo béahava.","fr":"qui Te souviens de la fidélité des pères et envoies, avec amour, un libérateur aux enfants de leurs enfants, pour l’honneur de Ton Nom."},
  {"he":"זָכְרֵנוּ לְחַיִּים מֶלֶךְ חָפֵץ בַּחַיִּים וְכָתְבֵנוּ בְּסֵפֶר הַחַיִּים לְמַעַנְךָ אֱלֹהִים חַיִּים:","ph":"Zokhrénou lé’hayim mélékh ’haféts ba’hayim vékhotvénou bésséfér ha’hayim lémaankha Élohim ’hayim.","fr":"Souviens-Toi de nous pour la vie, Roi qui aimes la vie ; inscris-nous dans le livre de la vie, pour Toi, D. vivant.","ajout":"techouva","si":"techouva"},
  {"he":"מֶלֶךְ עוֹזֵר וּמוֹשִׁיעַ וּמָגֵן:","ph":"Mélékh ozér oumochia oumaguén.","fr":"Roi qui aides, qui sauves et qui protèges."},
- {"he":"בָּרוּךְ אַתָּה יְהֹוָה מָגֵן אַבְרָהָם:","ph":"Baroukh ata Adonaï maguén Avraham.","fr":"Béni sois-Tu, Éternel, bouclier d’Avraham.","cloture":true},
+ {"he":"בָּרוּךְ אַתָּה יְהֹוָה מָגֵן אַבְרָהָם:","ph":"Baroukh ata Adonaï maguén Avraham.","fr":"Béni sois-Tu, Éternel, bouclier d’Avraham.","cloture":true,"note":"Incline-toi à « Baroukh », redresse-toi au nom de D."},
  {"benediction":2,"titre":"La puissance de D.","nom":"Guévourot"},
  {"he":"אַתָּה גִבּוֹר לְעוֹלָם אֲדֹנָי מְחַיֶּה מֵתִים אַתָּה רַב לְהוֹשִׁיעַ:","ph":"Ata guibor léolam Adonaï mé’hayé métim ata rav léhochia.","fr":"Tu es puissant à jamais, Seigneur. Tu fais revivre les morts, Tu es grand pour sauver."},
  {"he":"מוֹרִיד הַטָּל","ph":"Morid hatal","fr":"Tu fais descendre la rosée.","ajout":"ete","si":"!hiver","note":"Beaucoup de communautés ashkénazes hors d’Israël ne disent rien ici en été."},
@@ -293,6 +297,7 @@
  {"consigne":"Attends un instant, puis avance de trois pas."}
 ]},
 {"id":"hatsi-kaddich-2","titre":"’Hatsi Kaddich","he":"חצי קדיש","si":"minyan+kadoch","intro":"L’officiant le dit à voix haute, avec un minyan. L’assemblée répond « Amén ».","blocs":[
+ {"pose":"debout"},
  {"he":"יִתְגַּדַּל וְיִתְקַדַּשׁ שְׁמֵהּ רַבָּא","ph":"Yitgadal véyitkadach chémé raba","fr":"Que Son grand Nom soit grandi et sanctifié","rep":"Amén"},
  {"he":"בְּעָלְמָא דִּי־בְרָא כִרְעוּתֵהּ וְיַמְלִיךְ מַלְכוּתֵהּ","ph":"Béaléma di véra khirouté véyamlikh malkhouté","fr":"dans le monde qu’Il a créé selon Sa volonté ; qu’Il établisse Son règne,"},
  {"he":"בְּחַיֵּיכוֹן וּבְיוֹמֵיכוֹן וּבְחַיֵּי דְכָל־בֵּית יִשְׂרָאֵל בַּעֲגָלָא וּבִזְמַן קָרִיב וְאִמְרוּ אָמֵן:","ph":"Bé’hayékhon ouvéyomékhon ouvé’hayé dékhol bét Yisraél baagala ouvizman kariv véïmrou amén.","fr":"de votre vivant et de vos jours, et du vivant de toute la maison d’Israël, vite et bientôt ; dites : Amen.","rep":"Amén"},
@@ -324,6 +329,7 @@
  {"he":"אֹרֶךְ יָמִים אַשְׂבִּיעֵהוּ וְאַרְאֵהוּ בִּישׁוּעָתִי:","ph":"Orékh yamim asbiéhou véaréhou bichouati.","fr":"Je le rassasie de longs jours, et le fais jouir de mon salut."}
 ]},
 {"id":"veata-kadoch","titre":"Véata kadoch","he":"ואתה קדוש","si":"kadoch","intro":"Des versets sur la sainteté de D., avec leur traduction en araméen.","blocs":[
+ {"pose":"assis"},
  {"he":"וְאַתָּה קָדוֹשׁ יוֹשֵׁב תְּהִלּוֹת יִשְׂרָאֵל:","ph":"Véata kadoch yochév téhilot Yisraél.","fr":"Toi, Tu es saint, Tu trônes au milieu des louanges d’Israël."},
  {"he":"וְקָרָא זֶה אֶל זֶה וְאָמַר:","ph":"Vékara zé él zé véamar.","fr":"« Ils s’appelaient l’un l’autre et disaient :"},
  {"he":"קָדוֹשׁ קָדוֹשׁ קָדוֹשׁ יְהֹוָה צְבָאוֹת מְלֹא כָל הָאָרֶץ כְּבוֹדוֹ:","ph":"Kadoch kadoch kadoch Adonaï tsévaot mélo khol haaréts kévodo.","fr":"Saint, saint, saint est l’Éternel des armées ! Toute la terre est pleine de Sa gloire. »"},
@@ -353,6 +359,7 @@
  {"he":"יְהֹוָה חָפֵץ לְמַעַן צִדְקוֹ יַגְדִּיל תּוֹרָה וְיַאְדִּיר:","ph":"Adonaï ’haféts lémaan tsidko yagdil tora véyadir.","fr":"L’Éternel a voulu, pour Sa justice, rendre la Torah grande et belle."}
 ]},
 {"id":"kaddich-chalem","titre":"Kaddich Chalem","he":"קדיש שלם","si":"minyan","intro":"L’officiant le dit à voix haute, avec un minyan. L’assemblée répond « Amén ».","blocs":[
+ {"pose":"debout"},
  {"he":"יִתְגַּדַּל וְיִתְקַדַּשׁ שְׁמֵהּ רַבָּא","ph":"Yitgadal véyitkadach chémé raba","fr":"Que Son grand Nom soit grandi et sanctifié","rep":"Amén"},
  {"he":"בְּעָלְמָא דִּי־בְרָא כִרְעוּתֵהּ וְיַמְלִיךְ מַלְכוּתֵהּ","ph":"Béaléma di véra khirouté véyamlikh malkhouté","fr":"dans le monde qu’Il a créé selon Sa volonté ; qu’Il établisse Son règne,"},
  {"he":"בְּחַיֵּיכוֹן וּבְיוֹמֵיכוֹן וּבְחַיֵּי דְכָל־בֵּית יִשְׂרָאֵל בַּעֲגָלָא וּבִזְמַן קָרִיב וְאִמְרוּ אָמֵן:","ph":"Bé’hayékhon ouvéyomékhon ouvé’hayé dékhol bét Yisraél baagala ouvizman kariv véïmrou amén.","fr":"de votre vivant et de vos jours, et du vivant de toute la maison d’Israël, vite et bientôt ; dites : Amen.","rep":"Amén"},
@@ -367,7 +374,8 @@
  {"he":"עוֹשֶׂה הַשָּׁלוֹם בִּמְרוֹמָיו הוּא יַעֲשֶׂה שָׁלוֹם עָלֵינוּ וְעַל כָּל יִשְׂרָאֵל וְאִמְרוּ אָמֵן:","ph":"Ossé hachalom bimromav hou yaassé chalom alénou véal kol Yisraél véïmrou amén.","fr":"Que Celui qui fait la paix dans Ses hauteurs fasse la paix sur nous et sur tout Israël ; dites : Amen.","si":"techouva","ajout":"techouva","rep":"Amén"}
 ]},
 {"id":"omer","titre":"Le compte de l’Omer","he":"ספירת העומר","si":"omer","intro":"On compte les 49 jours entre Pessa’h et Chavouot, chaque soir après la tombée de la nuit.","blocs":[
- {"consigne":"Debout. Dis la bénédiction, puis compte le jour. Si tu as oublié un jour entier, continue à compter sans la bénédiction."},
+ {"pose":"debout"},
+ {"consigne":"Dis la bénédiction, puis compte le jour. Si tu as oublié un jour entier, continue à compter sans la bénédiction."},
  {"he":"בָּרוּךְ אַתָּה יְהֹוָה אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם אֲשֶׁר קִדְּשָׁנוּ בְּמִצְוֹתָיו וְצִוָּנוּ עַל סְפִירַת הָעֹמֶר:","ph":"Baroukh ata Adonaï Élohénou mélékh haolam achér kidéchanou bémitsvotav vétsivanou al séfirat haomér.","fr":"Béni sois-Tu, Éternel, notre D., Roi du monde, qui nous as sanctifiés par Tes mitsvot et nous as ordonné de compter l’Omer."},
  {"he":"הַיּוֹם יוֹם אֶחָד בָּעֹמֶר:","ph":"Hayom yom é’had baomér.","fr":"Aujourd’hui, un jour de l’Omer.","si":"omer1","cloture":true},
  {"he":"הַיּוֹם שְׁנֵי יָמִים בָּעֹמֶר:","ph":"Hayom chéné yamim baomér.","fr":"Aujourd’hui, deux jours de l’Omer.","si":"omer2","cloture":true},
@@ -438,7 +446,8 @@
  {"he":"שַׁוְעָתֵנוּ קַבֵּל וּשְׁמַע צַעֲקָתֵנוּ יוֹדֵעַ תַּעֲלוּמוֹת:","ph":"Chavaténou kabél ouchéma tsaakaténou yodéa taaloumot.","fr":"Reçois notre appel et entends notre cri, Toi qui connais ce qui est caché."},
  {"he":"בָּרוּךְ שֵׁם כְּבוֹד מַלְכוּתוֹ לְעוֹלָם וָעֶד:","ph":"Baroukh chém kévod malkhouto léolam vaéd.","fr":"Béni soit le Nom de Son règne glorieux, à tout jamais.","voix":"basse"}
 ]},
-{"id":"alenou","titre":"Alénou","he":"עלינו לשבח","intro":"On termine debout, avec l’espoir d’un monde réuni.","blocs":[
+{"id":"alenou","titre":"Alénou","he":"עלינו לשבח","intro":"On termine avec l’espoir d’un monde réuni.","blocs":[
+ {"pose":"debout"},
  {"he":"עָלֵינוּ לְשַׁבֵּחַ לַאֲדוֹן הַכֹּל לָתֵת גְּדֻלָּה לְיוֹצֵר בְּרֵאשִׁית","ph":"Alénou léchabéa’h laadon hakol latét guédoula léyotsér béréchit","fr":"À nous de louer le Maître de tout, de reconnaître la grandeur du Créateur du commencement,"},
  {"he":"שֶׁלֹּא עָשָׂנוּ כְּגוֹיֵי הָאֲרָצוֹת וְלֹא שָׂמָנוּ כְּמִשְׁפְּחוֹת הָאֲדָמָה","ph":"Chélo assanou kégoyé haaratsot vélo samanou kémichpé’hot haadama","fr":"qui ne nous a pas faits comme les peuples des autres pays, et ne nous a pas placés comme les familles de la terre,"},
  {"he":"שֶׁלֹּא שָׂם חֶלְקֵנוּ כָּהֶם וְגוֹרָלֵנוּ כְּכָל הֲמוֹנָם:","ph":"Chélo sam ’hélkénou kahém végoralénou kékhol hamonam.","fr":"qui n’a pas fait notre part semblable à la leur, ni notre sort à celui de leur multitude."},
@@ -459,6 +468,7 @@
  {"he":"וְנֶאֱמַר וְהָיָה יְהֹוָה לְמֶלֶךְ עַל כָּל הָאָרֶץ בַּיּוֹם הַהוּא יִהְיֶה יְהֹוָה אֶחָד וּשְׁמוֹ אֶחָד:","ph":"Vénéémar véhaya Adonaï lémélékh al kol haaréts bayom hahou yihyé Adonaï é’had ouchémo é’had.","fr":"Et il est dit : « L’Éternel sera roi sur toute la terre ; ce jour-là, l’Éternel sera un et Son Nom sera un. »"}
 ]},
 {"id":"ledavid","titre":"Psaume 27","he":"לדוד יהוה אורי","si":"ledavid","facultatif":"Selon ta communauté","intro":"De Roch ’Hodech Eloul à la fin de Souccot, beaucoup de communautés ajoutent ce psaume.","blocs":[
+ {"pose":"libre"},
  {"he":"לְדָוִד יְהֹוָה אוֹרִי וְיִשְׁעִי מִמִּי אִירָא יְהֹוָה מָעוֹז חַיַּי מִמִּי אֶפְחָד:","ph":"LéDavid Adonaï ori véyichi mimi ira Adonaï maoz ’hayaï mimi éf’had.","fr":"De David. Le Seigneur est ma lumière et mon salut : de qui aurais-je peur ? Le Seigneur est le rempart qui protège ma vie : qui redouterais-je ?"},
  {"he":"בִּקְרֹב עָלַי מְרֵעִים לֶאֱכֹל אֶת בְּשָׂרִי צָרַי וְאֹיְבַי לִי הֵמָּה כָשְׁלוּ וְנָפָלוּ:","ph":"Bikrov alaï méréïm léékhol ét béssari tsaraï véoyévaï li héma khachélou vénafalou.","fr":"Quand des malfaiteurs m’approchent pour dévorer ma chair mes adversaires et mes ennemis qui me guettent ce sont eux qui bronchent et tombent."},
  {"he":"אִם תַּחֲנֶה עָלַי מַחֲנֶה לֹא יִירָא לִבִּי אִם תָּקוּם עָלַי מִלְחָמָה בְּזֹאת אֲנִי בוֹטֵחַ:","ph":"Im ta’hané alaï ma’hané lo yira libi im takoum alaï mil’hama bézot ani votéa’h.","fr":"Qu’une armée prenne position contre moi, mon cœur n’éprouve aucune crainte ; que la guerre fasse rage contre moi, même alors je garde ma confiance."},
@@ -475,6 +485,7 @@
  {"he":"קַוֵּה אֶל יְהֹוָה חֲזַק וְיַאֲמֵץ לִבֶּךָ וְקַוֵּה אֶל יְהֹוָה:","ph":"Kavé él Adonaï ’hazak véyaaméts libékha vékavé él Adonaï.","fr":"Espère en l’Éternel, courage ! que ton cœur soit ferme ! oui, espère en l’Éternel !"}
 ]},
 {"id":"kaddich-yatom","titre":"Kaddich des endeuillés","he":"קדיש יתום","si":"minyan","intro":"Dit par ceux qui portent le deuil, avec un minyan. L’assemblée répond « Amén ».","blocs":[
+ {"pose":"debout"},
  {"he":"יִתְגַּדַּל וְיִתְקַדַּשׁ שְׁמֵהּ רַבָּא","ph":"Yitgadal véyitkadach chémé raba","fr":"Que Son grand Nom soit grandi et sanctifié","rep":"Amén"},
  {"he":"בְּעָלְמָא דִּי־בְרָא כִרְעוּתֵהּ וְיַמְלִיךְ מַלְכוּתֵהּ","ph":"Béaléma di véra khirouté véyamlikh malkhouté","fr":"dans le monde qu’Il a créé selon Sa volonté ; qu’Il établisse Son règne,"},
  {"he":"בְּחַיֵּיכוֹן וּבְיוֹמֵיכוֹן וּבְחַיֵּי דְכָל־בֵּית יִשְׂרָאֵל בַּעֲגָלָא וּבִזְמַן קָרִיב וְאִמְרוּ אָמֵן:","ph":"Bé’hayékhon ouvéyomékhon ouvé’hayé dékhol bét Yisraél baagala ouvizman kariv véïmrou amén.","fr":"de votre vivant et de vos jours, et du vivant de toute la maison d’Israël, vite et bientôt ; dites : Amen.","rep":"Amén"},

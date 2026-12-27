@@ -221,7 +221,7 @@ function Appli() {
         ${fete && html`<${Fete} key=${`${fete.fiche}-${fete.jour}`} fiche=${fete.fiche} jour=${fete.jour} profil=${profil} ouvrirExtrait=${setExtrait} fermer=${fermer(setFete)} />`}
         ${recherche && html`<${Recherche} rite=${rite} priere=${priere} ouvrirExtrait=${setExtrait} fermer=${fermer(setRecherche)} />`}
         ${lecteur && html`<${Lecteur} key=${`${test}-${lecteur.priere}-${lecteur.jour}`} profil=${profil} priere=${lecteur.priere} jour=${lecteur.jour} reprendre suivi=${visible} reglages=${lire} regler=${regler}
-          lecture=${test ? lectureTest : lecture} garder=${garder} noter=${noter} favoris=${favoris} basculer=${basculer} fermer=${fermerLecteur} />`}
+          lecture=${test ? lectureTest : lecture} garder=${garder} noter=${noter} favoris=${favoris} basculer=${basculer} mitsvot=${notees} liste=${liste} cocherMitsva=${cocherMitsva} fermer=${fermerLecteur} />`}
         ${extrait && html`<${Extrait} key=${`${test}-${extrait.priere}-${extrait.id}-${extrait.bloc}`} profil=${profil} ou=${extrait} reglages=${lire} regler=${regler}
           favoris=${favoris} basculer=${basculer} ouvrirPriere=${ouvrirSiddour} aller=${setExtrait} fermer=${fermer(setExtrait)} />`}
         <div id="dessus" />

@@ -1,6 +1,6 @@
 import './corrections.js';
 import {A,T,V,R,suite,dire,titre} from './outils.js';
-import {BENEDICTIONS as B,PAS_AVANT,DEMANDE,VOIX_AMIDA,INCLINE_DEBUT,INTRO_AMIDA,INTRO_ACHRE,INTRO_ALENOU,INTRO_KADDICH} from './commun.js';
+import {BENEDICTIONS as B,PAS_AVANT,POTEAH,DEMANDE,VOIX_AMIDA,INCLINE_DEBUT,INTRO_AMIDA,INTRO_ACHRE,INTRO_ALENOU,INTRO_KADDICH} from './commun.js';
 const H=A.Ashrei,M=A.Amida,P=A['Post Amidah'],F=A['Concluding Prayers'];
 const b=(n)=>({benediction:n,titre:B[n][0],nom:B[n][1]});
 const tout=(l)=>l.join(' ');
@@ -32,10 +32,10 @@ export default {
  priere:'minha',rite:'ashkenaze',titre:'Minha',
  source:'The Metsudah Siddur, Nusach Ashkenaz, Metsudah Publications, 1981 (licence CC-BY), via Sefaria',
  sections:[
- {id:'achre',titre:'Achré',he:'אשרי',intro:INTRO_ACHRE,blocs:V(H[0],[['Psalms',84,5],['Psalms',144,15],...suite('Psalms',145,1,21),['Psalms',115,18]]),
-  avant:{16:dire('Le verset le plus important d’Achré : on le dit en pensant à ses mots.')}},
- {id:'hatsi-kaddich',titre:'’Hatsi Kaddich',he:'חצי קדיש',si:'minyan',intro:INTRO_KADDICH,blocs:kaddich(H.slice(2))},
- {id:'amida',titre:'Amida',he:'עמידה',intro:INTRO_AMIDA,amida:true,blocs:[
+ {id:'achre',pose:'assis',titre:'Achré',he:'אשרי',intro:INTRO_ACHRE,blocs:V(H[0],[['Psalms',84,5],['Psalms',144,15],...suite('Psalms',145,1,21),['Psalms',115,18]]),
+  avant:{16:dire(POTEAH.ashkenaze)}},
+ {id:'hatsi-kaddich',pose:'debout',titre:'’Hatsi Kaddich',he:'חצי קדיש',si:'minyan',intro:INTRO_KADDICH,blocs:kaddich(H.slice(2))},
+ {id:'amida',pose:'debout',titre:'Amida',he:'עמידה',intro:INTRO_AMIDA,amida:true,blocs:[
    dire(PAS_AVANT),
    ...T(M.Patriarchs[1],[['כי שם','Quand j’invoque le Nom de l’Éternel, reconnaissez la grandeur de notre Dieu.']],VOIX_AMIDA),
    ...T(M.Patriarchs[2],[['אדני','Seigneur, ouvre mes lèvres, et ma bouche dira Ta louange.']],VOIX_AMIDA),
@@ -47,7 +47,7 @@ export default {
     ['גומל','qui agis avec bonté et à qui tout appartient,'],
     ['וזוכר','qui Te souviens de la fidélité des pères et envoies, avec amour, un libérateur aux enfants de leurs enfants, pour l’honneur de Ton Nom.']]),
    ...T(M.Patriarchs[4],[['בעשית',null],['זכרנו','Souviens-Toi de nous pour la vie, Roi qui aimes la vie ; inscris-nous dans le livre de la vie, pour Toi, Dieu vivant.',{si:'techouva',ajout:'techouva'}]]),
-   ...T(M.Patriarchs[6],[['מלך עוזר','Roi qui aides, qui sauves et qui protèges.'],['ברוך אתה','Béni sois-Tu, Éternel, bouclier d’Avraham.',{cloture:true}]]),
+   ...T(M.Patriarchs[6],[['מלך עוזר','Roi qui aides, qui sauves et qui protèges.'],['ברוך אתה','Béni sois-Tu, Éternel, bouclier d’Avraham.',{cloture:true,note:INCLINE_DEBUT}]]),
    b(2),
    ...T(M['Divine Might'][0],[['אתה גבור','Tu es puissant à jamais, Seigneur. Tu fais revivre les morts, Tu es grand pour sauver.']]),
    ...T(M['Divine Might'][2],[['מוריד הטל','Tu fais descendre la rosée.',{si:'!hiver',ajout:'ete'}]]),
@@ -216,7 +216,7 @@ export default {
     ['וערבה','Alors l’offrande de Yéhouda et de Jérusalem sera douce à l’Éternel, comme aux jours d’autrefois et comme aux années anciennes.',{he:'וְעָרְ֒בָה לַיהֹוָה מִנְחַת יְהוּדָה וִירוּשָׁלָֽיִם כִּימֵי עוֹלָם וּכְשָׁנִים קַדְמוֹנִיּוֹת:'}]]),
    dire('Attends un instant, puis avance de trois pas.'),
   ]},
- {id:'avinou',titre:'Avinou Malkénou',he:'אבינו מלכנו',si:'avinou',intro:'Entre Roch Hachana et Kippour, et les jours de jeûne public. Chaque ligne commence par « Notre Père, notre Roi ».',blocs:[
+ {id:'avinou',pose:'debout',titre:'Avinou Malkénou',he:'אבינו מלכנו',si:'avinou',intro:'Entre Roch Hachana et Kippour, et les jours de jeûne public. Chaque ligne commence par « Notre Père, notre Roi ».',blocs:[
    ...ligne(1,'nous avons fauté devant Toi.'),...ligne(2,'nous n’avons pas d’autre roi que Toi.'),...ligne(3,'agis envers nous pour l’honneur de Ton Nom.'),
    ...ligne(4,'renouvelle pour nous une bonne année.',dix),
    ...T(av[5],[['בתענית',null],['אבינו מלכנו',NP+'bénis pour nous une bonne année.',jeune]]),
@@ -241,7 +241,7 @@ export default {
    ...ligne(50,'agis pour Ta grande compassion.'),...ligne(51,'agis pour Ton Nom grand, puissant et redoutable, que nous portons.'),
    ...T(av[52],[['אבינו מלכנו',NP+'accorde-nous Ta grâce et réponds-nous, car nous n’avons pas de mérites ;'],['עשה','agis envers nous avec générosité et bonté, et sauve-nous.']]),
   ]},
- {id:'tahanoun',titre:'Ta’hanoun',he:'תחנון',si:'tahanoun',intro:'On demande pardon. On s’assoit et, dans une pièce où se trouve un séfer Torah, on pose la tête sur le bras gauche.',blocs:[
+ {id:'tahanoun',pose:'assis',titre:'Ta’hanoun',he:'תחנון',si:'tahanoun',intro:'On demande pardon. Dans une pièce où se trouve un séfer Torah, on pose la tête sur le bras gauche.',blocs:[
    ...T(P.Tachanun['Nefilat Appayim'][0],[['ויאמר','David dit à Gad : « Je suis dans une grande détresse. Tombons entre les mains de l’Éternel, car Sa compassion est grande, mais que je ne tombe pas entre les mains des hommes. »']]),
    ...T(psaume6[0],[['רחום','Dieu de compassion et de grâce, j’ai fauté devant Toi. Éternel, plein de compassion, aie pitié de moi et reçois mes supplications.']]),
    titre('Psaume 6'),
@@ -263,11 +263,11 @@ export default {
     ['כי הוא','Car Il sait de quoi nous sommes faits, Il se rappelle que nous sommes poussière.'],
     ['עזרנו','Aide-nous, Dieu de notre salut, pour la gloire de Ton Nom ; sauve-nous et pardonne nos fautes, pour l’honneur de Ton Nom.']]),
   ]},
- {id:'kaddich-chalem',titre:'Kaddich Chalem',he:'קדיש שלם',si:'minyan',intro:INTRO_KADDICH,blocs:[
+ {id:'kaddich-chalem',pose:'debout',titre:'Kaddich Chalem',he:'קדיש שלם',si:'minyan',intro:INTRO_KADDICH,blocs:[
    ...kaddich(P['Kaddish Shalem']),
    ...T(P['Kaddish Shalem'][5],[['תתקבל','Que soient reçues les prières et les demandes de toute la maison d’Israël devant leur Père qui est dans les cieux ; dites : Amen.',{rep:'Amén'}]]),
    ...chelama(P['Kaddish Shalem'][6]),...osseKaddich(P['Kaddish Shalem'][7])]},
- {id:'alenou',titre:'Alénou',he:'עלינו לשבח',intro:INTRO_ALENOU,blocs:[
+ {id:'alenou',pose:'debout',titre:'Alénou',he:'עלינו לשבח',intro:INTRO_ALENOU,blocs:[
    ...T(F.Alenu[0],[
     ['עלינו','À nous de louer le Maître de tout, de reconnaître la grandeur du Créateur du commencement,'],
     ['שלא עשנו','qui ne nous a pas faits comme les peuples des autres pays, et ne nous a pas placés comme les familles de la terre,'],
@@ -289,6 +289,6 @@ export default {
     ['ככתוב','comme il est écrit dans Ta Torah : « L’Éternel régnera à tout jamais. »'],
     ['ונאמר','Et il est dit : « L’Éternel sera roi sur toute la terre ; ce jour-là, l’Éternel sera un et Son Nom sera un. »']]),
   ]},
- {id:'kaddich-yatom',titre:'Kaddich des endeuillés',he:'קדיש יתום',si:'minyan',intro:'Dit par ceux qui portent le deuil, avec un minyan. L’assemblée répond « Amén ».',blocs:[
+ {id:'kaddich-yatom',pose:'debout',titre:'Kaddich des endeuillés',he:'קדיש יתום',si:'minyan',intro:'Dit par ceux qui portent le deuil, avec un minyan. L’assemblée répond « Amén ».',blocs:[
    ...kaddich(F["Mourner's Kaddish"]),...chelama(F["Mourner's Kaddish"][5]),...osseKaddich(F["Mourner's Kaddish"][6])]},
  ]};

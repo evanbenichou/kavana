@@ -28,7 +28,7 @@ export function preparerRecherche(rite) {
       textes.forEach((t) => t.sections.forEach((s) => {
         const ou = { priere: t.priere, id: s.id };
         const titre = t.priere === 'berakhot' ? s.nom : s.titre;
-        if (!/kaddich/.test(s.id) || s.id === 'hatsi-kaddich') {
+        if (!/kaddich|barekhou-fin/.test(s.id) || s.id === 'hatsi-kaddich') {
           titres.push({ ...ou, titre: s.titre, nom: s.nom, he: s.he, titres: plier(`${s.titre} ${s.nom ?? ''}`), cles: plier(`${t.priere === 'berakhot' ? s.intro : ''} ${MOTS_CLES[s.id] ?? ''}`), nu: consonnes(s.he) });
         }
         s.blocs.forEach((b, i) => {

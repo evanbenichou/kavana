@@ -6,6 +6,7 @@ import { Chiffres } from '../composants/Chiffres.js';
 import { Etoile, pointesAllumees } from '../composants/Etoile.js';
 import { Particules } from '../composants/Particules.js';
 import { ListeHoraires } from '../composants/ListeHoraires.js';
+import { BoutonFaite } from '../composants/BoutonFaite.js';
 import { IconeReglages, IconeCoche, IconeBougies, IconeSuite, IconeFlamme, IconeEtoile } from '../composants/Icones.js';
 import { useHorloge } from '../logique/horloge.js';
 import {
@@ -195,14 +196,6 @@ function Actions({ jour, ms, lieu, suivi, lecture, toutesFaites, prenom, cocher,
 }
 
 /* ---------- Les trois prières ---------- */
-
-function BoutonFaite({ faite, partielle, desactive, heure, surClic, nom, libelle = ['Faite', 'Je l’ai faite'], dire = `J’ai fait ${nom}` }) {
-  return html`<button type="button" onClick=${surClic} disabled=${desactive} aria-pressed=${faite}
-    aria-label=${faite ? `${nom} ${libelle[0].toLowerCase()}${partielle ? ' en partie' : ''}. Toucher pour annuler` : dire} className=${cx('faite', faite && 'faite-oui')}>
-    <span className="faite-rond" aria-hidden="true">${faite && html`<${IconeCoche} taille=${20} className="coche" />`}</span>
-    <span className="text-[15px] font-semibold leading-tight">${faite ? html`${partielle ? 'En partie' : libelle[0]}${heure && html`<br /><span className="font-normal text-sable">${heure}</span>`}` : libelle[1]}</span>
-  </button>`;
-}
 
 function PrieresDuJour({ jour, ms, lieu, cocher, tefilines }) {
   const liste = jour.saint ? ['arvit'] : PRIERES;

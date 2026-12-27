@@ -1,6 +1,6 @@
 import './corrections.js';
-import {S,T,V,R,typo,suite,dire,titre} from './outils.js';
-import {BENEDICTIONS as B,PAS_AVANT,DEMANDE,VOIX_AMIDA,INCLINE_DEBUT,INTRO_AMIDA,INTRO_ACHRE,INTRO_ALENOU,INTRO_KADDICH} from './commun.js';
+import {S,T,V,R,typo,suite,dire,titre,pose} from './outils.js';
+import {BENEDICTIONS as B,PAS_AVANT,POTEAH,DEMANDE,VOIX_AMIDA,INCLINE_DEBUT,INTRO_AMIDA,INTRO_ACHRE,INTRO_ALENOU,INTRO_KADDICH} from './commun.js';
 const O=S.Offerings,M=S.Amida,D=S.Vidui,L=S.Alenu;
 const b=(n)=>({benediction:n,titre:B[n][0],nom:B[n][1]});
 const ferme=(l)=>l.map((x,i)=>i===l.length-1?{...x,fr:typo(x.fr+' »')}:x); // referme les guillemets d'une citation coupée
@@ -27,7 +27,7 @@ export default {
  priere:'minha',rite:'sepharade',titre:'Minha',
  source:'Siddour Edot HaMizrach, Torat Emet (domaine public), via Sefaria',
  sections:[
- {id:'korbanot',titre:'Les offrandes',he:'קרבנות',facultatif:true,
+ {id:'korbanot',pose:'libre',titre:'Les offrandes',he:'קרבנות',facultatif:true,
   intro:'Au Temple, une offrande était apportée chaque après-midi. On en lit le récit avant Minha. Si le temps te manque, commence à Achré.',
   blocs:[
    ...T(O[1],[
@@ -81,14 +81,14 @@ export default {
     ['יהוה הושיעה','Éternel, sauve-nous ! Que le Roi nous réponde le jour où nous L’appelons.'],
     ['וערבה','Alors l’offrande de Yéhouda et de Jérusalem sera douce à l’Éternel, comme aux jours d’autrefois et comme aux années anciennes.']]),
   ]},
- {id:'achre',titre:'Achré',he:'אשרי',intro:INTRO_ACHRE,blocs:[
+ {id:'achre',pose:'assis',titre:'Achré',he:'אשרי',intro:INTRO_ACHRE,blocs:[
    ...V(O[11],[['Psalms',84,5],['Psalms',144,15]]),
    ...V(O[12],[...suite('Psalms',145,1,15)]
      .concat([['Psalms',145,16]],suite('Psalms',145,17,21),[['Psalms',115,18]])),
    ...V(O[13],[['Psalms',141,2],['Psalms',5,3]]),
-  ],avant:{16:dire('Le verset le plus important d’Achré : on le dit en pensant à ses mots.')}},
+  ],avant:{16:dire(POTEAH.sepharade)}},
  {id:'hatsi-kaddich',titre:'’Hatsi Kaddich',he:'חצי קדיש',si:'minyan',intro:INTRO_KADDICH,blocs:kaddich(O[15])},
- {id:'amida',titre:'Amida',he:'עמידה',intro:INTRO_AMIDA,amida:true,blocs:[
+ {id:'amida',pose:'debout',titre:'Amida',he:'עמידה',intro:INTRO_AMIDA,amida:true,blocs:[
    dire(PAS_AVANT),
    ...T(M[1],[['אדני','Seigneur, ouvre mes lèvres, et ma bouche dira Ta louange.']],VOIX_AMIDA),
    b(1),dire(INCLINE_DEBUT),
@@ -101,7 +101,7 @@ export default {
     ['בעשרת',null],
     ['זכרנו','Souviens-Toi de nous pour la vie, Roi qui aimes la vie ; inscris-nous dans le livre de la vie, pour Toi, Dieu vivant.',{si:'techouva',ajout:'techouva'}],
     ['מלך עוזר','Roi qui aides, qui sauves et qui protèges.']
-    ,['ברוך אתה','Béni sois-Tu, Éternel, bouclier d’Avraham.',{cloture:true}]]),
+    ,['ברוך אתה','Béni sois-Tu, Éternel, bouclier d’Avraham.',{cloture:true,note:INCLINE_DEBUT}]]),
    b(2),
    ...T(M[3],[['אתה גבור','Tu es puissant à jamais, Seigneur. Tu fais revivre les morts, Tu es grand pour sauver.']]),
    ...T(M[4],[['בקיץ',null],['מוריד הטל','Tu fais descendre la rosée.',{si:'!hiver',ajout:'ete'}],['בחורף',null],['משיב הרוח','Tu fais souffler le vent et tomber la pluie.',{si:'hiver',ajout:'hiver'}]]),
@@ -115,7 +115,7 @@ export default {
     ['מי כמוך אב','Qui est comme Toi, Père plein de compassion, qui Te souviens de Tes créatures avec compassion, pour la vie ?',{si:'techouva',ajout:'techouva'}],
     ['ונאמן','Tu es fidèle pour faire revivre les morts.'],
     ['ברוך אתה','Béni sois-Tu, Éternel, qui fais revivre les morts.',{cloture:true}]]),
-   titre('Kédoucha',{si:'minyan'}),dire('Pendant la répétition de l’officiant. On garde les pieds joints et on se hausse sur la pointe des pieds à chaque « Kadoch ».',{si:'minyan'}),
+   titre('Kédoucha',{si:'minyan'}),dire('Pendant la répétition de l’officiant, pieds joints. Incline-toi à droite à « zé », à gauche à « él zé », devant toi à « véamar ». Hausse-toi sur la pointe des pieds à chaque « Kadoch », à « Baroukh » et à « Yimlokh ».',{si:'minyan'}),
    ...T(M[7],[
     ['נקדישך','Nous Te sanctifions et nous Te révérons, comme le doux murmure des saints Séraphins,'],
     ['המשלשים','qui proclament trois fois Ta sainteté, comme il est écrit par Ton prophète : « Ils s’appelaient l’un l’autre et disaient :'],
@@ -272,9 +272,9 @@ export default {
  {id:'avinou',titre:'Avinou Malkénou',he:'אבינו מלכנו',si:'avinou',intro:'Pendant les dix jours entre Roch Hachana et Kippour. Chaque ligne commence par « Notre Père, notre Roi ».',
   blocs:['nous avons fauté devant Toi, aie pitié de nous.','nous n’avons pas d’autre roi que Toi.','agis envers nous pour l’honneur de Ton Nom.','renouvelle pour nous une bonne année.','annule tous les décrets durs et mauvais qui pèsent sur nous.','annule les projets de ceux qui nous haïssent.','déjoue le plan de nos ennemis.','éloigne de nous tout oppresseur et tout accusateur.','éloigne des enfants de Ton alliance la peste, l’épée, le malheur, la faim, la captivité, le pillage, la destruction, l’épidémie, le mauvais penchant et les maladies graves.','envoie une guérison complète à tous les malades de Ton peuple.','préserve de l’épidémie ceux qui T’appartiennent.','souviens-Toi que nous sommes poussière.','efface et pardonne toutes nos fautes.','déchire le mauvais décret prononcé contre nous.','efface, dans Ta grande compassion, toutes nos dettes.','fais disparaître nos fautes de devant Tes yeux.','inscris-nous dans le livre d’une vie bonne.','inscris-nous dans le livre des justes et des fidèles.','inscris-nous dans le livre des hommes droits et intègres.','inscris-nous dans le livre d’une bonne subsistance.','inscris-nous dans le livre du pardon et de l’expiation.','inscris-nous dans le livre de la délivrance et du salut.','souviens-Toi de nous en bien.','fais fleurir bientôt pour nous le salut.','relève la force d’Israël, Ton peuple.','et relève la force de Ton Messie.','accorde-nous Ta grâce et réponds-nous.','ramène-nous devant Toi par un retour complet.','écoute notre voix, épargne-nous et aie pitié de nous.','agis pour Toi, si ce n’est pour nous.','reçois notre prière avec compassion et bienveillance.','ne nous renvoie pas les mains vides.']
    .flatMap((fr,i)=>T(M[73+i].replace(' - ',' '),[['אבינו מלכנו','Notre Père, notre Roi, '+fr]]))},
- {id:'yehi-chem',titre:'Yéhi Chem',he:'יהי שם',si:'!tahanoun',intro:'Aujourd’hui on ne dit pas Ta’hanoun. À la place, on dit ces versets.',
+ {id:'yehi-chem',pose:'libre',titre:'Yéhi Chem',he:'יהי שם',si:'!tahanoun',intro:'Aujourd’hui on ne dit pas Ta’hanoun. À la place, on dit ces versets.',
   blocs:T(M[106].replace(/<small>ויאמר.*$/,''),[['יהי שם','Que le Nom de l’Éternel soit béni, dès maintenant et à jamais.'],['ממזרח','Du lever du soleil jusqu’à son coucher, loué soit le Nom de l’Éternel.'],['רם','L’Éternel est élevé au-dessus de tous les peuples, Sa gloire dépasse les cieux.'],['יהוה אדוננו','Éternel, notre Maître, que Ton Nom est puissant sur toute la terre !']])},
- {id:'tahanoun',titre:'Vidouï et Ta’hanoun',he:'וידוי ותחנון',si:'tahanoun',intro:'On reconnaît ses fautes et on demande pardon. Pendant le Vidouï, on se tient debout et on se frappe doucement la poitrine à chaque mot.',
+ {id:'tahanoun',pose:'debout',titre:'Vidouï et Ta’hanoun',he:'וידוי ותחנון',si:'tahanoun',intro:'On reconnaît ses fautes et on demande pardon. Pendant le Vidouï, on se frappe doucement la poitrine à chaque mot.',
   blocs:[
    ...T(D[1],[
     ['אנא','De grâce, Éternel notre Dieu et Dieu de nos pères, que notre prière parvienne devant Toi, et ne Te détourne pas, notre Roi, de notre supplication.'],
@@ -298,7 +298,7 @@ export default {
     ['ויעבר','« L’Éternel passa devant lui et proclama : Éternel, Éternel, Dieu de compassion et de grâce, lent à la colère, plein de bonté et de vérité,'],
     ['נוצר','qui garde Sa bonté pour des milliers de générations, qui supporte la faute, la révolte et l’erreur, et qui absout. »']],{si:'minyan',role:'Tous'}),
    ...T(D[4],[['רחום','Dieu de compassion et de grâce, nous avons fauté devant Toi ; aie pitié de nous et sauve-nous.']]),
-   titre('Psaume 25'),dire('On s’assoit.'),
+   titre('Psaume 25'),pose('assis'),
    ...V(D[6],[...suite('Psalms',25,1,22),'Et c’est Lui qui délivrera Israël de toutes ses fautes.']),
    ...V(D[7],['Éternel, Dieu d’Israël, reviens de Ta colère ardente et renonce au malheur dont Tu menaces Ton peuple.']),
    ...T(D[8],[
@@ -314,7 +314,7 @@ export default {
    ...T(D[13],[['יהא שלמא',chelama,{rep:'Amén'}],['+אמן',null]]),
    ...T(D[14],[['עושה',osseChalom,{rep:'Amén'}],['+אמן',null]]),
   ]},
- {id:'psaume',titre:'Le psaume de conclusion',he:'מזמור',blocs:[
+ {id:'psaume',pose:'libre',titre:'Le psaume de conclusion',he:'מזמור',blocs:[
    titre('Psaume 67',{si:'psaume67'}),...V(D[16],suite('Psalms',67,1,8),{si:'psaume67'}),
    titre('Psaume 93, la veille de Chabbat',{si:'vendredi'}),...V(D[18],suite('Psalms',93,1,5),{si:'vendredi'}),
    titre('Psaume 102, un jour de jeûne',{si:'psaume102'}),...V(D[20],suite('Psalms',102,1,29),{si:'psaume102'}),
@@ -323,7 +323,7 @@ export default {
    ...kaddich(D[22]),
    ...T(D[23].replace(/<small>האומרים.*?<\/small>/,''),[['יהא שלמא',chelama,{rep:'Amén'}],['+אמן',null],['עושה',osseChalom,{rep:'Amén'}],['+אמן',null]]),
   ]},
- {id:'alenou',titre:'Alénou',he:'עלינו לשבח',intro:INTRO_ALENOU,blocs:[
+ {id:'alenou',pose:'debout',titre:'Alénou',he:'עלינו לשבח',intro:INTRO_ALENOU,blocs:[
    ...T(L[1],[
     ['עלינו','À nous de louer le Maître de tout, de reconnaître la grandeur du Créateur du commencement,'],
     ['שלא עשנו','qui ne nous a pas faits comme les peuples des autres pays, et ne nous a pas placés comme les familles de la terre,'],

@@ -2,7 +2,7 @@
 import './corrections.js';
 import {SEF,T,V,suite,dire,titre,sansConsignes} from './outils.js';
 import {INTRO_KADDICH} from './commun.js';
-import {TROIS_VERSETS,RAHOUM,chema,MI_KHAMOKHA,kedouchaFinale,compteDeLOmer,BENEDICTION_OMER,OMER_SUITE,PSAUME_67,anaBekoah,INTRO_OMER,AIDE_OMER,amidaArvit} from './partages.js';
+import {TROIS_VERSETS,RAHOUM,chema,MI_KHAMOKHA,kedouchaFinale,compteDeLOmer,BENEDICTION_OMER,OMER_SUITE,PSAUME_67,anaBekoah,INTRO_OMER,AIDE_OMER,amidaArvit,emet} from './partages.js';
 import MINHA,{kaddich} from './minha-sepharade.js';
 const N=SEF['Weekday Arvit'].Barchu,C=SEF['Weekday Arvit']['The Shema'],M=SEF['Weekday Arvit'].Amidah,O=SEF['Counting of the Omer'];
 const deMinha=(id)=>MINHA.sections.find((s)=>s.id===id);
@@ -10,15 +10,14 @@ const motsae={si:'motsae',ajout:'motsae'};
 export const barekhou=(officiant,tous)=>[
   ...T(sansConsignes(officiant),[['ברכו','Bénissez l’Éternel, qui est béni.',{role:'Officiant'}]]),
   ...T(sansConsignes(tous),[['ברוך','Béni soit l’Éternel, qui est béni, à tout jamais.',{role:'Tous, puis l’officiant'}]])];
-const emet=(texte)=>T(sansConsignes(texte).replace(/^[\s\S]*<br\s*\/?>/,''),[['אמת','C’est vrai,'],['יהוה אלהיכם','L’Éternel, votre Dieu, est vérité.',{si:'minyan',role:'Officiant'}]]);
 
 export default {
  priere:'arvit',rite:'sepharade',titre:'Arvit',
  source:'Siddour Edot HaMizrach, Torat Emet (domaine public), via Sefaria',
  sections:[
- {id:'barkhi-nafchi',titre:'Psaume 104',he:'ברכי נפשי',si:'rochHodech',facultatif:'Selon ta communauté',intro:'Ce soir commence Roch ’Hodech. Beaucoup de communautés disent ce psaume avant Arvit.',
+ {id:'barkhi-nafchi',pose:'libre',titre:'Psaume 104',he:'ברכי נפשי',si:'rochHodech',facultatif:'Selon ta communauté',intro:'Ce soir commence Roch ’Hodech. Beaucoup de communautés disent ce psaume avant Arvit.',
   blocs:V(N[2],suite('Psalms',104,1,35))},
- {id:'ouverture',titre:'Avant Arvit',he:'לשם יחוד',facultatif:true,intro:'Quelques lignes pour se préparer. Si le temps te manque, commence à Barékhou.',blocs:[
+ {id:'ouverture',pose:'libre',titre:'Avant Arvit',he:'לשם יחוד',facultatif:true,intro:'Quelques lignes pour se préparer. Si le temps te manque, commence à Barékhou.',blocs:[
   ...T(N[3],[
     ['לשם יחוד','Pour unir le Saint, béni soit-Il, et Sa présence, avec crainte et amour, avec amour et crainte,'],
     ['ליחדא','pour réunir les lettres de Son Nom dans une unité parfaite, au nom de tout Israël,'],
@@ -32,7 +31,7 @@ export default {
  {id:'barekhou',titre:'Barékhou',he:'ברכו',intro:'Deux versets, puis, avec un minyan, l’appel à la prière.',blocs:[
   ...T(N[7],[['והוא רחום',RAHOUM],['יהוה הושיעה',TROIS_VERSETS[2]]]),
   ...barekhou(N[8],N[9]).map((b)=>({...b,si:'minyan'}))]},
- {id:'chema',titre:'Le Chéma et ses bénédictions',he:'קריאת שמע',intro:'Deux bénédictions, les trois passages du Chéma, puis deux bénédictions.',blocs:[
+ {id:'chema',pose:'assis',titre:'Le Chéma et ses bénédictions',he:'קריאת שמע',intro:'Deux bénédictions, les trois passages du Chéma, puis deux bénédictions.',blocs:[
   titre('Celui qui fait venir le soir'),
   ...T(C[1],[
     ['ברוך אתה','Béni sois-Tu, Éternel, notre Dieu, Roi du monde,'],
@@ -51,7 +50,7 @@ export default {
     ['ברוך אתה','Béni sois-Tu, Éternel, qui aimes Ton peuple Israël.',{cloture:true}]]),
   titre('Chéma Israël'),
   ...chema({ecoute:C[4],baroukh:C[5],aimer:C[6],ecouter:C[7],tsitsit:sansConsignes(C[8]).replace(/<br[\s\S]*$/,''),voix:'sepharade'}),
-  ...emet(C[8]),
+  ...emet(sansConsignes(C[8]).replace(/^[\s\S]*<br\s*\/?>/,'')),
   titre('La délivrance'),
   ...T(C[9],[
     ['ואמונה','et sûr, tout cela est établi pour nous : Il est l’Éternel, notre Dieu, il n’y en a pas d’autre, et nous, Israël, nous sommes Son peuple.'],
@@ -86,15 +85,14 @@ export default {
     ['כשם','De même que Tu nous as séparés, Éternel notre Dieu, des peuples des autres pays et des familles de la terre,'],
     ['כך','libère-nous et sauve-nous de tout accusateur, de tout malheur et de tous les décrets durs et mauvais qui menacent le monde,']],motsae),
    accorde:T(M[10],[['חננו','et accorde-nous, de Toi, la sagesse, l’intelligence et la connaissance.',{he:'וְחָנֵּנוּ מֵאִתְּךָ חָכְמָה בִּינָה וָדָעַת.'}],['ברוך אתה',null]])[0]})},
- {id:'yehi-chem',titre:'Yéhi Chem',he:'יהי שם',intro:'Quatre versets, après l’Amida.',blocs:deMinha('yehi-chem').blocs},
+ {id:'yehi-chem',pose:'libre',titre:'Yéhi Chem',he:'יהי שם',intro:'Quatre versets, après l’Amida.',blocs:deMinha('yehi-chem').blocs},
  {...deMinha('hatsi-kaddich'),id:'hatsi-kaddich-3',si:'minyan+kadoch'},
- {id:'vihi-noam',titre:'Vihi noam',he:'ויהי נעם',si:'noam',intro:'À la sortie de Chabbat, on demande la protection de D. pour la semaine qui commence.',blocs:[
+ {id:'vihi-noam',pose:'debout',titre:'Vihi noam',he:'ויהי נעם',si:'noam',intro:'À la sortie de Chabbat, on demande la protection de D. pour la semaine qui commence.',blocs:[
   dire('Cette semaine, il y a une fête : certaines communautés ne disent pas ce passage.',{si:'noamSelon'}),
-  dire('Debout, jusqu’à la fin du psaume 91.'),
   ...V(M[57],suite('Psalms',90,13,17)),
   titre('Psaume 91'),
   ...V(sansConsignes(M[58]),suite('Psalms',91,1,16))]},
- {id:'veata-kadoch',titre:'Véata kadoch',he:'ואתה קדוש',si:'kadoch',intro:'Des versets sur la sainteté de D., avec leur traduction en araméen.',blocs:[
+ {id:'veata-kadoch',pose:'assis',titre:'Véata kadoch',he:'ואתה קדוש',si:'kadoch',intro:'Des versets sur la sainteté de D., avec leur traduction en araméen.',blocs:[
   ...kedouchaFinale(M[59]),
   ...T(sansConsignes(M[60]),[
     ['ברוך אלהינו','Béni soit notre Dieu, qui nous a créés pour Sa gloire, nous a séparés de ceux qui s’égarent, nous a donné une Torah de vérité et a planté en nous la vie éternelle.'],
@@ -108,14 +106,14 @@ export default {
     ['יהוה אדנינו','Éternel, notre Maître, que Ton Nom est puissant sur toute la terre !'],
     ['חזקו','Soyez forts, que votre cœur soit courageux, vous tous qui espérez en l’Éternel.']])]},
  deMinha('kaddich-titkabal'),
- {id:'omer',titre:'Le compte de l’Omer',he:'ספירת העומר',si:'omer',intro:INTRO_OMER,blocs:[
+ {id:'omer',pose:'debout',titre:'Le compte de l’Omer',he:'ספירת העומר',si:'omer',intro:INTRO_OMER,blocs:[
   dire(AIDE_OMER),
   ...T(O[3],[['ברוך אתה',BENEDICTION_OMER]]),
   ...compteDeLOmer(Array.from({length:49},(_,i)=>O[5+3*i].replace(/&[lg]t;/g,''))),
   ...T(O[151],[['הרחמן',OMER_SUITE]]),
   titre('Psaume 67'),...PSAUME_67(O[152]),
   titre('Ana békoa’h'),...anaBekoah([...O.slice(153,160),O[160].replace(/<small>ואומר[^<]*<\/small>/,'')])]},
- {id:'psaume',titre:'Le psaume de conclusion',he:'מזמור',intro:'Psaume 121.',blocs:V(M[66],suite('Psalms',121,1,8))},
+ {id:'psaume',pose:'libre',titre:'Le psaume de conclusion',he:'מזמור',intro:'Psaume 121.',blocs:V(M[66],suite('Psalms',121,1,8))},
  {...deMinha('kaddich-chelama'),blocs:[...deMinha('kaddich-chelama').blocs,titre('Barékhou'),...barekhou(M[70],M[71])]},
  deMinha('alenou'),
  ]};
