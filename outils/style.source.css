@@ -221,10 +221,20 @@
   .benediction[role="separator"] { margin: 2.3rem 0 .8rem; }
   .etoile-numero { font-family: var(--font-titre); font-size: 34px; fill: var(--color-or-clair); }
   .sous-titre { margin: 3rem 0 1.4rem; text-align: center; text-wrap: balance; font-family: var(--font-titre); font-size: 25px; line-height: 1.2; color: var(--color-or-clair); }
-  .consigne { margin: 1.5rem auto; max-width: 23rem; text-align: center; text-wrap: balance; font-size: 16px; line-height: 1.4; color: var(--color-cendre); }
+  .consigne { margin: 1.5rem auto; max-width: 23rem; text-align: center; text-wrap: balance; font-size: max(16px, calc(var(--fr) * .8)); line-height: 1.4; color: var(--color-cendre); }
   .benediction + .consigne, .sous-titre + .consigne { margin-top: -.8rem; }
   .note { margin-bottom: .35rem; font-size: 15px; line-height: 1.35; color: var(--color-cendre); }
   .role { margin-bottom: .1rem; font-size: 15px; font-weight: 700; color: var(--color-or); }
+  /* La voix : l'indication reste visible, et le texte à dire tout bas baisse lui aussi d'un ton */
+  .voix { margin-bottom: .45rem; font-size: max(16px, calc(var(--fr) * .8)); font-weight: 700; line-height: 1.3; color: var(--color-sable); }
+  .voix::before { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 10px 2px 1px; border: 1.5px solid currentColor; transform: rotate(45deg); }
+  .voix-haute { color: var(--color-or-clair); }
+  .voix-haute::before { background: currentColor; }
+  .empile .voix { text-align: center; }
+  .hebreu-seul .voix { margin-top: 1.4rem; text-align: right; }
+  .murmure .ligne-he, .murmure .ligne-premiere, .flux.murmure { color: #BFB49C; }
+  .murmure .ligne-ph { color: #C0A768; }
+  .murmure .ligne-fr { color: var(--color-cendre); }
   .repons { margin-top: .5rem; font-size: calc(var(--fr) * .98); font-weight: 700; color: var(--color-or-clair); }
   .repons span { font-weight: 400; }
   .saison { margin: 1.5rem 0 .1rem; font-size: 15px; color: var(--color-cendre); }
@@ -234,6 +244,23 @@
   .ajout-nom { margin-bottom: .55rem; font-size: 15px; font-weight: 700; color: var(--color-or); }
 
   .reprise { position: sticky; bottom: max(14px, env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 10px; max-width: 480px; margin: 0 auto; width: calc(100% - 28px); padding: 4px 8px 4px 18px; border-radius: 20px; background: #2A2315; font-size: 16px; line-height: 1.25; box-shadow: 0 18px 40px rgb(0 0 0 / .6); animation: glisser-haut .34s cubic-bezier(.2,.8,.2,1); }
+  /* La boussole vers Jérusalem */
+  .direction { display: flex; width: 100%; min-height: 72px; align-items: center; gap: 13px; padding: 10px 14px 10px 13px; border-radius: 22px; border: 1px solid rgb(201 162 39 / .3); background: #17140E; text-align: left; transition: border-color .3s, background-color .3s; }
+  .direction-face { border-color: rgb(235 208 138 / .75); background: #221C0F; }
+  .direction-rond { display: grid; width: 48px; height: 48px; flex: none; place-items: center; color: var(--color-or-clair); }
+  .rose { display: block; width: min(300px, 76vw, 37vh); margin: 0 auto; overflow: visible; }
+  @media (max-height: 600px) { .rose { width: 31vh; } }
+  .rose-phrase { min-height: 32px; margin-top: calc(-1 * min(14px, 1.6vh)); }
+  .rose-cercle { fill: none; stroke: rgb(201 162 39 / .4); stroke-width: 1.2; transition: stroke .3s; }
+  .rose-face .rose-cercle { stroke: var(--color-or-clair); }
+  .rose-devant { fill: none; stroke: var(--color-ivoire); stroke-width: 5; stroke-linecap: round; }
+  .rose-trait { stroke: rgb(201 162 39 / .55); stroke-width: 1.2; }
+  .rose-lettre { font-family: var(--font-titre); font-size: 22px; fill: var(--color-sable); text-anchor: middle; }
+  .rose-nord { fill: var(--color-ivoire); }
+  .rose-he { font-family: var(--font-titre); font-size: 25px; fill: var(--color-or-clair); text-anchor: middle; }
+  .rose-pointe { opacity: 0; transition: opacity .35s; }
+  .rose-allumee { opacity: 1; }
+
   .minuteur { position: fixed; inset: auto 0 0; z-index: 7; height: 4px; background: linear-gradient(90deg, #A67E17, #F6E3A1, #A67E17); animation: minuteur linear both; }
   .minuteur-fini { box-shadow: 0 0 18px 3px rgb(235 208 138 / .75); }
 
@@ -305,6 +332,7 @@
   .voile { background: rgb(0 0 0 / .64); animation: fondu .22s ease-out; }
   .feuille { position: relative; display: flex; flex-direction: column; width: 100%; max-width: 520px; max-height: 80%; margin-inline: auto; border-radius: 30px 30px 0 0; border-top: 1px solid rgb(201 162 39 / .45); background: #16130D; box-shadow: 0 -26px 60px rgb(0 0 0 / .75); animation: glisser-haut .3s cubic-bezier(.2,.8,.2,1); }
   :not(.voile) + .feuille { max-height: 64%; }
+  .voile + .feuille-haute { max-height: calc(100% - max(12px, var(--haut))); }
   .etoile-fin g { animation: fondu 1.1s ease-out; }
 }
 

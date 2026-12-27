@@ -28,12 +28,16 @@ function Aide({ b, r }) {
 }
 
 const Repons = ({ b }) => (b.rep ? html`<p className="repons"><span className="text-sable">On répond</span> ${b.rep}</p>` : null);
+// La voix, comme dans un siddour imprimé : toujours affichée, même sans les explications.
+const VOIX = { haute: 'À voix haute', basse: 'À voix basse', normale: 'À voix normale', amida: 'À voix basse, juste assez pour t’entendre' };
+const Voix = ({ b, avant }) => (b.voix && b.voix !== avant?.voix ? html`<p className=${cx('voix', b.voix === 'haute' && 'voix-haute')}>${VOIX[b.voix]}</p>` : null);
 const Role = ({ b, avant }) => (b.role && b.role !== avant?.role ? html`<p className="role">${b.role === 'Tous' ? 'Tous ensemble' : b.role}</p>` : null);
 
 /** Une phrase, avec ses trois lignes empilées */
 function Phrase({ b, avant, r }) {
   const premier = r.hebreu ? 'he' : (r.phonetique ? 'ph' : 'fr');
-  return html`<div data-b=${b.i} className=${cx('phrase', b.cloture && 'cloture')}>
+  return html`<div data-b=${b.i} className=${cx('phrase', b.cloture && 'cloture', b.voix === 'basse' && 'murmure')}>
+    <${Voix} b=${b} avant=${avant} />
     <${Role} b=${b} avant=${avant} />
     ${b.note && r.explications && html`<p className="note">${b.note}</p>`}
     ${r.hebreu && html`<p lang="he" dir="rtl" className="ligne-he">${b.he}</p>`}
@@ -46,8 +50,9 @@ function Phrase({ b, avant, r }) {
 /** Hébreu seul : les phrases s'enchaînent en paragraphes, comme dans un siddour imprimé */
 function Paragraphe({ blocs, avant }) {
   return html`<${Fragment}>
+    <${Voix} b=${blocs[0]} avant=${avant} />
     <${Role} b=${blocs[0]} avant=${avant} />
-    <p lang="he" dir="rtl" className="ligne-he flux">${blocs.map((b) => html`<span key=${b.i} data-b=${b.i} className=${b.cloture ? 'cloture' : undefined}>${b.he} </span>`)}</p>
+    <p lang="he" dir="rtl" className=${cx('ligne-he flux', blocs[0].voix === 'basse' && 'murmure')}>${blocs.map((b) => html`<span key=${b.i} data-b=${b.i} className=${b.cloture ? 'cloture' : undefined}>${b.he} </span>`)}</p>
     <${Repons} b=${blocs[blocs.length - 1]} />
   <//>`;
 }
@@ -61,10 +66,10 @@ function Suite({ blocs, r }) {
   for (const b of blocs) {
     const g = groupes[groupes.length - 1];
     if (!b.he) groupes.push([b]);
-    else if (g && g[0].he && b.role === g[0].role && !g[g.length - 1].rep) g.push(b);
+    else if (g && g[0].he && b.role === g[0].role && b.voix === g[0].voix && !g[g.length - 1].rep) g.push(b);
     else groupes.push([b]);
   }
-  return groupes.map((g, k) => (g[0].he ? html`<${Paragraphe} key=${g[0].i} blocs=${g} avant=${groupes[k - 1]?.[0]} />` : html`<${Aide} key=${g[0].i} b=${g[0]} r=${r} />`));
+  return groupes.map((g, k) => (g[0].he ? html`<${Paragraphe} key=${g[0].i} blocs=${g} avant=${groupes[k - 1]?.at(-1)} />` : html`<${Aide} key=${g[0].i} b=${g[0]} r=${r} />`));
 }
 
 /** r : réglages de lecture ; noms : titres des ajouts du jour, { yaale: « Roch ’Hodech Chevat », miracles: « ’Hanouka »… } */

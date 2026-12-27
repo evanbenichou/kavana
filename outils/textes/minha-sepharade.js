@@ -1,6 +1,6 @@
 import './corrections.js';
 import {S,T,V,R,typo,suite,dire,titre} from './outils.js';
-import {BENEDICTIONS as B,PAS_AVANT,INCLINE_DEBUT,INTRO_AMIDA,INTRO_ACHRE,INTRO_ALENOU,INTRO_KADDICH} from './commun.js';
+import {BENEDICTIONS as B,PAS_AVANT,DEMANDE,VOIX_AMIDA,INCLINE_DEBUT,INTRO_AMIDA,INTRO_ACHRE,INTRO_ALENOU,INTRO_KADDICH} from './commun.js';
 const O=S.Offerings,M=S.Amida,D=S.Vidui,L=S.Alenu;
 const b=(n)=>({benediction:n,titre:B[n][0],nom:B[n][1]});
 const ferme=(l)=>l.map((x,i)=>i===l.length-1?{...x,fr:typo(x.fr+' »')}:x); // referme les guillemets d'une citation coupée
@@ -90,7 +90,7 @@ export default {
  {id:'hatsi-kaddich',titre:'’Hatsi Kaddich',he:'חצי קדיש',si:'minyan',intro:INTRO_KADDICH,blocs:kaddich(O[15])},
  {id:'amida',titre:'Amida',he:'עמידה',intro:INTRO_AMIDA,amida:true,blocs:[
    dire(PAS_AVANT),
-   ...T(M[1],[['אדני','Seigneur, ouvre mes lèvres, et ma bouche dira Ta louange.']]),
+   ...T(M[1],[['אדני','Seigneur, ouvre mes lèvres, et ma bouche dira Ta louange.']],VOIX_AMIDA),
    b(1),dire(INCLINE_DEBUT),
    ...T(M[2],[
     ['ברוך אתה','Béni sois-Tu, Éternel, notre Dieu et Dieu de nos pères,'],
@@ -183,8 +183,9 @@ export default {
    ...T(M[28],[['ברוך אתה','Béni sois-Tu, Éternel, qui reconstruis Jérusalem.']],{si:'!neufAv',cloture:true}),
    b(15),
    ...T(M[29],[['את צמח','Fais vite fleurir le descendant de David, Ton serviteur, et que sa force s’élève par Ton salut,'],['כי לישועתך','car nous espérons et guettons Ton salut chaque jour.'],['ברוך אתה','Béni sois-Tu, Éternel, qui fais fleurir la force du salut.',{cloture:true}]]),
-   b(16),dire('C’est ici que tu peux ajouter une demande personnelle, avec tes propres mots.'),
-   ...T(M[30],[['שמע','Écoute notre voix, Éternel notre Dieu. Père plein de compassion, aie pitié de nous'],['וקבל','et reçois notre prière avec compassion et bienveillance,'],['כי אל שומע','car Tu es un Dieu qui écoute les prières et les supplications.'],['ומלפניך','Ne nous renvoie pas les mains vides, notre Roi. Accorde-nous Ta grâce, réponds-nous et écoute notre prière,']]),
+   b(16),
+   ...T(M[30],[['שמע','Écoute notre voix, Éternel notre Dieu. Père plein de compassion, aie pitié de nous'],['וקבל','et reçois notre prière avec compassion et bienveillance,'],['כי אל שומע','car Tu es un Dieu qui écoute les prières et les supplications.'],['ומלפניך','Ne nous renvoie pas les mains vides, notre Roi. Accorde-nous Ta grâce, réponds-nous et écoute notre prière,']])
+    .flatMap((x,i)=>(i===2?[x,dire(DEMANDE('véta’hanounim ata'))]:[x])),
    ...anenou(M[32]),
    ...T(M[33],[['כי אתה','car Tu écoutes la prière de toute bouche.'],['ברוך אתה','Béni sois-Tu, Éternel, qui écoutes la prière.',{cloture:true}]]),
    b(17),

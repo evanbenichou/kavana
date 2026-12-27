@@ -255,13 +255,13 @@ export default {
     ['ברוך אתה','Béni sois-Tu, Éternel, qui choisis Ton peuple Israël avec amour.',{cloture:true}]]),
   titre('Chéma Israël'),
   ...T(C[1],[['אל מלך','Dieu, Roi fidèle.',{si:'!minyan',note:'Seulement sans minyan.'}]]),
-  ...chema({ecoute:C[2],baroukh:C[4],aimer:C[5],ecouter:C[6],tsitsit:C[7],gestes:true}),
+  ...chema({ecoute:C[2],baroukh:C[4],aimer:C[5],ecouter:C[6],tsitsit:C[7],voix:'ashkenaze',gestes:true}),
   ...T(C[9],[['אמת','C’est vrai,']]),...T(C[11],[['יהוה אלהיכם','L’Éternel, votre Dieu, est vérité.',{si:'minyan',role:'Officiant'}]]),
   titre('La délivrance'),
   ...T(L[1],[
     ['ויציב','et solide, sûr, durable, droit, fidèle, aimé, cher, désiré, agréable, redoutable, puissant, juste, accepté, bon et beau : voilà ce qu’est cette parole pour nous, à tout jamais.'],
     ['אמת אלהי','C’est vrai : le Dieu du monde est notre Roi, le rocher de Yaakov est le bouclier de notre salut. De génération en génération, Il demeure, Son Nom demeure, Son trône est solide, Son règne et Sa fidélité demeurent à jamais.'],
-    ['ודבריו','Ses paroles sont vivantes et durables, fidèles et désirables, à jamais et pour toujours,'],
+    ['ודבריו','Ses paroles sont vivantes et durables, fidèles et désirables, à jamais et pour toujours,',{note:'À « laad », embrasse tes tsitsit, puis lâche-les.'}],
     ['על אבותינו','pour nos pères et pour nous, pour nos enfants, pour nos générations et pour toutes les générations d’Israël, Tes serviteurs.']]),
   ...T(L[2],[
     ['על הראשונים','Pour les premiers comme pour les derniers, c’est une parole bonne et durable, à tout jamais, vraie et sûre, une loi qui ne passera pas.'],

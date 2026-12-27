@@ -47,7 +47,7 @@ export const MOTS_CLES = {
   tallit: 'tefilines tefillin phylacteres tsitsit chale',
   entree: 'ma tovu adon olam synagogue',
   chema: 'ecoute israel shema israel kriat chema krichma',
-  amida: 'chemone esre shmone dix huit silence debout',
+  amida: 'chemone esre shmone dix huit silence debout boussole direction mizrah',
   tahanoun: 'supplication pardon vidoui confession nefilat apayim',
   avinou: 'notre pere notre roi avinu malkenu',
   hallel: 'louange roch hodech hanouka',

@@ -5,6 +5,7 @@ import { PageTexte, tailles } from '../composants/PageTexte.js';
 import { Feuille } from '../composants/Feuille.js';
 import { ReglagesLecture } from '../composants/ReglagesLecture.js';
 import { Interrupteur } from '../composants/Champs.js';
+import { Direction, FeuilleBoussole } from '../composants/Boussole.js';
 import { IconeFermer, IconeTexte, IconeFavori, IconeCoche } from '../composants/Icones.js';
 import { NOMS, jourDePriere, jourHebraique } from '../logique/journee.js';
 import { contexteOffice, contexteBerakhot, quandSeDit, forcer } from '../logique/office.js';
@@ -28,6 +29,7 @@ export function Extrait({ profil, ou, reglages: r, regler, favoris, basculer, ou
   const [erreur, setErreur] = useState(false);
   const [choix, setChoix] = useState(null); // ce que l'utilisateur a coché : { vin: true }
   const [reglage, setReglage] = useState(false);
+  const [boussole, setBoussole] = useState(false);
   const [entete, setEntete] = useState(true);
   const [ms] = useState(maintenant);
   useRetour(true, fermer);
@@ -72,7 +74,8 @@ export function Extrait({ profil, ou, reglages: r, regler, favoris, basculer, ou
 
     ${vue && html`<${PageTexte} key=${`${cle}-${ou.bloc}-${rite}`} section=${vue.section} r=${r} noms=${vue.contexte.noms} depart=${ou.bloc ?? 0} repere=${ou.bloc ?? null} setEntete=${setEntete}
       bandeau=${vue.quand && ou.bloc > 0 && html`<span className="py-2.5">Ce passage se dit ${vue.quand}.</span>`}
-      avant=${html`<${Avant} source=${source} coches=${coches} cocher=${cocher} quand=${vue.quand} jourSaint=${berakha && vue.contexte.jourSaint} />`}>
+      avant=${html`<${Avant} source=${source} coches=${coches} cocher=${cocher} quand=${vue.quand} jourSaint=${berakha && vue.contexte.jourSaint} />
+        ${source.amida && html`<${Direction} lieu=${lieu} ouvrir=${() => setBoussole(true)} className="mb-7" />`}`}>
       ${suite && html`<button type="button" onClick=${() => aller({ priere: 'berakhot', id: suite.id, choix: suite.choix })} className="bouton-ligne w-full">${suite.titre}</button>`}
       ${!berakha && html`<button type="button" onClick=${() => ouvrirPriere(ou.priere)} className="bouton-ligne w-full">Ouvrir ${NOMS[ou.priere]} en entier</button>`}
       <button type="button" onClick=${fermer} className="bouton-texte">Fermer</button>
@@ -84,6 +87,7 @@ export function Extrait({ profil, ou, reglages: r, regler, favoris, basculer, ou
       <button type="button" onClick=${() => basculer(cle)} aria-pressed=${favori} aria-label=${favori ? 'Retirer des favoris' : 'Ajouter aux favoris'} disabled=${!source} className="bouton-icone"><${IconeFavori} plein=${favori} /></button>
       <button type="button" onClick=${() => setReglage(true)} className="bouton-icone" aria-label="Réglages de lecture" disabled=${!source}><${IconeTexte} /></button>
     </header>
+    ${boussole && html`<${FeuilleBoussole} lieu=${lieu} fermer=${() => setBoussole(false)} />`}
     ${reglage && html`<${Feuille} titre="Lecture" voile=${false} fermer=${() => setReglage(false)}><${ReglagesLecture} r=${r} regler=${regler} extrait /><//>`}
   </div>`;
 }

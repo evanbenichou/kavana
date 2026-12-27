@@ -50,7 +50,7 @@ export default {
     ['ברוך אתה','Béni sois-Tu, Éternel, qui aimes Ton peuple Israël.',{cloture:true}]]),
   titre('Chéma Israël'),
   ...T(C[1],[['אל מלך','Dieu, Roi fidèle.',{si:'!minyan',note:'Seulement sans minyan.'}]]),
-  ...chema({ecoute:C[2],baroukh:C[4],aimer:C[5],ecouter:C[6],tsitsit:C[7]}),
+  ...chema({ecoute:C[2],baroukh:C[4],aimer:C[5],ecouter:C[6],tsitsit:C[7],voix:'ashkenaze'}),
   ...T(C[9],[['אמת','C’est vrai,']]),
   ...T(C[11],[['יהוה אלהיכם','L’Éternel, votre Dieu, est vérité.',{si:'minyan',role:'Officiant'}]]),
   titre('La délivrance'),

@@ -6,6 +6,7 @@ import { Feuille } from '../composants/Feuille.js';
 import { ReglagesLecture, APropos } from '../composants/ReglagesLecture.js';
 import { Etoile, pointesAllumees } from '../composants/Etoile.js';
 import { Particules } from '../composants/Particules.js';
+import { Direction, FeuilleBoussole } from '../composants/Boussole.js';
 import { IconeFermer, IconeTexte, IconeCoche, IconeChevron, IconeFavori } from '../composants/Icones.js';
 import { NOMS, NOMS_HE, PRIERES, jourDePriere, lendemain, fenetres, statut, peutSeNoter } from '../logique/journee.js';
 import { contexteOffice, autreOffice, jourDeLOffice, particularites, manquesDuJour } from '../logique/office.js';
@@ -45,7 +46,7 @@ export function Lecteur({ profil, priere, jour, reprendre, suivi, reglages: r, r
   const [essai, setEssai] = useState(0);
   const [page, setPage] = useState(() => (reprendre && place && !place.finie ? place.section : 'garde'));
   const [depart, setDepart] = useState(() => (reprendre && place && !place.finie ? place.bloc : null));
-  const [feuille, setFeuille] = useState(null); // 'reglages' | 'sommaire' | 'pause' | 'textes'
+  const [feuille, setFeuille] = useState(null); // 'reglages' | 'sommaire' | 'pause' | 'textes' | 'boussole'
   const [entete, setEntete] = useState(true);
   const barre = useRef(null);
 
@@ -107,7 +108,7 @@ export function Lecteur({ profil, priere, jour, reprendre, suivi, reglages: r, r
 
     ${texte && page === 'garde' && html`<${Garde} ...${{ profil, priere, n, nTexte, autre, contexte, texte, sections, faites, r, regler, place, f, ouvrir, setFeuille, moment: suivi[cle(n)]?.[priere] }} />`}
     ${section && html`<${PageTexte} key=${`${idSection}-${texte.rite}`} section=${section} r=${r} noms=${contexte.noms} depart=${depart} surPlace=${garderPlace} barre=${barre} setEntete=${setEntete}
-      avant=${section.amida && r.minuteur > 0 && html`<${Minuteur} min=${r.minuteur} />`}
+      avant=${section.amida && html`<${Direction} lieu=${lieu} ouvrir=${() => setFeuille('boussole')} className="mb-7" />${r.minuteur > 0 && html`<${Minuteur} min=${r.minuteur} />`}`}
       bandeau=${depart > 0 && html`<span>Tu reprends là où tu en étais.</span><button type="button" onClick=${() => { ranger(() => null); ouvrir('garde'); }} className="min-h-11 shrink-0 px-2 font-semibold text-or-clair">Recommencer</button>`}>
       <button type="button" onClick=${continuer} className="bouton-or gap-2.5"><${IconeCoche} taille=${22} />${suivante ? 'C’est dit, je continue' : `J’ai fini ${NOMS[priere]}`}</button>
       ${suivante && html`<p className="mt-3 text-center text-[16px] text-sable">Ensuite : ${enPhrase(suivante.titre)}, environ ${minutes(suivante.mots, profil.niveau)} min</p>
@@ -128,6 +129,7 @@ export function Lecteur({ profil, priere, jour, reprendre, suivi, reglages: r, r
 
     ${feuille === 'reglages' && html`<${Feuille} titre="Lecture" voile=${false} fermer=${() => setFeuille(null)}><${ReglagesLecture} r=${r} regler=${regler} /><//>`}
     ${feuille === 'textes' && html`<${Feuille} titre="À propos des textes" fermer=${() => setFeuille(null)}><${APropos} rite=${rite} /><//>`}
+    ${feuille === 'boussole' && html`<${FeuilleBoussole} lieu=${lieu} fermer=${() => setFeuille(null)} />`}
     ${feuille === 'sommaire' && html`<${Feuille} titre=${NOMS[priere]} fermer=${() => setFeuille(null)}>
       <${Etapes} texte=${texte} sections=${sections} faites=${faites} niveau=${profil.niveau} actuelle=${idSection} ouvrir=${ouvrir} cocher=${cocher} />
       <button type="button" onClick=${() => ouvrir('garde')} className="bouton-texte">Revenir à la page de garde</button><//>`}
@@ -200,6 +202,7 @@ function Garde({ profil, priere, n, nTexte, autre, contexte, texte, sections, fa
           <p className="mt-2 text-[15px] leading-snug text-cendre">Dans le texte, ces passages sont déjà à leur place.</p>
           ${manques.map((m) => html`<p key=${m} className="mt-3 text-[16px] leading-snug text-or-clair">${m}</p>`)}
         </section>
+        <${Direction} lieu=${lieu} ouvrir=${() => setFeuille('boussole')} className="mt-3" />
 
         <section className="mt-7">
           <h2 className="font-titre text-[23px] leading-tight text-or-clair">Comment veux-tu lire ?</h2>

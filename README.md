@@ -1,6 +1,6 @@
 # Kavana
 
-Un siddour en français : les prières de semaine et les bérakhot, les horaires de ta ville, le suivi de tes prières et de tes mitsvot, et le calendrier juif expliqué.
+Un siddour en français : les prières de semaine et les bérakhot, les horaires de ta ville, une boussole vers Jérusalem, le suivi de tes prières et de tes mitsvot, et le calendrier juif expliqué.
 
 **Ouvrir l'appli : https://evanbenichou.github.io/kavana/**
 
@@ -22,7 +22,7 @@ Ce qui arrive sur la branche `main` est mis en ligne par GitHub Pages en une ou 
 | --- | --- |
 | `index.html`, `app.js` | Le démarrage de l'appli |
 | `ecrans/`, `composants/` | Ce que l'on voit à l'écran |
-| `logique/` | Horaires, calendrier hébraïque, règles du jour, sauvegarde |
+| `logique/` | Horaires, calendrier hébraïque, règles du jour, boussole, sauvegarde |
 | `donnees/` | Textes des prières, fiches des fêtes, mitsvot, villes, versets |
 | `icones/`, `manifest.webmanifest`, `sw.js` | Icône, plein écran et utilisation sans réseau |
 | `lib/`, `polices/` | React, htm et les polices, fournis avec l'appli |
@@ -37,4 +37,5 @@ Ce qui arrive sur la branche `main` est mis en ligne par GitHub Pages en une ou 
 - Versets : Tanakh de tanach.us et Bible du Rabbinat (1899), libres de droits.
 - Villes : GeoNames, licence CC BY 4.0.
 - Horaires : formules de la NOAA.
+- Boussole : modèle magnétique mondial 2025, NOAA et British Geological Survey, domaine public.
 - Polices : Bellefair, Frank Ruhl Libre et Assistant, licence SIL Open Font.

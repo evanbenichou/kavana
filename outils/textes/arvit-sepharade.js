@@ -50,7 +50,7 @@ export default {
     ['ואהבתך','Que Ton amour ne s’éloigne jamais de nous.'],
     ['ברוך אתה','Béni sois-Tu, Éternel, qui aimes Ton peuple Israël.',{cloture:true}]]),
   titre('Chéma Israël'),
-  ...chema({ecoute:C[4],baroukh:C[5],aimer:C[6],ecouter:C[7],tsitsit:sansConsignes(C[8]).replace(/<br[\s\S]*$/,'')}),
+  ...chema({ecoute:C[4],baroukh:C[5],aimer:C[6],ecouter:C[7],tsitsit:sansConsignes(C[8]).replace(/<br[\s\S]*$/,''),voix:'sepharade'}),
   ...emet(C[8]),
   titre('La délivrance'),
   ...T(C[9],[

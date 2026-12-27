@@ -1,6 +1,6 @@
 import './corrections.js';
 import {A,T,V,R,suite,dire,titre} from './outils.js';
-import {BENEDICTIONS as B,PAS_AVANT,INCLINE_DEBUT,INTRO_AMIDA,INTRO_ACHRE,INTRO_ALENOU,INTRO_KADDICH} from './commun.js';
+import {BENEDICTIONS as B,PAS_AVANT,DEMANDE,VOIX_AMIDA,INCLINE_DEBUT,INTRO_AMIDA,INTRO_ACHRE,INTRO_ALENOU,INTRO_KADDICH} from './commun.js';
 const H=A.Ashrei,M=A.Amida,P=A['Post Amidah'],F=A['Concluding Prayers'];
 const b=(n)=>({benediction:n,titre:B[n][0],nom:B[n][1]});
 const tout=(l)=>l.join(' ');
@@ -37,8 +37,8 @@ export default {
  {id:'hatsi-kaddich',titre:'’Hatsi Kaddich',he:'חצי קדיש',si:'minyan',intro:INTRO_KADDICH,blocs:kaddich(H.slice(2))},
  {id:'amida',titre:'Amida',he:'עמידה',intro:INTRO_AMIDA,amida:true,blocs:[
    dire(PAS_AVANT),
-   ...T(M.Patriarchs[1],[['כי שם','Quand j’invoque le Nom de l’Éternel, reconnaissez la grandeur de notre Dieu.']]),
-   ...T(M.Patriarchs[2],[['אדני','Seigneur, ouvre mes lèvres, et ma bouche dira Ta louange.']]),
+   ...T(M.Patriarchs[1],[['כי שם','Quand j’invoque le Nom de l’Éternel, reconnaissez la grandeur de notre Dieu.']],VOIX_AMIDA),
+   ...T(M.Patriarchs[2],[['אדני','Seigneur, ouvre mes lèvres, et ma bouche dira Ta louange.']],VOIX_AMIDA),
    b(1),dire(INCLINE_DEBUT),
    ...T(M.Patriarchs[3],[
     ['ברוך אתה','Béni sois-Tu, Éternel, notre Dieu et Dieu de nos pères,'],
@@ -123,8 +123,8 @@ export default {
    ...T(M['Rebuilding Jerusalem'][3],[['ברוך אתה','Béni sois-Tu, Éternel, qui reconstruis Jérusalem.']],{si:'!neufAv',cloture:true}),
    b(15),
    ...T(M['Kingdom of David'][0],[['את צמח','Fais vite fleurir le descendant de David, Ton serviteur, et que sa force s’élève par Ton salut,'],['כי לישועתך','car nous espérons Ton salut chaque jour.'],['ברוך אתה','Béni sois-Tu, Éternel, qui fais fleurir la force du salut.',{cloture:true}]]),
-   b(16),dire('C’est ici que tu peux ajouter une demande personnelle, avec tes propres mots.'),
-   ...T(M['Response to Prayer'][0],[['שמע','Écoute notre voix, Éternel notre Dieu ; épargne-nous et aie pitié de nous,'],['וקבל','et reçois notre prière avec compassion et bienveillance,'],['כי אל שומע','car Tu es un Dieu qui écoute les prières et les supplications.'],['ומלפניך','Ne nous renvoie pas les mains vides, notre Roi,']]),
+   b(16),
+   ...T(M['Response to Prayer'][0],[['שמע','Écoute notre voix, Éternel notre Dieu ; épargne-nous et aie pitié de nous,'],['וקבל','et reçois notre prière avec compassion et bienveillance,'],['כי אל שומע','car Tu es un Dieu qui écoute les prières et les supplications.'],['ומלפניך','Ne nous renvoie pas les mains vides, notre Roi,']]),dire(DEMANDE('rékam al téchivénou')),
    ...T(M['Response to Prayer'][2],[
     ['עננו','Réponds-nous, Éternel, réponds-nous en ce jour de jeûne, car notre détresse est grande.'],
     ['אל תפן','Ne regarde pas nos fautes, ne nous cache pas Ton visage et ne Te détourne pas de notre supplication.'],

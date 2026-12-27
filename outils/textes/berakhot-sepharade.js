@@ -62,7 +62,7 @@ export default {
     ['יהי רצון','Que ce soit Ta volonté que nous n’ayons pas honte dans ce monde et que nous ne soyons pas humiliés dans le monde à venir.'],
     ['ומלכות','Et la royauté de la maison de David, Ton messie, ramène-la à sa place, bientôt, de nos jours.']]),
   ...duJour(/yaale|rochHodech|holPessah|holSouccot/),
-  ...T(c(W[34]),[['ותבנה','Reconstruis Jérusalem, Ta ville, bientôt, de nos jours.'],['ברוך אתה','Béni sois-Tu, Éternel, qui reconstruis Jérusalem. Amen.',{cloture:true}]]),
+  ...T(c(W[34]),[['ותבנה','Reconstruis Jérusalem, Ta ville, bientôt, de nos jours.'],['ברוך אתה','Béni sois-Tu, Éternel, qui reconstruis Jérusalem. Amen.',{cloture:true,note:'Le dernier mot, « amén », se dit à voix basse.'}]]),
   titre('Le Roi bon et bienfaisant'),
   ...T(W[41],[
     ['ברוך אתה','Béni sois-Tu, Éternel, notre Dieu, Roi du monde pour toujours,'],
