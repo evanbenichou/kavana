@@ -1,12 +1,12 @@
 // Garde Kavana sur le téléphone : elle s'ouvre tout de suite, même sans réseau.
-// Fichier fabriqué par outils/web.mjs, à ne pas modifier à la main. Version du 27 décembre 2026 à 13:16.
+// Fichier fabriqué par outils/web.mjs, à ne pas modifier à la main. Version du 27 décembre 2026 à 13:46.
 //
 // Mise à jour : une nouvelle version n'est utilisée que si tous ses fichiers sont arrivés, et arrivés intacts.
 // Seuls les fichiers qui ont changé sont téléchargés.
 
 const FICHIERS = {
   "app.js": "11a77cd01736f3ad",
-  "composants/Boussole.js": "8d3d4587f68f938b",
+  "composants/Boussole.js": "c744afb92ea95003",
   "composants/Cadran.js": "e66edd560bf48072",
   "composants/Champs.js": "2749980ec8ceca68",
   "composants/Chiffres.js": "f030202743ebd06a",
@@ -50,12 +50,12 @@ const FICHIERS = {
   "ecrans/Recherche.js": "c69ecc07c965fb61",
   "ecrans/Reglages.js": "c476954d4d4c0124",
   "ecrans/Siddour.js": "d6c84e8851495be9",
-  "index.html": "3f2c9bb7c82c96d1",
+  "index.html": "51544867950ab92f",
   "lib/htm.umd.js": "7a31776e04bd4afd",
   "lib/react-dom.production.min.js": "35f4f974f4b2bcd4",
   "lib/react.production.min.js": "d949f1c3687aedad",
   "logique/anniversaires.js": "02924abde5993ab5",
-  "logique/boussole.js": "1bc4cea884373b8c",
+  "logique/boussole.js": "30a90b46593ed2e0",
   "logique/calendrier.js": "565dfca7c2a3b441",
   "logique/dates.js": "9c2f4cae5377d0ff",
   "logique/essais.js": "5c6f6d8981ac6cca",
@@ -78,7 +78,7 @@ const FICHIERS = {
   "polices/bellefair-hebrew-400-normal.woff2": "62dc6d56251bd226",
   "polices/bellefair-latin-400-normal.woff2": "b9f8e3a52203f3c2",
   "polices/frank-ruhl-libre-hebrew-400-normal.woff2": "01f31bbc623e3e55",
-  "style.css": "f5d6865ab7c0ecab"
+  "style.css": "94e0308423ab19fa"
 };
 const CACHE = 'kavana';
 const base = self.registration.scope;

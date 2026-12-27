@@ -11,13 +11,13 @@ export const ecart = (de, vers) => tour(vers - de + 180) - 180;
 
 /* ---------- Direction de Jérusalem ---------- */
 
-/** En suivant le globe : le chemin le plus court, celui que montre une boussole pointée sur Jérusalem */
+/** Le chemin le plus court, en suivant le globe */
 function surLeGlobe({ lat, lon }) {
   const [a, b, d] = [lat * RAD, TEMPLE.lat * RAD, (TEMPLE.lon - lon) * RAD];
   return tour(Math.atan2(Math.sin(d) * Math.cos(b), Math.cos(a) * Math.sin(b) - Math.sin(a) * Math.cos(b) * Math.cos(d)) / RAD);
 }
 
-/** En suivant une ligne droite sur une carte à plat : l'autre façon de faire, très répandue loin d'Israël */
+/** La ligne droite sur une carte à plat, comme celle de Google Maps */
 function surLaCarte({ lat, lon }) {
   const haut = (x) => Math.log(Math.tan(Math.PI / 4 + (x * RAD) / 2));
   return tour(Math.atan2(ecart(lon, TEMPLE.lon) * RAD, haut(TEMPLE.lat) - haut(lat)) / RAD);
@@ -25,31 +25,40 @@ function surLaCarte({ lat, lon }) {
 
 const NOMS = ['le nord', 'le nord-est', 'l’est', 'le sud-est', 'le sud', 'le sud-ouest', 'l’ouest', 'le nord-ouest'];
 
-/** 110 → « entre l’est et le sud-est » ; 135 → « vers le sud-est » */
+/** 121 → « vers le sud-est », comme l'app Boussole d'un téléphone ; 112, à la limite de deux noms → « entre l’est et le sud-est » */
 export function enMots(cap) {
-  const k = Math.round(tour(cap) / 22.5) % 16;
-  if (k % 2 === 0) return `vers ${NOMS[k / 2]}`;
-  const cotes = [(k - 1) / 2, ((k + 1) / 2) % 8].sort((a, b) => (a % 2) - (b % 2)); // le point cardinal d'abord
+  const k = Math.round(tour(cap) / 45) % 8;
+  const reste = ecart(k * 45, cap);
+  if (Math.abs(reste) <= 19) return `vers ${NOMS[k]}`;
+  const cotes = [k, (k + Math.sign(reste) + 8) % 8].sort((a, b) => (a % 2) - (b % 2)); // le point cardinal d'abord
   return `entre ${NOMS[cotes[0]]} et ${NOMS[cotes[1]]}`;
 }
 
+const LOIN = 18; // au-delà, les deux façons de viser ne montrent plus le même côté (15° au plus en France)
+
 /**
- * Où est Jérusalem, vue de cette ville ?
+ * Où est Jérusalem, vue de cette ville ? Il y a deux façons de la viser, et la direction générale suffit (Aroukh Hachoul'han 94).
+ * - Europe, Afrique du Nord, Israël : la ligne droite sur la carte. C'est ainsi que le Levouch (94) trouve le sud-est,
+ *   et la plupart des décisionnaires l'ont suivi. Le chemin le plus court passe à une dizaine de degrés de là.
+ * - Très loin, comme en Amérique : le chemin le plus court ; on cite aussi la carte, car beaucoup de communautés
+ *   la suivent (Bemaré habazak, réponse 190).
  * cap : degrés depuis le vrai nord ; nord : écart du nord magnétique ; boussole : le cap lu sur une boussole ordinaire ;
- * carte : direction sur une carte à plat, seulement si elle est nettement différente.
+ * carte : la direction sur la carte, seulement quand on ne l'a pas suivie.
  * null à Jérusalem même : là, on se tourne vers le mont du Temple, et tout dépend du quartier.
  */
 export function versJerusalem(lieu, ms) {
   if (lieu.jerusalem) return null;
-  const cap = surLeGlobe(lieu);
+  const globe = surLeGlobe(lieu);
   const carte = surLaCarte(lieu);
+  const loin = Math.abs(ecart(globe, carte)) > LOIN;
+  const cap = loin ? globe : carte;
   const nord = declinaison(lieu, ms);
   return {
     cap,
     nord,
     mots: enMots(cap),
     boussole: Math.round(tour(cap - nord)) % 360,
-    carte: Math.abs(ecart(cap, carte)) > 22.5 ? enMots(carte) : null,
+    carte: loin ? enMots(carte) : null,
   };
 }
 

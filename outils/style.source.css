@@ -249,7 +249,7 @@
   .direction-face { border-color: rgb(235 208 138 / .75); background: #221C0F; }
   .direction-rond { display: grid; width: 48px; height: 48px; flex: none; place-items: center; color: var(--color-or-clair); }
   .rose { display: block; width: min(300px, 76vw, 37vh); margin: 0 auto; overflow: visible; }
-  @media (max-height: 600px) { .rose { width: 31vh; } }
+  @media (max-height: 600px) { .rose { width: 28vh; } }
   .rose-phrase { min-height: 32px; margin-top: calc(-1 * min(14px, 1.6vh)); }
   .rose-cercle { fill: none; stroke: rgb(201 162 39 / .4); stroke-width: 1.2; transition: stroke .3s; }
   .rose-face .rose-cercle { stroke: var(--color-or-clair); }

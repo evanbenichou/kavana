@@ -9,7 +9,7 @@ import { maintenant } from '../logique/horloge.js';
 import { navigateur } from '../logique/version.js';
 
 const RAD = Math.PI / 180;
-const FACE = 8; // à 8° près, on est face à Jérusalem : la loi demande la direction, pas le degré exact
+const FACE = 5; // l'étoile s'allume à 5° près : une boussole de téléphone n'est pas plus précise
 
 const PHRASES = {
   face: 'Tu es face à Jérusalem',
@@ -20,7 +20,7 @@ const PHRASES = {
   derriere: 'Jérusalem est derrière toi',
 };
 
-/** angle : ce qu'il reste à tourner, positif vers la droite. On ne quitte « face » qu'à 12°, pour que l'écran ne clignote pas. */
+/** angle : ce qu'il reste à tourner, positif vers la droite. On ne quitte « face » qu'à 9°, pour que l'écran ne clignote pas. */
 function ouTourner(angle, avant) {
   const a = Math.abs(angle);
   if (a <= (avant === 'face' ? FACE + 4 : FACE)) return 'face';
@@ -73,6 +73,9 @@ function useBoussole(direction, tourner, visible = true) {
   return { etat, sens: etat === 'direct' ? sens : null, floue };
 }
 
+/** « sud-est » ne se coupe pas en bout de ligne */
+const Mots = ({ mots }) => mots.split(/(\S+-\S+)/).map((m, i) => (i % 2 ? html`<span key=${i} className="whitespace-nowrap">${m}</span>` : m));
+
 const pivoter = (ref, angle) => ref.current?.setAttribute('transform', `rotate(${angle.toFixed(2)})`);
 
 /** L'étoile, une pointe vers Jérusalem. Les cinq autres s'allument quand on y est. */
@@ -101,7 +104,7 @@ function Rose({ cadran, aiguille, face }) {
     </g>
     <g ref=${aiguille}>
       <${Aiguille} r=${62} trait=${1.5} face=${face} />
-      <path d="M0-112l7 12h-14z" fill="#F3DC96" />
+      <path d="M0-113l5.5 16h-11z" fill="#F3DC96" />
       <text y="-126" lang="he" className="rose-he">ירושלים</text>
     </g>
   </svg>`;
@@ -126,13 +129,13 @@ export function FeuilleBoussole({ lieu, fermer }) {
       <${Rose} cadran=${cadran} aiguille=${aiguille} face=${sens === 'face'} />
       <p role="status" className="rose-phrase text-balance font-titre text-[26px] leading-tight text-ivoire">
         ${direct ? PHRASES[sens] ?? '' : TITRES[etat] ?? 'La boussole s’oriente…'}</p>
-      <p className="mx-auto mt-2 max-w-[21rem] text-balance text-[17px] leading-snug">Depuis ${lieu.nom}, Jérusalem est ${direction.mots}, à environ ${direction.boussole}° sur une boussole.</p>
+      <p className="mx-auto mt-2 max-w-[21rem] text-balance text-[17px] leading-snug">Depuis ${lieu.nom}, Jérusalem est <${Mots} mots=${direction.mots} />, à environ ${direction.boussole}° sur une boussole.</p>
       <p className="mx-auto mt-2 max-w-[21rem] text-balance text-[16px] leading-snug text-sable">
         ${direct && (floue ? 'La boussole hésite : dessine un grand 8 dans l’air avec ton téléphone.' : 'Garde ton téléphone à plat, loin du métal et des aimants.')}
         ${etat === 'refuse' && debloquer()}
         ${etat === 'absente' && 'Sur ce dessin, le nord est en haut.'}</p>
-      ${direction.carte && html`<p className="mx-auto mt-2 max-w-[21rem] text-balance text-[16px] leading-snug text-sable">C’est le chemin le plus court. Sur une carte à plat, on irait plutôt ${direction.carte}, et beaucoup de communautés prient de ce côté : suis l’usage de la tienne.</p>`}
-      <p className="mx-auto mt-2 max-w-[21rem] text-balance text-[16px] leading-snug text-sable">À la synagogue, <span className="whitespace-nowrap">tourne-toi</span> comme l’assemblée.</p>
+      ${direction.carte && html`<p className="mx-auto mt-2 max-w-[21rem] text-balance text-[16px] leading-snug text-sable">C’est le chemin le plus court. Sur une carte à plat, on irait plutôt <${Mots} mots=${direction.carte} />, et beaucoup de communautés prient de ce côté : suis l’usage de la tienne.</p>`}
+      <p className="mx-auto mt-2 max-w-[21rem] text-balance text-[16px] leading-snug text-sable"><span className="block">Pas besoin d’être au degré près.</span> À la synagogue, <span className="whitespace-nowrap">tourne-toi</span> comme l’assemblée.</p>
       ${etat === 'a-demander'
         ? html`<button type="button" onClick=${demanderBoussole} className="bouton-or mt-5">Activer la boussole</button><button type="button" onClick=${fermer} className="bouton-texte">Fermer</button>`
         : html`<button type="button" onClick=${fermer} className="bouton-or mt-5">C’est bon</button>`}
@@ -158,11 +161,11 @@ export function Direction({ lieu, ouvrir, className }) {
   const direct = etat === 'direct' && sens;
   return html`<button ref=${ligne} type="button" onClick=${() => { demanderBoussole(); ouvrir(); }} className=${cx('direction', sens === 'face' && 'direction-face', className)}>
     <span className="direction-rond">${direct
-      ? html`<svg width="46" height="46" viewBox="-50 -50 100 100" aria-hidden="true"><g ref=${aiguille}><${Aiguille} r=${36} trait=${2.6} face=${sens === 'face'} /><path d="M0-49l6 9h-12z" fill="#F3DC96" /></g></svg>`
+      ? html`<svg width="46" height="46" viewBox="-50 -50 100 100" aria-hidden="true"><g ref=${aiguille}><${Aiguille} r=${36} trait=${2.6} face=${sens === 'face'} /><path d="M0-50l4.5 12h-9z" fill="#F3DC96" /></g></svg>`
       : html`<${IconeBoussole} taille=${28} />`}</span>
     <span className="min-w-0 flex-1">
       <span className="block text-[17px] font-semibold leading-tight">${direct ? PHRASES[sens] : 'Boussole vers Jérusalem'}</span>
-      <span className="mt-0.5 block text-[15px] leading-snug text-sable">Depuis ${lieu.nom} : ${direction.mots}.</span>
+      <span className="mt-0.5 block text-[15px] leading-snug text-sable">Depuis ${lieu.nom} : <${Mots} mots=${direction.mots} />.</span>
     </span>
     <${IconeChevron} taille=${20} className="shrink-0 -rotate-90 text-or-clair" />
   </button>`;

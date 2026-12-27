@@ -38,4 +38,5 @@ Ce qui arrive sur la branche `main` est mis en ligne par GitHub Pages en une ou 
 - Villes : GeoNames, licence CC BY 4.0.
 - Horaires : formules de la NOAA.
 - Boussole : modèle magnétique mondial 2025, NOAA et British Geological Survey, domaine public.
+- Direction de Jérusalem : la ligne droite sur une carte pour l'Europe, l'Afrique du Nord et Israël (en France, le sud-est) ; le chemin le plus court pour les pays très lointains, avec l'autre direction en note.
 - Polices : Bellefair, Frank Ruhl Libre et Assistant, licence SIL Open Font.
