@@ -1,5 +1,5 @@
 // Garde Kavana sur le téléphone : elle s'ouvre tout de suite, même sans réseau.
-// Fichier fabriqué par outils/web.mjs, à ne pas modifier à la main. Version du 27 décembre 2026 à 15:06.
+// Fichier fabriqué par outils/web.mjs, à ne pas modifier à la main. Version du 27 décembre 2026 à 15:10.
 //
 // Mise à jour : une nouvelle version n'est utilisée que si tous ses fichiers sont arrivés, et arrivés intacts.
 // Seuls les fichiers qui ont changé sont téléchargés.
@@ -25,15 +25,15 @@ const FICHIERS = {
   "composants/Protection.js": "34bec70b9f19c06c",
   "composants/ReglagesLecture.js": "85ec904e0d72ad0e",
   "composants/base.js": "7412615679cd2db8",
-  "donnees/arvit-ashkenaze.json": "e2df3205f8f1217d",
-  "donnees/arvit-sepharade.json": "5306890971cfc5db",
+  "donnees/arvit-ashkenaze.json": "2ebfd6f686b3bcbd",
+  "donnees/arvit-sepharade.json": "0d78f10193e490bd",
   "donnees/berakhot-ashkenaze.json": "0050d12a3332398e",
   "donnees/berakhot-sepharade.json": "c56fec01d56ac623",
-  "donnees/chaharit-ashkenaze.json": "58e6176fb4dca666",
-  "donnees/chaharit-sepharade.json": "16a8e526fc5aac40",
+  "donnees/chaharit-ashkenaze.json": "c61f52000cc5d9ea",
+  "donnees/chaharit-sepharade.json": "ad0b5bb893e21060",
   "donnees/fetes.js": "c9b8fe4ea4083f6f",
-  "donnees/minha-ashkenaze.json": "82578dbda9b51ff9",
-  "donnees/minha-sepharade.json": "4c892ef4252dded4",
+  "donnees/minha-ashkenaze.json": "afa5ac8cc8767a6b",
+  "donnees/minha-sepharade.json": "28c4b2fa07ece931",
   "donnees/mitsvot.js": "f0079a00a5908d79",
   "donnees/textes.js": "6f42dd2003a50285",
   "donnees/versets.js": "eb82fdc9c192d6d5",
@@ -51,7 +51,7 @@ const FICHIERS = {
   "ecrans/Recherche.js": "c69ecc07c965fb61",
   "ecrans/Reglages.js": "c476954d4d4c0124",
   "ecrans/Siddour.js": "d6c84e8851495be9",
-  "index.html": "19ab60695795bc3e",
+  "index.html": "c20bde57ab293eec",
   "lib/htm.umd.js": "7a31776e04bd4afd",
   "lib/react-dom.production.min.js": "35f4f974f4b2bcd4",
   "lib/react.production.min.js": "d949f1c3687aedad",

@@ -1,6 +1,6 @@
 import './corrections.js';
 import {A,T,V,R,suite,dire,titre} from './outils.js';
-import {BENEDICTIONS as B,PAS_AVANT,POTEAH,DEMANDE,VOIX_AMIDA,INCLINE_DEBUT,INTRO_AMIDA,INTRO_ACHRE,INTRO_ALENOU,INTRO_KADDICH} from './commun.js';
+import {BENEDICTIONS as B,PAS_AVANT,POTEAH,DEMANDE,VOIX_AMIDA,INCLINE_DEBUT,INTRO_AMIDA,INTRO_ACHRE,INTRO_ALENOU,INTRO_KADDICH,PAS_KADDICH} from './commun.js';
 const H=A.Ashrei,M=A.Amida,P=A['Post Amidah'],F=A['Concluding Prayers'];
 const b=(n)=>({benediction:n,titre:B[n][0],nom:B[n][1]});
 const tout=(l)=>l.join(' ');
@@ -19,8 +19,8 @@ export const kaddich=(k)=>[
 const osse='Que Celui qui fait la paix dans Ses hauteurs fasse la paix sur nous et sur tout Israël ; dites : Amen.';
 const chelama=(t)=>T(t,[['יהא שלמא','Qu’une grande paix vienne du ciel, avec la vie, pour nous et pour tout Israël ; dites : Amen.',{rep:'Amén'}]]);
 const osseKaddich=(t)=>T(t,[
- ['עושה',osse,{si:'!techouva',rep:'Amén',he:'עוֹשֶׂה שָׁלוֹם בִּמְרוֹמָיו הוּא יַעֲשֶׂה שָׁלוֹם עָלֵֽינוּ וְעַל כָּל יִשְׂרָאֵל וְאִמְרוּ אָמֵן:'}],
- ['בעשית',osse,{si:'techouva',ajout:'techouva',rep:'Amén',he:'עוֹשֶׂה הַשָּׁלוֹם בִּמְרוֹמָיו הוּא יַעֲשֶׂה שָׁלוֹם עָלֵֽינוּ וְעַל כָּל יִשְׂרָאֵל וְאִמְרוּ אָמֵן:'}]]);
+ ['עושה',osse,{si:'!techouva',note:PAS_KADDICH,rep:'Amén',he:'עוֹשֶׂה שָׁלוֹם בִּמְרוֹמָיו הוּא יַעֲשֶׂה שָׁלוֹם עָלֵֽינוּ וְעַל כָּל יִשְׂרָאֵל וְאִמְרוּ אָמֵן:'}],
+ ['בעשית',osse,{si:'techouva',note:PAS_KADDICH,ajout:'techouva',rep:'Amén',he:'עוֹשֶׂה הַשָּׁלוֹם בִּמְרוֹמָיו הוּא יַעֲשֶׂה שָׁלוֹם עָלֵֽינוּ וְעַל כָּל יִשְׂרָאֵל וְאִמְרוּ אָמֵן:'}]]);
 const NP='Notre Père, notre Roi, ';
 const av=P['Avinu Malkenu'];
 const ligne=(i,fr,o={})=>T(av[i],[...(/^<small>/.test(av[i])?[[/תשובה|עשי/.test(av[i])?'בעשית':'בתענית',null]]:[]),['אבינו מלכנו',NP+fr,o]]);

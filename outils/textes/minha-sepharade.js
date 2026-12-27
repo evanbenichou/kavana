@@ -1,6 +1,6 @@
 import './corrections.js';
 import {S,T,V,R,typo,suite,dire,titre,pose} from './outils.js';
-import {BENEDICTIONS as B,PAS_AVANT,POTEAH,DEMANDE,VOIX_AMIDA,INCLINE_DEBUT,INTRO_AMIDA,INTRO_ACHRE,INTRO_ALENOU,INTRO_KADDICH} from './commun.js';
+import {BENEDICTIONS as B,PAS_AVANT,POTEAH,DEMANDE,VOIX_AMIDA,INCLINE_DEBUT,INTRO_AMIDA,INTRO_ACHRE,INTRO_ALENOU,INTRO_KADDICH,PAS_KADDICH} from './commun.js';
 const O=S.Offerings,M=S.Amida,D=S.Vidui,L=S.Alenu;
 const b=(n)=>({benediction:n,titre:B[n][0],nom:B[n][1]});
 const ferme=(l)=>l.map((x,i)=>i===l.length-1?{...x,fr:typo(x.fr+' »')}:x); // referme les guillemets d'une citation coupée
@@ -312,7 +312,7 @@ export default {
    ...kaddich(D[11]),
    ...T(D[12],[['תתקבל','Que nos prières et nos demandes soient reçues, avec celles de toute la maison d’Israël, devant notre Père qui est dans les cieux ; dites : Amen.',{rep:'Amén'}],['+אמן',null]]),
    ...T(D[13],[['יהא שלמא',chelama,{rep:'Amén'}],['+אמן',null]]),
-   ...T(D[14],[['עושה',osseChalom,{rep:'Amén'}],['+אמן',null]]),
+   ...T(D[14],[['עושה',osseChalom,{rep:'Amén',note:PAS_KADDICH}],['+אמן',null]]),
   ]},
  {id:'psaume',pose:'libre',titre:'Le psaume de conclusion',he:'מזמור',blocs:[
    titre('Psaume 67',{si:'psaume67'}),...V(D[16],suite('Psalms',67,1,8),{si:'psaume67'}),
@@ -321,7 +321,7 @@ export default {
   ]},
  {id:'kaddich-chelama',titre:'Kaddich Yéhé Chélama',he:'קדיש יהא שלמא',si:'minyan',intro:INTRO_KADDICH,blocs:[
    ...kaddich(D[22]),
-   ...T(D[23].replace(/<small>האומרים.*?<\/small>/,''),[['יהא שלמא',chelama,{rep:'Amén'}],['+אמן',null],['עושה',osseChalom,{rep:'Amén'}],['+אמן',null]]),
+   ...T(D[23].replace(/<small>האומרים.*?<\/small>/,''),[['יהא שלמא',chelama,{rep:'Amén'}],['+אמן',null],['עושה',osseChalom,{rep:'Amén',note:PAS_KADDICH}],['+אמן',null]]),
   ]},
  {id:'alenou',pose:'debout',titre:'Alénou',he:'עלינו לשבח',intro:INTRO_ALENOU,blocs:[
    ...T(L[1],[

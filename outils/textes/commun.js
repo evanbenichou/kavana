@@ -18,6 +18,8 @@ export const INTRO_ACHRE='Le psaume 145, de la lettre alef à la lettre tav.';
 const COEUR='pense à ces mots : c’est le cœur d’Achré. Si tu les as dits sans y penser, redis-les.';
 export const POTEAH={sepharade:`Ouvre les mains vers le ciel et ${COEUR}`,ashkenaze:`Ici, ${COEUR}`};
 export const INTRO_ALENOU='On termine avec l’espoir d’un monde réuni.';
+/** Celui qui dit le Kaddich recule de trois pas avant « Ossé chalom » (consigne du siddour source, dans les trois prières) */
+export const PAS_KADDICH='Si c’est toi qui le dis, recule de trois pas avant ces mots.';
 export const INTRO_KADDICH='L’officiant le dit à voix haute, avec un minyan. L’assemblée répond « Amén ».';
 export const FR={
  benisCloture:'Béni sois-Tu, Éternel,',
