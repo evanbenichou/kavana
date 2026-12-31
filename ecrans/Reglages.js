@@ -62,7 +62,7 @@ export function Reglages({ profil, modifier, fermer, recommencer }) {
         <${Bloc} titre="Rappel avant chaque prière">
           <${Pastilles} egales nom="Délai" options=${DELAIS} valeur=${profil.delai} surChoix=${poser('delai')} format=${(x) => `${x} min`} />
           <div className="mt-2"><${Interrupteur} actif=${profil.avantLimite} surChange=${poser('avantLimite')} titre="Avant l’heure limite" detail="30 minutes avant la fin, si tu n’as pas encore prié." /></div>
-          <p className="mt-2 text-[14px] leading-snug text-cendre">Les rappels arriveront dans la version finale. Ce prototype n’en envoie aucun.</p>
+          <p className="mt-2 text-[14px] leading-snug text-cendre">Les rappels, la sonnerie sur un horaire et le réveil de Chabbat arriveront avec l’appli iPhone et Android. Une web app ne peut pas sonner quand elle est fermée.</p>
         <//>
 
         <${Bloc} titre="Repartir de zéro">
@@ -73,7 +73,7 @@ export function Reglages({ profil, modifier, fermer, recommencer }) {
         <//>
 
         <p className="mt-6 text-[14px] leading-relaxed text-cendre">La taille du texte et les langues du Siddour se règlent pendant la lecture, avec le bouton « aA ». Le mode clair arrivera plus tard.</p>
-        <p className="mt-3 text-[14px] leading-relaxed text-cendre">Horaires : formules de la NOAA. Villes : GeoNames (CC BY 4.0). Versets : Tanakh de tanach.us et Bible du Rabbinat (1899), textes libres de droits. Siddour, via Sefaria : Edot HaMizrach de Torat Emet (libre de droits) et The Metsudah Siddur, 1981 (CC BY).</p>
+        <p className="mt-3 text-[14px] leading-relaxed text-cendre">Horaires : formules de la NOAA. Villes : GeoNames (CC BY 4.0). Téhilim et Tanakh : tanach.us et Bible du Rabbinat (1899). Michna : Torat Emet et Moïse Schwab (1878-1890). Siddour : Edot HaMizrach de Torat Emet et The Metsudah Siddur, 1981 (CC BY). Textes libres de droits ou sous licence libre, publiés par Sefaria. Lectures de la Torah : Hebcal (BSD).</p>
         ${dateVersion && html`<p className="mt-3 text-[14px] text-cendre">Version du ${dateVersion}</p>`}
       </div>
     </div>

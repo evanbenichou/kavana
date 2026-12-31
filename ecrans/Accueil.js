@@ -1,4 +1,4 @@
-// Écran d'accueil : le cadran du jour, les trois prières, Chabbat et jeûnes, la semaine, les horaires, le verset.
+// Écran d'accueil : le cadran du jour, les trois prières, Chabbat et jeûnes, la paracha, les Téhilim, la semaine, les horaires, la phrase du jour.
 
 import { html, Fragment, useState, useMemo, useEffect, useRef, cx } from '../composants/base.js';
 import { Cadran, LIBELLES } from '../composants/Cadran.js';
@@ -7,7 +7,7 @@ import { Etoile, pointesAllumees } from '../composants/Etoile.js';
 import { Particules } from '../composants/Particules.js';
 import { ListeHoraires } from '../composants/ListeHoraires.js';
 import { BoutonFaite } from '../composants/BoutonFaite.js';
-import { IconeReglages, IconeCoche, IconeBougies, IconeSuite, IconeFlamme, IconeEtoile } from '../composants/Icones.js';
+import { IconeReglages, IconeCoche, IconeBougies, IconeSuite, IconeFlamme, IconeEtoile, IconePartager, IconeLivre } from '../composants/Icones.js';
 import { useHorloge } from '../logique/horloge.js';
 import {
   dateCivile, jourSemaine, cle, fetesDuJour, journeesDIsrael, omer, parachaDeLaSemaine, dateHebraiqueFr, dateHebraiqueHe, estJourSaint,
@@ -23,6 +23,9 @@ import { prochainesFois } from '../logique/anniversaires.js';
 import { lectureDuJour, lectureEnCours, riteDuTexte } from '../logique/lecture.js';
 import { dateFr, majuscule, jourRelatif, titreDeDate, JOURS } from '../logique/dates.js';
 import { versetDuJour } from '../donnees/versets.js';
+import { parachaAPreparer, nomParacha, tehilimDuJour, nomDesTehilim, jourDeDeuil } from '../logique/etude.js';
+import { dureeTehilim } from './Etude.js';
+import { partager } from '../logique/partage.js';
 import { FETES } from '../donnees/fetes.js';
 
 const ordinal = (n) => (n === 1 ? '1er' : `${n}e`);
@@ -30,7 +33,7 @@ const estKippour = (bloc) => bloc.ids.includes('kippour');
 /** « pendant Chabbat », « pendant la fête », « pendant Kippour » */
 const pendant = (bloc) => `pendant ${estKippour(bloc) ? 'Kippour' : (bloc.fete ? 'la fête' : 'Chabbat')}`;
 
-export function Accueil({ profil, suivi, mitsvot, dates, lecture, cocher, cocherMitsva, ouvrirSiddour, ouvrirExtrait, ouvrirReglages, ouvrirFete, ouvrirDates }) {
+export function Accueil({ profil, suivi, mitsvot, dates, lecture, cocher, cocherMitsva, ouvrirSiddour, ouvrirExtrait, ouvrirReglages, ouvrirFete, ouvrirDates, ouvrirEtude, ouvrirParcours, annoncer }) {
   const ms = useHorloge();
   const lieu = profil.ville;
   const tefilines = profil.objectif === 'tefilines';
@@ -65,6 +68,7 @@ export function Accueil({ profil, suivi, mitsvot, dates, lecture, cocher, cocher
   const toutesFaites = PRIERES.every((p) => jour.statuts[p] === 'faite');
   const fete = useCelebration(toutesFaites, jour.n);
   const { bloc, termine } = jour;
+  const deuil = jourDeDeuil(jour.hebreu, lieu.israel); // Ticha Béav : ni Téhilim, ni paracha
 
   return html`<div className="relative mx-auto w-full max-w-[480px] px-4 pb-10 pt-[max(18px,var(--haut))]">
     <div className="premier-ecran"><${EnTete} ...${{ profil, jour, ms, ouvrirReglages, ouvrirFete }} />
@@ -79,7 +83,7 @@ export function Accueil({ profil, suivi, mitsvot, dates, lecture, cocher, cocher
     </section></div>
 
     ${termine && html`<${CarteHavdala} bloc=${termine} ouvrir=${() => ouvrirExtrait({ priere: 'berakhot', id: 'havdala' })} />`}
-    ${!bloc.enCours && jour.civil === bloc.premier - 1 && html`<${CarteBloc} ...${{ bloc, ms, lieu, ouvrirFete }} ouvrir=${() => ouvrirExtrait({ priere: 'berakhot', id: 'bougies' })} />`}
+    ${!bloc.enCours && jour.civil === bloc.premier - 1 && html`<${CarteBloc} ...${{ bloc, ms, lieu, ouvrirFete, ouvrirEtude }} ouvrir=${() => ouvrirExtrait({ priere: 'berakhot', id: 'bougies' })} />`}
     ${jour.jeune && html`<${CarteJeune} jeune=${jour.jeune} ms=${ms} lieu=${lieu} civil=${jour.civil} ouvrirFete=${ouvrirFete} />`}
     <${CartesDates} ...${{ dates, hebreu: jour.hebreu, rite: profil.rite, ouvrir: ouvrirDates }} />
     ${termine && html`<${CarteRattrapage} bloc=${termine} suivi=${suivi} cocher=${cocher} />`}
@@ -89,9 +93,12 @@ export function Accueil({ profil, suivi, mitsvot, dates, lecture, cocher, cocher
       : html`<${PrieresDuJour} jour=${jour} ms=${ms} lieu=${lieu} cocher=${cocher}
           tefilines=${tefilines && tefilinesLe(jour.n, lieu, riteDuTexte(profil)) !== 'non' && html`<${Tefilines} z=${jour.z} ms=${ms} lieu=${lieu} heure=${mitsvot[cle(jour.n)]?.tefilines} cocher=${() => cocherMitsva(jour.n, 'tefilines')} />`} />`}
 
-    <${Semaine} profil=${profil} suivi=${suiviObjectif} n=${jour.n} />
+    ${!bloc.enCours && html`<section className="mt-9"><h2 className="titre titre-section">${jour.civil === bloc.premier - 1 ? 'AUJOURD’HUI' : 'CETTE SEMAINE'}</h2>
+      ${jour.civil !== bloc.premier - 1 && html`<${CarteSemaine} ...${{ bloc, lieu, civil: jour.civil, deuil, ouvrirFete, ouvrirEtude }} />`}
+      ${!deuil && html`<${CarteTehilim} ...${{ n: jour.n, niveau: profil.niveau, lus: Boolean(mitsvot[cle(jour.n)]?.tehilim), ouvrirEtude }} />`}</section>`}
+    <${Semaine} profil=${profil} suivi=${suiviObjectif} n=${jour.n} ouvrirParcours=${ouvrirParcours} />
     <${Horaires} lieu=${lieu} ms=${ms} civil=${jour.civil} />
-    <${Verset} n=${jour.n} />
+    <${Verset} n=${jour.n} annoncer=${annoncer} />
     <p className="mt-8 text-center text-[14px] leading-snug text-cendre">Horaires calculés sur ton téléphone pour ${lieu.nom}.<br />À confirmer avec ton rabbin ou ta communauté.</p>
   </div>`;
 }
@@ -255,7 +262,7 @@ function CartesDates({ dates, hebreu, rite, ouvrir }) {
   };
   return html`<ul className="mt-6 flex flex-col gap-3">${proches.map((d) => html`<li key=${d.id}><button type="button" onClick=${ouvrir} className="carte flex w-full items-center gap-4 px-5 py-4 text-left">
     <${d.type === 'yahrzeit' ? IconeFlamme : IconeEtoile} taille=${30} className="shrink-0 text-or-clair" />
-    <span className="min-w-0 flex-1"><span className="block font-titre text-[23px] leading-tight">${titreDeDate(d)}</span>
+    <span className="min-w-0 flex-1"><span className="block font-titre text-[23px] leading-tight">${titreDeDate(d, rite)}</span>
       <span className="mt-0.5 block text-[16px] leading-snug text-sable">${quand(d.suite)}</span></span></button></li>`)}</ul>`;
 }
 
@@ -274,7 +281,7 @@ function CarteHavdala({ bloc, ouvrir }) {
   </section>`;
 }
 
-function CarteBloc({ bloc, ms, lieu, ouvrir, ouvrirFete }) {
+function CarteBloc({ bloc, ms, lieu, ouvrir, ouvrirFete, ouvrirEtude }) {
   const p = parachaDeLaSemaine(bloc.premier, lieu.israel);
   const titre = bloc.fete ? bloc.nom : `Chabbat ${p.texte}`;
   return html`<section className="carte carte-active mt-6 px-5 py-5">
@@ -288,8 +295,37 @@ function CarteBloc({ bloc, ms, lieu, ouvrir, ouvrirFete }) {
       <div><dt className="text-[15px] text-sable">Havdala ${JOURS[jourSemaine(bloc.dernier)]}</dt><dd className="font-titre text-[32px] leading-tight">${hhmm(bloc.fin, lieu.tz)}</dd></div>
     </dl>
     ${!estKippour(bloc) && html`<button type="button" onClick=${ouvrir} className="bouton-ligne mt-4 w-full">La bénédiction des bougies</button>`}
+    ${!bloc.fete && !p.fete && html`<button type="button" onClick=${() => ouvrirEtude({ page: 'paracha', ...parachaAPreparer(bloc.premier, lieu.israel) })} className="bouton-ligne mt-3 w-full">La paracha racontée</button>`}
     ${bloc.fete && html`<button type="button" onClick=${() => ouvrirFete(ficheDe({ id: bloc.ids[0] }), bloc.premier)} className="bouton-texte">Tout savoir sur ${FETES[ficheDe({ id: bloc.ids[0] })].nom}</button>`}
   </section>`;
+}
+
+/** Toute la semaine : les heures du prochain Chabbat, ou de la fête, et la paracha à lire */
+function CarteSemaine({ bloc, lieu, civil, deuil, ouvrirFete, ouvrirEtude }) {
+  const p = parachaDeLaSemaine(bloc.premier, lieu.israel);
+  const veille = bloc.premier - 1;
+  const lire = parachaAPreparer(bloc.premier, lieu.israel);
+  return html`<article className="carte mt-4 px-5 py-5">
+    <div className="flex items-center gap-4"><${IconeBougies} taille=${46} className="shrink-0" />
+      <div className="min-w-0 flex-1"><h3 className="font-titre text-[25px] leading-[1.1]">${bloc.fete ? bloc.nom : `Chabbat ${p.texte}`}</h3>
+        <p className="mt-0.5 text-[16px] leading-snug text-sable">${jourRelatif(veille, civil)} soir</p></div></div>
+    <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-or/20 pt-3.5">
+      <div><dt className="text-[15px] leading-tight text-sable">Bougies ${JOURS[jourSemaine(veille)]}</dt><dd className="font-titre text-[30px] leading-tight">${hhmm(bloc.entree, lieu.tz)}</dd></div>
+      <div><dt className="text-[15px] leading-tight text-sable">Havdala ${JOURS[jourSemaine(bloc.dernier)]}</dt><dd className="font-titre text-[30px] leading-tight">${hhmm(bloc.fin, lieu.tz)}</dd></div></dl>
+    ${bloc.fete
+      ? html`<button type="button" onClick=${() => ouvrirFete(ficheDe({ id: bloc.ids[0] }), bloc.premier)} className="bouton-ligne mt-4 w-full">Tout savoir sur ${FETES[ficheDe({ id: bloc.ids[0] })].nom}</button>`
+      : !deuil && html`<button type="button" onClick=${() => ouvrirEtude({ page: 'paracha', ...lire })} className="bouton-ligne mt-4 w-full">${lire.nums.map(nomParacha).join('-')}, la paracha racontée</button>`}
+  </article>`;
+}
+
+/** Les psaumes du jour, à lire en entier ou un peu */
+function CarteTehilim({ n, niveau, lus, ouvrirEtude }) {
+  const plages = tehilimDuJour(n);
+  return html`<button type="button" onClick=${() => ouvrirEtude({ page: 'tehilim-jour', n })} className="carte mt-3 flex w-full items-center gap-4 px-5 py-4 text-left">
+    <${IconeLivre} taille=${34} className="shrink-0 text-or-clair" />
+    <span className="min-w-0 flex-1"><span className="block font-titre text-[23px] leading-tight">Téhilim du jour</span>
+      <span className="mt-0.5 block text-[16px] leading-snug text-sable">${lus ? html`<span className="font-semibold text-or-clair">Lus aujourd’hui</span>` : `${nomDesTehilim(plages)}, ${dureeTehilim(plages, niveau)}`}</span></span>
+    <${IconeSuite} taille=${22} className="shrink-0 text-or-clair" /></button>`;
 }
 
 function PrieresDuBloc({ bloc, lieu }) {
@@ -349,7 +385,7 @@ function CarteJeune({ jeune, ms, lieu, civil, ouvrirFete }) {
 
 const INITIALES = ['D', 'L', 'M', 'M', 'J', 'V', 'C'];
 
-function Semaine({ profil, suivi, n }) {
+function Semaine({ profil, suivi, n, ouvrirParcours }) {
   const { israel } = profil.ville;
   const jours = semaine(n, suivi, profil.objectif, israel);
   const suite = serie(n, suivi, profil.objectif, israel);
@@ -367,6 +403,7 @@ function Semaine({ profil, suivi, n }) {
         <p className="font-titre text-[27px] leading-tight">${suite > 1 ? `${suite} jours de suite` : (suite === 1 ? 'Premier jour de ta série' : 'Ta série commence ici')}</p>
         <p className="mt-1 text-[16px] leading-snug text-sable">Objectif : ${OBJECTIFS[profil.objectif].toLowerCase().replace('minha', 'Minha')}</p>
         <p className="mt-0.5 text-[16px] leading-snug text-sable">${total === 0 ? 'Aucune prière notée depuis dimanche.' : `${total} prière${total > 1 ? 's' : ''} notée${total > 1 ? 's' : ''} depuis dimanche.`}</p>
+        <button type="button" onClick=${ouvrirParcours} className="-mb-2 mt-2 flex min-h-12 w-full items-center justify-between text-left text-[16px] font-semibold text-or-clair">Ton parcours et tes étapes<${IconeSuite} taille=${20} /></button>
       </div>
     </div>
   </section>`;
@@ -392,18 +429,20 @@ function Horaires({ lieu, ms, civil }) {
   </section>`;
 }
 
-/* ---------- Verset ---------- */
+/* ---------- Phrase du jour ---------- */
 
-function Verset({ n }) {
+function Verset({ n, annoncer }) {
   const v = versetDuJour(n);
+  const envoyer = async () => { if (await partager(`« ${v.fr} »\n${v.source}`) === 'copie') annoncer('Phrase copiée, colle-la où tu veux'); };
   return html`<section className="mt-10">
-    <h2 className="titre titre-section">VERSET DU JOUR</h2>
-    <figure className="carte mt-4 px-6 py-7 text-center">
+    <h2 className="titre titre-section">PHRASE DU JOUR</h2>
+    <figure className="carte mt-4 px-6 pb-4 pt-7 text-center">
       <blockquote>
         <p lang="he" dir="rtl" className="text-balance font-hebreu text-[25px] leading-[1.65] text-or-clair">${v.he}</p>
         <p className="mt-3 text-balance text-[18px] leading-[1.5]">${v.fr}</p>
       </blockquote>
       <figcaption className="mt-3 text-[15px] text-sable">${v.source}</figcaption>
+      <button type="button" onClick=${envoyer} className="mx-auto mt-2 flex min-h-12 items-center gap-2 px-4 text-[16px] font-semibold text-or-clair"><${IconePartager} taille=${20} />Partager</button>
     </figure>
   </section>`;
 }

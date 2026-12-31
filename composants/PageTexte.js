@@ -1,6 +1,6 @@
 // Une page de texte qui défile : garde sa place, cache l'en-tête pendant la lecture, reste au même mot quand on change la taille.
 
-import { html, useState, useEffect, useLayoutEffect, useRef, cx } from './base.js';
+import { html, useState, useLayoutEffect, useRef, cx } from './base.js';
 import { Passages } from './Passages.js';
 
 const SEUIL = 74; // hauteur de l'en-tête : un passage est « à l'écran » s'il est en dessous
@@ -15,8 +15,9 @@ export const tailles = (r) => {
 /**
  * section : { he, titre, intro, blocs } ; depart : passage où ouvrir la page ; repere : passage à montrer d'une lueur
  * surPlace(bloc) : appelé quand on s'arrête de défiler ; barre : filet de progression ; avant / children : autour du texte
+ * prose : longs passages (Tanakh, Michna), alignés comme dans un livre au lieu d'être centrés
  */
-export function PageTexte({ section, r, noms, depart = 0, repere = null, surPlace, barre, setEntete, avant, bandeau, children }) {
+export function PageTexte({ section, r, noms, depart = 0, repere = null, surPlace, barre, setEntete, avant, bandeau, prose = false, children }) {
   const boite = useRef(null);
   const ancre = useRef({ bloc: depart ?? 0, y: SEUIL + 14 });
   const dernier = useRef(0);
@@ -75,7 +76,7 @@ export function PageTexte({ section, r, noms, depart = 0, repere = null, surPlac
   };
 
   return html`<div ref=${boite} onScroll=${defiler} onPointerDown=${() => { touche.current = true; }} className="page entree-droite" tabIndex="-1">
-    <article className=${cx('mx-auto max-w-[560px] px-5', r.hebreu + r.phonetique + r.francais > 1 ? 'empile' : (r.hebreu && 'hebreu-seul'))}>
+    <article className=${cx('mx-auto max-w-[560px] px-5', prose && 'prose', r.hebreu + r.phonetique + r.francais > 1 ? !prose && 'empile' : (r.hebreu && 'hebreu-seul'))}>
       <header className="mb-8 text-center">
         <p lang="he" dir="rtl" className=${cx('font-titre leading-[1.15] text-or-clair', section.he.length > 14 ? 'text-[36px]' : 'text-[50px]')}>${section.he}</p>
         <h1 className="titre mt-0.5 text-[24px]">${section.titre.toUpperCase()}</h1>

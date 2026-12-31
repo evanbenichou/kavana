@@ -1,13 +1,14 @@
-// Onglet Calendrier : le mois, les fêtes à venir, et les dates à retenir.
+// Onglet Calendrier : le mois, la liste de ce qui vient (fêtes, jeûnes, hilloulot, dates), et les dates à retenir.
 
 import { html, useState, useMemo, useRef, cx } from '../composants/base.js';
 import { SegmentsOnglet } from '../composants/Champs.js';
+import { Feuille } from '../composants/Feuille.js';
 import { ListeHoraires } from '../composants/ListeHoraires.js';
-import { IconeRetour, IconeSuite, IconeChevron, IconeBougies, IconeFlamme, IconeCroissant } from '../composants/Icones.js';
-import { MesDates } from './MesDates.js';
+import { IconeRetour, IconeSuite, IconeChevron, IconeBougies, IconeFlamme, IconeCroissant, IconeCoche } from '../composants/Icones.js';
+import { MesDates, DetailDate } from './MesDates.js';
 import { FETES } from '../donnees/fetes.js';
 import {
-  dateCivile, jourSemaine, cle, versHebreu, fetesDuJour, journeesDIsrael, estJourSaint, omer, enLettres, NOMS_MOIS,
+  dateCivile, jourSemaine, versHebreu, fetesDuJour, journeesDIsrael, estJourSaint, omer, enLettres, NOMS_MOIS,
   dateHebraiqueFr, dateHebraiqueHe, parachaDeLaSemaine, chabbatParticulier,
 } from '../logique/calendrier.js';
 import { hhmm } from '../logique/zmanim.js';
@@ -15,20 +16,28 @@ import { jourCivil, blocSaint } from '../logique/journee.js';
 import { joursDuMois } from '../logique/mitsvot.js';
 import { prochaines, ficheDe, soirDe, horairesDuJour, dansCombien, premierSoir, commenceLeSoir, dureeLongue } from '../logique/fetes.js';
 import { datesDuJour } from '../logique/anniversaires.js';
+import { aVenir, hilloulotDuJour, FILTRES } from '../logique/liste.js';
+import { lireFiltres, ecrireFiltres } from '../logique/stockage.js';
 import { dateFr, majuscule, jourRelatif, titreDeDate, JOURS, MOIS } from '../logique/dates.js';
 import { useHorloge } from '../logique/horloge.js';
 
-export function Calendrier({ profil, dates, changerDates, vue, changerVue, ouvrirFete }) {
+export function Calendrier({ profil, dates, changerDates, vue, changerVue, ouvrirFete, ouvrirExtrait, ouvrirEtude }) {
   const ms = useHorloge();
-  const commun = { ms, lieu: profil.ville, rite: profil.rite, dates, ouvrirFete };
+  const [dateOuverte, setDateOuverte] = useState(null); // une des dates de la personne, regardée de près
+  const [hilloula, setHilloula] = useState(null);
+  const commun = { ms, lieu: profil.ville, rite: profil.rite, dates, ouvrirFete, ouvrirHilloula: setHilloula, ouvrirDate: setDateOuverte };
+  const date = dates.find((d) => d.id === dateOuverte);
+  const n = jourCivil(ms, profil.ville);
   return html`<div className="ecran-siddour mx-auto w-full max-w-[480px] px-4 pb-10">
     <h1 className="titre text-[30px] text-or-clair">CALENDRIER</h1>
-    <${SegmentsOnglet} nom="Partie du calendrier" options=${[['mois', 'Mois'], ['fetes', 'Fêtes'], ['dates', 'Mes dates']]} valeur=${vue} surChoix=${changerVue} />
+    <${SegmentsOnglet} nom="Partie du calendrier" options=${[['mois', 'Mois'], ['fetes', 'Liste'], ['dates', 'Mes dates']]} valeur=${vue} surChoix=${changerVue} />
     <div key=${vue} className="fondu">
       ${vue === 'mois' && html`<${Mois} ...${commun} />`}
       ${vue === 'fetes' && html`<${Fetes} ...${commun} />`}
       ${vue === 'dates' && html`<${MesDates} ...${commun} changer=${changerDates} />`}
     </div>
+    ${hilloula && html`<${FicheHilloula} h=${hilloula} n=${n} fermer=${() => setHilloula(null)} />`}
+    ${date && html`<${DetailDate} ...${{ date, n, lieu: profil.ville, rite: profil.rite, dates, changer: changerDates, ouvrirExtrait, ouvrirEtude }} fermer=${() => setDateOuverte(null)} />`}
   </div>`;
 }
 
@@ -56,7 +65,7 @@ function Signe({ type }) {
   return html`<span className=${`signe signe-${type}`} />`;
 }
 
-function Mois({ ms, lieu, rite, dates, ouvrirFete }) {
+function Mois({ ms, lieu, rite, dates, ouvrirFete, ouvrirHilloula, ouvrirDate }) {
   const { israel } = lieu;
   const aujourdhui = jourCivil(ms, lieu);
   const ici = dateCivile(aujourdhui);
@@ -118,13 +127,13 @@ function Mois({ ms, lieu, rite, dates, ouvrirFete }) {
       ${presents.map((s) => html`<span key=${s} className="flex items-center gap-1.5"><${Signe} type=${s} />${NOMS_SIGNES[s]}</span>`)}</div>
     ${!auMois && html`<button type="button" onClick=${() => aller(ici.a * 12 + ici.m - 1)} className="bouton-texte">Revenir à aujourd’hui</button>`}
 
-    <div ref=${carte} className="scroll-mb-3"><${JourDuCalendrier} key=${choisi} ...${{ n: choisi, ms, aujourdhui, lieu, rite, dates, ouvrirFete }} /></div>
+    <div ref=${carte} className="scroll-mb-3"><${JourDuCalendrier} key=${choisi} ...${{ n: choisi, ms, aujourdhui, lieu, rite, dates, ouvrirFete, ouvrirHilloula, ouvrirDate }} /></div>
     <${Chabbatot} ...${{ a, m, lieu, toucher }} />
   </div>`;
 }
 
 /** Tout ce qu'il faut savoir sur le jour touché */
-function JourDuCalendrier({ n, ms, aujourdhui, lieu, rite, dates, ouvrirFete }) {
+function JourDuCalendrier({ n, ms, aujourdhui, lieu, rite, dates, ouvrirFete, ouvrirHilloula, ouvrirDate }) {
   const [horaires, setHoraires] = useState(false);
   const { israel } = lieu;
   const fetes = [...fetesDuJour(n, israel), ...journeesDIsrael(n)];
@@ -140,7 +149,9 @@ function JourDuCalendrier({ n, ms, aujourdhui, lieu, rite, dates, ouvrirFete }) 
         <p className="mt-1 text-[16px] leading-snug text-sable">${relatif && html`<span className="font-semibold text-or-clair">${relatif}, </span>`}${dateHebraiqueFr(n)}</p></div>
       <p lang="he" dir="rtl" className="shrink-0 pt-0.5 font-titre text-[21px] leading-tight text-or-clair">${dateHebraiqueHe(n).split(' ').slice(0, -1).join(' ')}</p>
     </div>
-    ${datesDuJour(dates, n, rite).map((d) => html`<p key=${d.id} className="mt-3 flex items-start gap-2.5 text-[17px] leading-snug"><${IconeFlamme} taille=${20} className="mt-0.5 shrink-0 text-or-clair" /><span>${titreDeDate(d)}${d.ans > 0 && html`<span className="text-sable">, ${d.ans} an${d.ans > 1 ? 's' : ''}</span>`}</span></p>`)}
+    ${[...datesDuJour(dates, n, rite).map((d) => ({ cle: d.id, titre: titreDeDate(d, rite), suite: d.ans > 0 ? `, ${d.ans} an${d.ans > 1 ? 's' : ''}` : '', ouvrir: () => ouvrirDate(d.id) })),
+      ...hilloulotDuJour(n).map((h) => ({ cle: h.nom, titre: h.nom, suite: ', hilloula', ouvrir: () => ouvrirHilloula(h) }))].map((x) => html`<button key=${x.cle} type="button" onClick=${x.ouvrir} className="ligne-fete mt-2 !gap-2.5">
+      <${IconeFlamme} taille=${20} className="shrink-0 text-or-clair" /><span className="flex-1 text-[17px] font-semibold leading-tight">${x.titre}<span className="font-normal text-sable">${x.suite}</span></span><${IconeSuite} taille=${20} className="shrink-0 text-or-clair" /></button>`)}
     ${(fetes.length > 0 || chabbat) && html`<ul className="mt-3">${chabbat && html`<li key="chabbat"><button type="button" onClick=${() => ouvrirFete('chabbat', n)} className="ligne-fete">
       <span className="flex-1 text-[18px] font-semibold leading-tight">${paracha.fete ? 'Chabbat' : `Chabbat ${paracha.texte}`}</span><${IconeSuite} taille=${20} className="shrink-0 text-or-clair" /></button></li>`}${fetes.map((f) => html`<li key=${f.id + f.nom}><button type="button" onClick=${() => ouvrirFete(ficheDe(f), n)} className="ligne-fete">
       <span className="flex-1 text-[18px] font-semibold leading-tight">${f.nom}${f.type === 'hanouka' && html`<span className="font-normal text-sable">, ${f.rang}${f.rang === 1 ? 'er' : 'e'} jour</span>`}</span><${IconeSuite} taille=${20} className="shrink-0 text-or-clair" /></button></li>`)}</ul>`}
@@ -174,13 +185,27 @@ function Chabbatot({ a, m, lieu, toucher }) {
   </section>`;
 }
 
-/* ---------- Les fêtes à venir ---------- */
+/* ---------- La liste de ce qui vient ---------- */
 
-function Fetes({ ms, lieu, ouvrirFete }) {
+function Fetes({ ms, lieu, rite, dates, ouvrirFete, ouvrirHilloula, ouvrirDate }) {
   const n = jourCivil(ms, lieu);
   const minute = Math.floor(ms / 60000);
   const liste = useMemo(() => prochaines(n, lieu.israel).filter((e) => FETES[e.fiche]), [n, lieu.israel]);
   const bloc = useMemo(() => blocSaint(ms, lieu), [minute, lieu]);
+  const [filtres, setFiltres] = useState(() => lireFiltres() ?? FILTRES.filter((f) => f.depart).map((f) => f.id));
+  const basculer = (id) => { const suite = filtres.includes(id) ? filtres.filter((x) => x !== id) : [...filtres, id]; setFiltres(suite); ecrireFiltres(suite); };
+  const tout = useMemo(() => aVenir(n, lieu, dates, rite), [n, lieu, dates, rite]);
+  const mois = useMemo(() => {
+    const l = [];
+    for (const e of tout) {
+      if (!e.types.some((x) => filtres.includes(x))) continue;
+      const { a, m } = dateCivile(e.n);
+      const g = l[l.length - 1];
+      if (g && g.a === a && g.m === m) g.lignes.push(e); else l.push({ a, m, lignes: [e] });
+    }
+    return l;
+  }, [tout, filtres]);
+  const ouvrir = (e) => { if (e.hilloula) ouvrirHilloula(e.hilloula); else if (e.date) ouvrirDate(e.date); else ouvrirFete(e.fiche, e.fiche === 'roch-hodech' ? e.n : undefined); };
   // La prochaine grande fête qui n'a pas encore commencé
   const grande = liste.find((e) => FETES[e.fiche].grande && dansCombien(e, ms, lieu) !== 'En ce moment');
   const jours = grande ? premierSoir(grande) - n : 0;
@@ -203,16 +228,27 @@ function Fetes({ ms, lieu, ouvrirFete }) {
       <span className="block text-[15px] leading-snug text-sable">${majuscule(dateFr(premierSoir(grande), true))}${commenceLeSoir(grande.fiche) ? ' au soir' : ''}</span></button>`}
 
     <h2 className="titre titre-section mt-10">À VENIR</h2>
-    <ul className="carte mt-4 py-1 pl-4 pr-4">${liste.map((e) => {
-      const f = FETES[e.fiche];
-      const { m, j } = dateCivile(e.debut);
-      const quand = dansCombien(e, ms, lieu);
-      return html`<li key=${e.fiche} className="border-b border-ivoire/10 last:border-0"><button type="button" onClick=${() => ouvrirFete(e.fiche)} className="flex min-h-[70px] w-full items-center gap-4 py-2.5 text-left">
-        <span className="w-11 shrink-0 text-center"><span className="block font-titre text-[27px] leading-none text-or-clair">${j}</span><span className="block text-[13px] leading-tight text-sable">${abrege(m)}</span></span>
-        <span className="min-w-0 flex-1"><span className="block text-[17px] font-semibold leading-tight">${f.nom}</span><span className="mt-0.5 block text-[15px] leading-tight text-sable">${sousTitre(e)}</span></span>
-        <span className="w-[4.4rem] shrink-0 text-right text-[15px] leading-tight text-sable">${quand.replace(/^Dans /, '')}</span></button></li>`;
-    })}</ul>
+    <div role="group" aria-label="Ce que tu veux voir" className="mt-4 flex flex-wrap gap-2">${FILTRES.map((f) => { const actif = filtres.includes(f.id); return html`<button key=${f.id} type="button" aria-pressed=${actif} onClick=${() => basculer(f.id)} className=${cx('filtre', actif && 'filtre-actif')}>${actif && html`<${IconeCoche} taille=${15} className="-ml-0.5 shrink-0" />`}${f.nom}</button>`; })}</div>
+    ${mois.map(({ a, m, lignes }) => html`<section key=${`${a}-${m}`} className="mt-6"><h3 className="font-titre text-[23px] leading-tight text-or-clair">${majuscule(MOIS[m - 1])}${a !== dateCivile(n).a ? ` ${a}` : ''}</h3>
+      <ul className="carte mt-2.5 py-1 pl-4 pr-4">${lignes.map((e) => html`<li key=${e.cle} className="border-b border-ivoire/10 last:border-0"><button type="button" onClick=${() => ouvrir(e)} className="flex min-h-[70px] w-full items-center gap-4 py-2.5 text-left">
+        <span className="w-11 shrink-0 text-center"><span className="block font-titre text-[27px] leading-none text-or-clair">${dateCivile(e.n).j}</span><span className="block text-[13px] leading-tight text-sable">${abrege(m)}</span></span>
+        <span className="min-w-0 flex-1"><span className="block text-[17px] font-semibold leading-tight">${e.nom ?? FETES[e.fiche].nom}</span><span className="mt-0.5 block text-[15px] leading-tight text-sable">${e.sous ?? sousTitre(e.evenement)}</span></span>
+        <span className="w-[4.4rem] shrink-0 text-right text-[15px] leading-tight text-sable">${(e.evenement && FETES[e.fiche] ? dansCombien(e.evenement, ms, lieu) : quandVient(e.n - n)).replace(/^Dans /, '')}</span></button></li>`)}</ul></section>`)}
+    ${!mois.length && html`<p className="mt-6 text-center text-[17px] leading-snug text-sable">${filtres.length ? 'Rien à venir pour ce choix.' : 'Touche ce que tu veux voir.'}</p>`}
   </div>`;
+}
+
+const quandVient = (jours) => (jours <= 0 ? 'Aujourd’hui' : (jours === 1 ? 'Dès ce soir' : `Dans ${jours} jours`));
+
+/** Qui était ce Sage, et comment marquer sa hilloula */
+function FicheHilloula({ h, n, fermer }) {
+  return html`<${Feuille} onglet titre="Hilloula" fermer=${fermer}>
+    <p className="font-titre text-[28px] leading-tight">${h.nom}</p>
+    <p className="mt-1 text-[16px] leading-snug text-or-clair">${dateHebraiqueFr(h.n).replace(/ \d+$/, '')}<span className="text-sable">, ${dateFr(h.n)}, dès ${JOURS[jourSemaine(h.n - 1)]} soir</span></p>
+    <p className="mt-3 text-[17px] leading-relaxed">${h.texte}</p>
+    <p className="mt-3 text-[16px] leading-snug text-sable">La hilloula est le jour anniversaire de sa disparition. Beaucoup allument une bougie la veille au soir, étudient et donnent à la tsédaka.</p>
+    ${h.n - n > 1 && html`<p className="mt-3 text-[16px] text-sable">Dans ${h.n - n} jours.</p>`}
+  <//>`;
 }
 
 const ABREGES = ['janv.', 'févr.', 'mars', 'avril', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];

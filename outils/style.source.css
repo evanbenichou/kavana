@@ -83,6 +83,12 @@
   .segment { min-height: 48px; border-radius: 16px; font-size: 17px; font-weight: 600; color: var(--color-sable); transition: background-color .2s, color .2s; }
   .segment-actif { background: var(--color-or); color: var(--color-nuit); }
 
+  /* Quatre parties : le texte se resserre pour tenir sur un petit téléphone */
+  .segments-serres { padding: 4px 3px; }
+  .segments-serres .segment { min-width: 0; padding: 0; font-size: clamp(14px, 4.05vw, 16.5px); }
+  .filtre { display: inline-flex; min-height: 42px; align-items: center; gap: 5px; padding: 0 14px; border-radius: 21px; border: 1.5px solid rgb(245 239 224 / .18); font-size: 15.5px; font-weight: 600; color: var(--color-sable); }
+  .filtre-actif { border-color: rgb(201 162 39 / .7); background: #221C0F; color: var(--color-or-clair); }
+
   .version { min-height: 62px; border-radius: 18px; border: 1.5px solid rgb(245 239 224 / .18); padding: 8px 10px; text-align: center; color: var(--color-sable); }
   .version > :first-child { color: var(--color-ivoire); }
   .version-active { background: var(--color-or); border-color: var(--color-or); color: #2A2005; }
@@ -275,6 +281,31 @@
   .flux .repere { border-radius: 8px; -webkit-box-decoration-break: clone; box-decoration-break: clone; animation-name: repere-flux; }
   .passage-du { margin: 0 auto 1rem; max-width: 23rem; padding: 10px 16px; border-radius: 16px; background: #211A0C; text-align: center; text-wrap: balance; font-size: 16px; line-height: 1.35; color: var(--color-or-clair); }
   .trouve { font-weight: 700; color: var(--color-or-clair); }
+
+  /* Livres : numéro du verset, et longs passages alignés comme dans un livre */
+  .numero { font-family: var(--font-titre); font-size: 17px; line-height: 1.2; color: var(--color-or); }
+  .empile .numero { margin-bottom: .1rem; text-align: center; }
+  .numero-flux { margin-left: .28em; font-family: var(--font-titre); font-size: .68em; color: var(--color-or); }
+  .prose .phrase { display: flow-root; }
+  .prose .phrase p { text-wrap: pretty; }
+  .prose .numero { float: left; min-width: 1.4em; margin: .28em .55em 0 0; }
+  .prose .ligne-he { text-align: right; }
+  .prose .ligne-he + .ligne-fr { clear: left; margin-top: .3em; }
+  .prose .ligne-fr { font-size: calc(var(--fr) * 1.03); color: #CFC6B1; }
+  .prose .ligne-fr.ligne-premiere { font-size: calc(var(--fr) * 1.1); color: var(--color-ivoire); }
+  .prose .phrase + .phrase { margin-top: calc(var(--fr) * 1.15); }
+  .numeros { display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 8px; }
+  .case-chapitre { min-height: 48px; border-radius: 15px; border: 1px solid rgb(201 162 39 / .28); background: #17140E; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .case-chapitre-ici { border-color: var(--color-or); background: var(--color-or); color: var(--color-nuit); }
+  .connus { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+  .connu { display: flex; width: 100%; min-height: 62px; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 18px; border: 1px solid rgb(201 162 39 / .3); background: #17140E; text-align: left; }
+  /* La paracha racontée */
+  .recit p { margin-top: 1.05em; font-size: calc(var(--fr) * 1.1); line-height: 1.6; text-wrap: pretty; color: var(--color-ivoire); }
+  .recit > p:first-of-type { margin-top: 0; }
+  .recit + .recit { margin-top: 2.6rem; }
+  .azkara > li { position: relative; padding: 0 0 18px 24px; }
+  .azkara > li::before { content: ""; position: absolute; left: 2px; top: 6px; width: 9px; height: 9px; border: 1.5px solid var(--color-or); background: var(--color-nuit); transform: rotate(45deg); }
+  .azkara > li:not(:last-child)::after { content: ""; position: absolute; left: 6.5px; top: 20px; bottom: -4px; width: 1px; background: rgb(201 162 39 / .35); }
 
   /* Bérakhot, favoris et résultats */
   .berakha { display: flex; width: 100%; min-height: 62px; align-items: center; gap: 12px; padding: 9px 0; text-align: left; border-bottom: 1px solid rgb(245 239 224 / .1); }

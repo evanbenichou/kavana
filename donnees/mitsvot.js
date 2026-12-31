@@ -3,13 +3,15 @@
 // quoi : en quelques mots, pour choisir ; detail : ce que l'on lit dans la liste du jour (l'heure utile peut le remplacer)
 // sauf : jours où elle ne se fait pas ('saint' = Chabbat et fêtes, 'kippour', '9-av')
 // siBesoin : seulement si l'occasion se présente, elle ne manque donc jamais à la liste
-// lien : texte de l'appli à ouvrir, { priere, id } ou { vue: 'berakhot' }
+// lien : texte de l'appli à ouvrir, { priere, id, bloc : passage où commencer }, { vue: partie de l'onglet Siddour } ou { etude: page à ouvrir }
 
 export const MOMENTS = [['matin', 'Le matin'], ['journee', 'Dans la journée'], ['soir', 'Le soir']];
 
 export const MITSVOT = [
   { id: 'mode-ani', moment: 'matin', nom: 'Modé ani', he: 'מודה אני', quoi: 'Un merci dès le réveil', detail: 'Dès le réveil',
     texte: 'Une seule phrase, avant même de te lever : merci de m’avoir rendu mon âme.', lien: { titre: 'Lire Modé ani', priere: 'chaharit', id: 'reveil' } },
+  { id: 'netilat', moment: 'matin', nom: 'Nétilat yadayim', he: 'נטילת ידיים', quoi: 'Se laver les mains au réveil', detail: 'Au réveil, trois fois chaque main',
+    texte: 'Au réveil, on verse de l’eau avec un récipient, trois fois sur chaque main, en alternant : la droite, puis la gauche. Ensuite, on dit la bénédiction.', lien: { titre: 'Lire la bénédiction', priere: 'chaharit', id: 'reveil', bloc: 4 } },
   { id: 'tefilines', moment: 'matin', nom: 'Téfilines', he: 'תפילין', quoi: 'Le matin, sauf Chabbat et fêtes', detail: 'Le matin', sauf: ['saint'],
     texte: 'Deux boîtes de cuir avec des passages de la Torah, l’une sur le bras, près du cœur, l’autre sur la tête. Le mieux, c’est le matin. Oublié ? C’est possible jusqu’au coucher du soleil.',
     lien: { titre: 'Comment les mettre', priere: 'chaharit', id: 'tallit' } },
@@ -25,9 +27,9 @@ export const MITSVOT = [
   { id: 'cacherout', moment: 'journee', nom: 'Manger cacher', he: 'כשרות', detail: 'Un repas à la fois', sauf: ['kippour'],
     texte: 'Choisir un aliment cacher, séparer la viande et le lait… Avance à ton rythme, chaque pas compte.' },
   { id: 'etude', moment: 'journee', nom: 'Étude', he: 'תלמוד תורה', detail: 'Même cinq minutes', sauf: ['9-av'],
-    texte: 'Un passage de Torah, une michna, un cours écouté en chemin. La régularité compte plus que la durée.' },
+    texte: 'Un passage de Torah, une michna, un cours écouté en chemin. La régularité compte plus que la durée.', lien: { titre: 'Choisir un texte', vue: 'etude' } },
   { id: 'paracha', moment: 'journee', nom: 'Paracha', he: 'פרשת השבוע', quoi: 'Le texte de la semaine, un peu chaque jour', detail: 'Celle de la semaine', sauf: ['9-av'],
-    texte: 'La paracha est divisée en sept parties, une pour chaque jour. Dimanche la première, lundi la deuxième : à Chabbat, tu as tout lu.' },
+    texte: 'La paracha est divisée en sept parties, une pour chaque jour. Dimanche la première, lundi la deuxième : à Chabbat, tu as tout lu.', lien: { titre: 'Lire la paracha', etude: 'paracha' } },
   { id: 'tsedaka', moment: 'journee', nom: 'Tsédaka', he: 'צדקה', quoi: 'Donner, même une petite pièce', detail: 'Même une petite pièce', sauf: ['saint'],
     texte: 'Donner un peu, mais souvent. Beaucoup gardent une boîte à la maison et la vident quand elle est pleine.' },
   { id: 'hessed', moment: 'journee', nom: 'Un geste de bonté', he: 'חסד', detail: 'Aider, appeler, écouter',
@@ -37,7 +39,7 @@ export const MITSVOT = [
   { id: 'parole', moment: 'journee', nom: 'Surveiller ses paroles', he: 'שמירת הלשון', quoi: 'Ne pas dire de mal des autres', detail: 'Pas de lachone hara',
     texte: 'Ne pas dire de mal des autres, même quand c’est vrai. Changer de sujet, c’est déjà gagné.' },
   { id: 'tehilim', moment: 'journee', nom: 'Téhilim', he: 'תהילים', quoi: 'Un psaume par jour', detail: 'Un psaume', sauf: ['9-av'],
-    texte: 'Un psaume, pour quelqu’un ou pour toi.', lien: { titre: 'Le psaume du jour', priere: 'chaharit', id: 'psaume-du-jour' } },
+    texte: 'Un psaume, pour quelqu’un ou pour toi.', lien: { titre: 'Les Téhilim du jour', etude: 'tehilim-jour' } },
 
   { id: 'chema-coucher', moment: 'soir', nom: 'Chéma du coucher', he: 'קריאת שמע על המיטה', quoi: 'Les derniers mots de la journée', detail: 'Avant de dormir',
     texte: 'Les derniers mots de la journée, une fois au lit.', lien: { titre: 'Lire le Chéma du coucher', priere: 'berakhot', id: 'chema-coucher' } },

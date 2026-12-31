@@ -1,4 +1,4 @@
-// Onglet Siddour : recherche, favoris, les trois prières et les Bérakhot.
+// Onglet Siddour : recherche, favoris, les trois prières, les Bérakhot, les Téhilim et l'étude.
 
 import { html, useState, useEffect, useMemo, cx } from '../composants/base.js';
 import { Feuille } from '../composants/Feuille.js';
@@ -6,15 +6,17 @@ import { APropos } from '../composants/ReglagesLecture.js';
 import { IconeCoche, IconeLoupe, IconeFavori } from '../composants/Icones.js';
 import { SegmentsOnglet } from '../composants/Champs.js';
 import { RITES } from '../donnees/textes.js';
-import { NOMS, NOMS_HE, PRIERES, jourDePriere, jourHebraique, fenetres, statut, priereEnAvant, lendemain } from '../logique/journee.js';
+import { NOMS, NOMS_HE, PRIERES, jourDePriere, fenetres, statut, priereEnAvant, lendemain } from '../logique/journee.js';
 import { contexteOffice, autreOffice } from '../logique/office.js';
 import { chargerTexte, riteDuTexte, jourDuTexte, preparer, minutes, enMinutes, lectureDuJour, lectureEnCours, ouEnEtais } from '../logique/lecture.js';
 import { berakhotDuMoment } from '../logique/moments.js';
 import { cle } from '../logique/calendrier.js';
 import { hhmm, duree } from '../logique/zmanim.js';
 import { useHorloge } from '../logique/horloge.js';
+import { Aliments } from './Aliments.js';
+import { Tehilim, Etude } from './Etude.js';
 
-export function Siddour({ profil, suivi, reglages, lecture, favoris, vue, changerVue, ouvrir, ouvrirExtrait, chercher }) {
+export function Siddour({ profil, suivi, reglages, lecture, favoris, vue, changerVue, ouvrir, ouvrirExtrait, chercher, mitsvot, place, ouvrirEtude }) {
   const ms = useHorloge();
   const [aPropos, setAPropos] = useState(false);
   const [textes, setTextes] = useState({});
@@ -32,17 +34,19 @@ export function Siddour({ profil, suivi, reglages, lecture, favoris, vue, change
     <p className="mt-1.5 text-[16px] leading-snug text-sable">Rite ${RITES.find((r) => r.id === rite).nom.toLowerCase()}${profil.rite === 'inconnu' ? ', en attendant que tu choisisses. Ça se change dans les Réglages.' : ''}</p>
 
     <button type="button" onClick=${chercher} className="champ mt-4 flex min-h-14 w-full items-center gap-3 text-left text-[17px] text-cendre">
-      <${IconeLoupe} className="shrink-0 text-or-clair" /><span className="truncate">Chercher une prière, un mot…</span></button>
+      <${IconeLoupe} className="shrink-0 text-or-clair" /><span className="truncate">Chercher une prière, un aliment…</span></button>
 
     <${Favoris} favoris=${favoris} textes=${textes} ouvrirExtrait=${ouvrirExtrait} />
 
-    <${SegmentsOnglet} nom="Partie du Siddour" options=${[['prieres', 'Prières'], ['berakhot', 'Bérakhot']]} valeur=${vue} surChoix=${changerVue} />
+    <${SegmentsOnglet} nom="Partie du Siddour" options=${[['prieres', 'Prières'], ['berakhot', 'Bérakhot'], ['tehilim', 'Téhilim'], ['etude', 'Étude']]} valeur=${vue} surChoix=${changerVue} />
 
     ${vue === 'prieres' && html`<div className="fondu">
       <${Prieres} ...${{ profil, suivi, reglages, lecture, textes, rite, ms, ouvrir }} />
       <p className="mt-8 text-[16px] leading-snug text-sable">Les offices de Chabbat et des fêtes viendront plus tard.</p>
     </div>`}
-    ${vue === 'berakhot' && html`<${Berakhot} texte=${textes.berakhot} ms=${ms} lieu=${profil.ville} ouvrirExtrait=${ouvrirExtrait} />`}
+    ${vue === 'berakhot' && html`<${Berakhot} texte=${textes.berakhot} rite=${rite} ms=${ms} lieu=${profil.ville} ouvrirExtrait=${ouvrirExtrait} />`}
+    ${vue === 'tehilim' && html`<${Tehilim} ...${{ profil, ms, mitsvot, place, ouvrirEtude }} />`}
+    ${vue === 'etude' && html`<${Etude} ...${{ profil, ms, place, ouvrirEtude }} />`}
 
     <button type="button" onClick=${() => setAPropos(true)} className="bouton-ligne mt-6 w-full">D’où viennent les textes ?</button>
     ${aPropos && html`<${Feuille} titre="À propos des textes" fermer=${() => setAPropos(false)}><${APropos} rite=${rite} /><//>`}
@@ -116,7 +120,7 @@ function CartePriere({ priere, n, lieu, profil, r, rite, ms, ouvrir, texte, fait
 
 /* ---------- Bérakhot ---------- */
 
-function Berakhot({ texte, ms, lieu, ouvrirExtrait }) {
+function Berakhot({ texte, rite, ms, lieu, ouvrirExtrait }) {
   if (!texte) return html`<p className="py-10 text-center text-[17px] text-sable" role="status">Ouverture des Bérakhot…</p>`;
   const moment = berakhotDuMoment(ms, lieu).map((m) => ({ ...m, s: texte.sections.find((s) => s.id === m.id) }));
   const ligne = (s, detail) => html`<li key=${s.id}><button type="button" onClick=${() => ouvrirExtrait({ priere: 'berakhot', id: s.id })} className="berakha">
@@ -124,6 +128,7 @@ function Berakhot({ texte, ms, lieu, ouvrirExtrait }) {
       <span className=${cx('mt-0.5 block text-[15px] leading-tight', detail ? 'text-or-clair' : 'text-sable')}>${detail ?? s.nom}</span></span>
     <span lang="he" dir="rtl" className="berakha-he">${s.he}</span></button></li>`;
   return html`<div className="fondu">
+    <${Aliments} rite=${rite} textes=${texte} ouvrirExtrait=${ouvrirExtrait} />
     ${moment.length > 0 && html`<section className="carte carte-active mt-5 px-5 pb-1 pt-4"><h2 className="font-titre text-[23px] leading-tight text-or-clair">En ce moment</h2>
       <ul>${moment.map((m) => ligne(m.s, m.detail))}</ul></section>`}
     ${texte.groupes.map((g) => html`<section key=${g.id} className="mt-8"><h2 className="font-titre text-[23px] leading-tight text-or-clair">${g.titre}</h2>

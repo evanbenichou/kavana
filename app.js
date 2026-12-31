@@ -15,9 +15,11 @@ import { Fete } from './ecrans/Fete.js';
 import { Lecteur } from './ecrans/Lecteur.js';
 import { Extrait } from './ecrans/Extrait.js';
 import { Recherche } from './ecrans/Recherche.js';
+import { PagesEtude } from './ecrans/PagesEtude.js';
+import { Parcours } from './ecrans/Parcours.js';
 import {
   lireProfil, ecrireProfil, lireSuivi, ecrireSuivi, lireSiddour, ecrireSiddour, lireLecture, ecrireLecture, lireFavoris, ecrireFavoris,
-  lireMitsvot, ecrireMitsvot, lireListe, ecrireListe, lireDates, ecrireDates, lireVus, ecrireVus, toutEffacer,
+  lireMitsvot, ecrireMitsvot, lireListe, ecrireListe, lireDates, ecrireDates, lireVus, ecrireVus, lireEtude, ecrireEtude, toutEffacer,
 } from './logique/stockage.js';
 import { chargerTexte, riteDuTexte, rangerLecture, reglagesDeDepart } from './logique/lecture.js';
 import { useHorloge, simuler, estSimulee, maintenant, lireDecalage, poserDecalage } from './logique/horloge.js';
@@ -36,8 +38,11 @@ function Fond() {
   </div>`;
 }
 
-// Onglets ajoutés par une mise à jour : un point les signale à ceux qui avaient déjà l'appli, jusqu'à la première visite
-const NOUVEAUTES = { mitsvot: Date.UTC(2026, 11, 27, 6), calendrier: Date.UTC(2026, 11, 27, 6) };
+// Nouveautés d'une mise à jour : un point signale l'onglet à ceux qui avaient déjà l'appli, jusqu'à la première visite.
+// onglet : [marque gardée dans « vus », date de la mise à jour]. Une nouvelle marque fait revenir le point.
+const NOUVEAUTES = {
+  siddour: ['etude', Date.UTC(2026, 11, 31, 18)], mitsvot: ['parcours', Date.UTC(2026, 11, 31, 18)], calendrier: ['liste', Date.UTC(2026, 11, 31, 18)],
+};
 
 let aReprendre = null; // ce que la version précédente du prototype avait d'ouvert, utilisé une seule fois
 
@@ -52,7 +57,7 @@ function Appli() {
   const [lecteur, setLecteur] = useState(depart?.lecteur ?? null); // prière ouverte en plein écran
   const [extrait, setExtrait] = useState(depart?.extrait ?? null); // bénédiction, favori ou résultat ouvert en plein écran
   const [recherche, setRecherche] = useState(false);
-  const [vueSiddour, setVueSiddour] = useState(depart?.vueSiddour ?? 'prieres'); // 'prieres' | 'berakhot'
+  const [vueSiddour, setVueSiddour] = useState(depart?.vueSiddour ?? 'prieres'); // 'prieres' | 'berakhot' | 'tehilim' | 'etude'
   const [favoris, setFavoris] = useState(lireFavoris);
   const [mitsvot, setMitsvot] = useState(lireMitsvot); // mitsvot cochées, jour par jour
   const [liste, setListe] = useState(lireListe); // mitsvot que la personne a choisi de suivre
@@ -60,6 +65,9 @@ function Appli() {
   const [vueCalendrier, setVueCalendrier] = useState(depart?.vueCalendrier ?? 'mois'); // 'mois' | 'fetes' | 'dates'
   const [vus, setVus] = useState(lireVus); // nouveaux onglets déjà ouverts
   const [fete, setFete] = useState(null); // fiche d'une fête, en plein écran : { fiche, jour }
+  const [etude, setEtude] = useState(depart?.etude ?? []); // pages de l'étude ouvertes les unes sur les autres
+  const [place, setPlace] = useState(lireEtude); // dernier endroit lu dans les Téhilim et dans les livres
+  const [parcours, setParcours] = useState(false);
   const [annonce, setAnnonce] = useState(null); // petit message qui disparaît tout seul
   useEffect(() => { if (!annonce) return undefined; const t = setTimeout(() => setAnnonce(null), 2400); return () => clearTimeout(t); }, [annonce]);
   const brouillon = useRef(depart?.brouillon ?? null);
@@ -101,12 +109,12 @@ function Appli() {
 
   // Si une nouvelle version du prototype arrive pendant l'onboarding, une lecture ou un test, on reprend au même endroit
   const ouvert = useRef(null);
-  ouvert.current = { onglet, vueSiddour, vueCalendrier, lecteur, extrait, ...(test ? { suiviTest, lectureTest, mitsvotTest } : {}) };
+  ouvert.current = { onglet, vueSiddour, vueCalendrier, lecteur, extrait, etude, ...(test ? { suiviTest, lectureTest, mitsvotTest } : {}) };
   useEffect(() => { window.claude?.hot?.snapshot?.(() => ({ brouillon: brouillon.current, decalage: lireDecalage(), ...ouvert.current })); }, []);
   useEffect(() => { page.current?.scrollTo(0, 0); }, [onglet, test, Boolean(liste)]);
   useRetour(Boolean(profil) && onglet !== 'accueil', () => setOnglet('accueil'));
-  const nouveaux = Object.keys(NOUVEAUTES).filter((o) => o !== onglet && !vus.includes(o) && (profil?.depuis ?? 0) < NOUVEAUTES[o]);
-  useEffect(() => { if (NOUVEAUTES[onglet] && !vus.includes(onglet)) { ecrireVus([...vus, onglet]); setVus([...vus, onglet]); } }, [onglet]);
+  const nouveaux = Object.keys(NOUVEAUTES).filter((o) => o !== onglet && !vus.includes(NOUVEAUTES[o][0]) && (profil?.depuis ?? 0) < NOUVEAUTES[o][1]);
+  useEffect(() => { const m = NOUVEAUTES[onglet]?.[0]; if (m && !vus.includes(m)) { ecrireVus([...vus, m]); setVus([...vus, m]); } }, [onglet]);
 
   if (!profil && installation) {
     return html`<${Fond} /><main className="relative mx-auto h-full w-full max-w-[480px]"><${PageInstallation} continuer=${() => setInstallation(false)} /></main>`;
@@ -176,6 +184,10 @@ function Appli() {
   };
   const changerDates = (nouvelles) => { ecrireDates(nouvelles); setDates(nouvelles); };
   const ouvrirFete = (fiche, jour) => setFete({ fiche, jour });
+  /** Ouvre une page d'étude par-dessus les autres, ou à la place de la dernière */
+  const ouvrirEtude = (page, aLaPlace = false) => setEtude((l) => [...(aLaPlace ? l.slice(0, -1) : l), page]);
+  const reculerEtude = () => { retrouve.current = Date.now(); setEtude((l) => l.slice(0, -1)); };
+  const garderPlace = (quoi, ou) => setPlace((l) => { const suite = { ...l, [quoi]: ou }; ecrireEtude(suite); return suite; });
 
   /** Ouvre une prière. Le soir, quand Arvit est faite, « Cha'harit » est celle du lendemain. */
   const ouvrirSiddour = (p) => {
@@ -198,7 +210,7 @@ function Appli() {
 
   const recommencer = () => {
     toutEffacer(); simuler(null);
-    setSuivi({}); setSiddour(null); setLecture({}); setFavoris([]); setMitsvot({}); setListe(null); setDates([]); setVus([]); setVueCalendrier('mois'); setProfil(null); setReglages(false); setOnglet('accueil'); setVueSiddour('prieres');
+    setSuivi({}); setSiddour(null); setLecture({}); setFavoris([]); setMitsvot({}); setListe(null); setDates([]); setVus([]); setPlace({}); setEtude([]); setVueCalendrier('mois'); setProfil(null); setReglages(false); setOnglet('accueil'); setVueSiddour('prieres');
   };
 
   return html`<${Fond} />
@@ -208,18 +220,20 @@ function Appli() {
         <main ref=${page} className=${cx('defilant min-h-0 flex-1 overflow-y-auto overflow-x-hidden', test && 'sous-bandeau')}>
           <div key=${onglet} className="fondu flex min-h-full flex-col">
             ${onglet === 'accueil' && html`<${Accueil} profil=${profil} suivi=${visible} mitsvot=${notees} dates=${dates} cocher=${cocher} cocherMitsva=${cocherMitsva} lecture=${test ? lectureTest : lecture}
-              ouvrirReglages=${() => setReglages(true)} ouvrirSiddour=${ouvrirSiddour} ouvrirExtrait=${setExtrait} ouvrirFete=${ouvrirFete} ouvrirDates=${() => { setVueCalendrier('dates'); setOnglet('calendrier'); }} />`}
+              ouvrirReglages=${() => setReglages(true)} ouvrirSiddour=${ouvrirSiddour} ouvrirExtrait=${setExtrait} ouvrirFete=${ouvrirFete} ouvrirDates=${() => { setVueCalendrier('dates'); setOnglet('calendrier'); }} ouvrirEtude=${ouvrirEtude} ouvrirParcours=${() => setParcours(true)} annoncer=${(texte) => setAnnonce({ texte })} />`}
             ${onglet === 'siddour' && html`<${Siddour} profil=${profil} suivi=${visible} reglages=${lire} lecture=${test ? lectureTest : lecture} favoris=${favoris}
-              vue=${vueSiddour} changerVue=${setVueSiddour} ouvrir=${ouvrirSiddour} ouvrirExtrait=${setExtrait} chercher=${() => setRecherche(true)} />`}
+              vue=${vueSiddour} changerVue=${setVueSiddour} ouvrir=${ouvrirSiddour} ouvrirExtrait=${setExtrait} chercher=${() => setRecherche(true)} mitsvot=${notees} place=${place} ouvrirEtude=${ouvrirEtude} />`}
             ${onglet === 'mitsvot' && html`<${Mitsvot} key=${String(test)} profil=${profil} histoire=${notees} liste=${liste} changerListe=${changerListe} cocher=${cocherMitsva}
-              ouvrirExtrait=${setExtrait} ouvrirFete=${ouvrirFete} allerAuxBerakhot=${() => { setVueSiddour('berakhot'); setOnglet('siddour'); }} />`}
-            ${onglet === 'calendrier' && html`<${Calendrier} key=${String(test)} profil=${profil} dates=${dates} changerDates=${changerDates} vue=${vueCalendrier} changerVue=${setVueCalendrier} ouvrirFete=${ouvrirFete} />`}
+              ouvrirExtrait=${setExtrait} ouvrirFete=${ouvrirFete} allerAuSiddour=${(vue) => { setVueSiddour(vue); setOnglet('siddour'); }} ouvrirEtude=${ouvrirEtude} ouvrirParcours=${() => setParcours(true)} />`}
+            ${onglet === 'calendrier' && html`<${Calendrier} key=${String(test)} profil=${profil} dates=${dates} changerDates=${changerDates} vue=${vueCalendrier} changerVue=${setVueCalendrier} ouvrirFete=${ouvrirFete} ouvrirExtrait=${setExtrait} ouvrirEtude=${ouvrirEtude} />`}
             ${onglet === 'communaute' && html`<${Bientot} onglet=${onglet} retour=${() => setOnglet('accueil')} />`}
           </div>
         </main>
         <${Navigation} onglet=${onglet} nouveaux=${nouveaux} surChoix=${(o) => { if (!tropTot()) setOnglet(o); }} />
         ${fete && html`<${Fete} key=${`${fete.fiche}-${fete.jour}`} fiche=${fete.fiche} jour=${fete.jour} profil=${profil} ouvrirExtrait=${setExtrait} fermer=${fermer(setFete)} />`}
-        ${recherche && html`<${Recherche} rite=${rite} priere=${priere} ouvrirExtrait=${setExtrait} fermer=${fermer(setRecherche)} />`}
+        ${recherche && html`<${Recherche} rite=${rite} priere=${priere} ouvrirExtrait=${setExtrait} ouvrirEtude=${ouvrirEtude} fermer=${fermer(setRecherche)} />`}
+        ${parcours && html`<${Parcours} profil=${profil} suivi=${visible} mitsvot=${notees} fermer=${fermer(setParcours)} />`}
+        ${etude.length > 0 && html`<${PagesEtude} pile=${etude} ouvrir=${ouvrirEtude} reculer=${reculerEtude} profil=${profil} reglages=${lire} regler=${regler} place=${place} garderPlace=${garderPlace} liste=${liste} mitsvot=${notees} cocherMitsva=${cocherMitsva} />`}
         ${lecteur && html`<${Lecteur} key=${`${test}-${lecteur.priere}-${lecteur.jour}`} profil=${profil} priere=${lecteur.priere} jour=${lecteur.jour} reprendre suivi=${visible} reglages=${lire} regler=${regler}
           lecture=${test ? lectureTest : lecture} garder=${garder} noter=${noter} favoris=${favoris} basculer=${basculer} mitsvot=${notees} liste=${liste} cocherMitsva=${cocherMitsva} fermer=${fermerLecteur} />`}
         ${extrait && html`<${Extrait} key=${`${test}-${extrait.priere}-${extrait.id}-${extrait.bloc}`} profil=${profil} ou=${extrait} reglages=${lire} regler=${regler}

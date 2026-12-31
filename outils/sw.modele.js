@@ -3,11 +3,14 @@
 //
 // Mise à jour : une nouvelle version n'est utilisée que si tous ses fichiers sont arrivés, et arrivés intacts.
 // Seuls les fichiers qui ont changé sont téléchargés.
+// Les livres du Tanakh et de la Michna sont lourds : chacun est gardé la première fois qu'on l'ouvre.
 
 const FICHIERS = '__FICHIERS__';
+const LIVRES = '__LIVRES__';
 const CACHE = 'kavana';
 const base = self.registration.scope;
-const adresse = (f) => `${base}${f}?v=${FICHIERS[f]}`;
+const adresse = (f) => `${base}${f}?v=${FICHIERS[f] ?? LIVRES[f]}`;
+const nom = (url) => decodeURIComponent(url.slice(base.length).split(/[?#]/)[0]);
 
 async function empreinte(octets) {
   const h = new Uint8Array(await crypto.subtle.digest('SHA-256', octets));
@@ -18,18 +21,24 @@ async function telecharger(cache, f) {
   if (await cache.match(adresse(f))) return;
   const reponse = await fetch(adresse(f), { cache: 'no-store', credentials: 'omit' });
   if (!reponse.ok) throw new Error(`${f} : ${reponse.status}`);
-  if ((await empreinte(await reponse.clone().arrayBuffer())) !== FICHIERS[f]) throw new Error(`${f} : ancienne version`);
+  if ((await empreinte(await reponse.clone().arrayBuffer())) !== (FICHIERS[f] ?? LIVRES[f])) throw new Error(`${f} : ancienne version`);
   await cache.put(adresse(f), reponse);
 }
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((cache) => Promise.all(Object.keys(FICHIERS).map((f) => telecharger(cache, f)))));
+  e.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await Promise.all(Object.keys(FICHIERS).map((f) => telecharger(cache, f)));
+    // Un livre déjà ouvert et corrigé depuis : sa nouvelle version arrive aussi, sans bloquer la mise à jour
+    const ouverts = new Set((await cache.keys()).map((q) => nom(q.url)).filter((f) => LIVRES[f]));
+    await Promise.all([...ouverts].map((f) => telecharger(cache, f).catch(() => {})));
+  })());
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    const utiles = new Set(Object.keys(FICHIERS).map(adresse));
+    const utiles = new Set([...Object.keys(FICHIERS), ...Object.keys(LIVRES)].map(adresse));
     await Promise.all((await cache.keys()).filter((q) => !utiles.has(q.url)).map((q) => cache.delete(q)));
     await self.clients.claim();
   })());
@@ -38,11 +47,22 @@ self.addEventListener('activate', (e) => {
 // L'appli choisit le bon moment pour changer de version, jamais pendant une prière (voir logique/miseajour.js)
 self.addEventListener('message', (e) => { if (e.data === 'utiliser') self.skipWaiting(); });
 
+/** Un livre : celui du téléphone, sinon celui du réseau, gardé pour la prochaine fois */
+async function ouvrirLivre(f) {
+  const cache = await caches.open(CACHE);
+  const garde = await cache.match(adresse(f));
+  if (garde) return garde;
+  const reponse = await fetch(adresse(f), { cache: 'no-store', credentials: 'omit' });
+  if (reponse.ok && (await empreinte(await reponse.clone().arrayBuffer())) === LIVRES[f]) await cache.put(adresse(f), reponse.clone()).catch(() => {}); // téléphone plein : on lit quand même
+  return reponse;
+}
+
 self.addEventListener('fetch', (e) => {
   const { request } = e;
   if (request.method !== 'GET' || !request.url.startsWith(base)) return;
-  const chemin = decodeURIComponent(request.url.slice(base.length).split(/[?#]/)[0]);
+  const chemin = nom(request.url);
   const f = request.mode === 'navigate' || chemin === '' ? 'index.html' : chemin;
+  if (LIVRES[f]) { e.respondWith(ouvrirLivre(f)); return; }
   if (!FICHIERS[f]) return;
   e.respondWith(caches.open(CACHE).then((cache) => cache.match(adresse(f))).then((garde) => garde ?? fetch(request)));
 });

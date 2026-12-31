@@ -31,7 +31,7 @@ export function Pastilles({ options, valeur, surChoix, format = (x) => x, nom, e
 
 /** Deux vues côte à côte, en grand : options = [[id, nom], …] */
 export function SegmentsOnglet({ options, valeur, surChoix, nom }) {
-  return html`<div role="radiogroup" aria-label=${nom} className="segments">
+  return html`<div role="radiogroup" aria-label=${nom} className=${cx('segments', options.length > 3 && 'segments-serres')}>
     ${options.map(([id, titre]) => html`<button key=${id} type="button" role="radio" aria-checked=${id === valeur} onClick=${() => surChoix(id)} className=${cx('segment', id === valeur && 'segment-actif')}>${titre}</button>`)}
   </div>`;
 }

@@ -1,90 +1,211 @@
 // Garde Kavana sur le téléphone : elle s'ouvre tout de suite, même sans réseau.
-// Fichier fabriqué par outils/web.mjs, à ne pas modifier à la main. Version du 27 décembre 2026 à 15:10.
+// Fichier fabriqué par outils/web.mjs, à ne pas modifier à la main. Version du 31 décembre 2026 à 19:01.
 //
 // Mise à jour : une nouvelle version n'est utilisée que si tous ses fichiers sont arrivés, et arrivés intacts.
 // Seuls les fichiers qui ont changé sont téléchargés.
+// Les livres du Tanakh et de la Michna sont lourds : chacun est gardé la première fois qu'on l'ouvre.
 
 const FICHIERS = {
-  "app.js": "437edcf6453e5f22",
+  "app.js": "a8cc2e4ff8cb1f5b",
   "composants/Boussole.js": "c744afb92ea95003",
   "composants/BoutonFaite.js": "30279e1b19c7ab19",
   "composants/Cadran.js": "e66edd560bf48072",
-  "composants/Champs.js": "2749980ec8ceca68",
+  "composants/Champs.js": "eca1588cd2127a6c",
   "composants/Chiffres.js": "f030202743ebd06a",
   "composants/Etoile.js": "52edc8d59300acd6",
-  "composants/Feuille.js": "450c724561a57812",
+  "composants/Feuille.js": "fea6f953bab7336f",
   "composants/Grenade.js": "b153a4cf3ad0ced8",
   "composants/HistoriqueMitsvot.js": "f4a6e0184b0aedbd",
   "composants/Icones.js": "2ffb7a99ea26bcef",
   "composants/Installer.js": "abbf5de41fbcc131",
-  "composants/ListeHoraires.js": "6bb90aec194ea256",
+  "composants/ListeHoraires.js": "4167aa4eaf6b27bf",
   "composants/Navigation.js": "a584e719098ed5a8",
-  "composants/PageTexte.js": "193b233aea670090",
+  "composants/PageTexte.js": "01fea189f16e24a7",
   "composants/Particules.js": "f0dcbdbd4dea4995",
-  "composants/Passages.js": "02ec0d6a077c9635",
+  "composants/Passages.js": "a3537f38dac3b7db",
   "composants/Protection.js": "34bec70b9f19c06c",
-  "composants/ReglagesLecture.js": "85ec904e0d72ad0e",
+  "composants/ReglagesLecture.js": "f536faa716e5538c",
   "composants/base.js": "7412615679cd2db8",
-  "donnees/arvit-ashkenaze.json": "2ebfd6f686b3bcbd",
-  "donnees/arvit-sepharade.json": "0d78f10193e490bd",
+  "donnees/aliments.js": "8dd21c1cf9266c82",
+  "donnees/arvit-ashkenaze.json": "e54bff968542a149",
+  "donnees/arvit-sepharade.json": "ae08a115be46c158",
   "donnees/berakhot-ashkenaze.json": "0050d12a3332398e",
-  "donnees/berakhot-sepharade.json": "c56fec01d56ac623",
-  "donnees/chaharit-ashkenaze.json": "c61f52000cc5d9ea",
-  "donnees/chaharit-sepharade.json": "ad0b5bb893e21060",
+  "donnees/berakhot-sepharade.json": "19e7972fcb60e644",
+  "donnees/chaharit-ashkenaze.json": "16fba533cea40b0d",
+  "donnees/chaharit-sepharade.json": "c369796cdb31c879",
+  "donnees/etude.js": "d826ff6e1bb6e354",
   "donnees/fetes.js": "c9b8fe4ea4083f6f",
+  "donnees/hilloulot.js": "900d534852331e32",
+  "donnees/lectures.js": "c94bb048d2d293bf",
   "donnees/minha-ashkenaze.json": "afa5ac8cc8767a6b",
-  "donnees/minha-sepharade.json": "28c4b2fa07ece931",
-  "donnees/mitsvot.js": "f0079a00a5908d79",
-  "donnees/textes.js": "6f42dd2003a50285",
-  "donnees/versets.js": "eb82fdc9c192d6d5",
+  "donnees/minha-sepharade.json": "8e5f930b77d7fa0e",
+  "donnees/mitsvot.js": "02310b4ced16254e",
+  "donnees/recits.js": "cf2db234be7fcc6e",
+  "donnees/tehilim.json": "9a51e668787dfc39",
+  "donnees/textes.js": "cbf9de2c5b716407",
+  "donnees/versets.js": "cec67a62c369a936",
   "donnees/villes.js": "556f46a96ceb7998",
-  "ecrans/Accueil.js": "56b74928149a8e23",
+  "ecrans/Accueil.js": "708f598179186c8d",
+  "ecrans/Aliments.js": "3ce7e1837eff22a7",
   "ecrans/Bientot.js": "46321e09ca3c2eb9",
-  "ecrans/Calendrier.js": "c2aa72a52508f03c",
+  "ecrans/Calendrier.js": "396be3314931c2d9",
   "ecrans/ChoixMitsvot.js": "ae48ffbc19317ba7",
+  "ecrans/Etude.js": "83b772a802f51699",
   "ecrans/Extrait.js": "dfb6c956cb065152",
   "ecrans/Fete.js": "5352df7bbdfc1d34",
   "ecrans/Lecteur.js": "ed5196694470a2d4",
-  "ecrans/MesDates.js": "e88b91d138279a83",
-  "ecrans/Mitsvot.js": "9ed5ff994a68c59f",
+  "ecrans/MesDates.js": "e449a252fdfffaf2",
+  "ecrans/Mitsvot.js": "14f6897c413fbc59",
   "ecrans/Onboarding.js": "2dae3d61858e5a31",
-  "ecrans/Recherche.js": "c69ecc07c965fb61",
-  "ecrans/Reglages.js": "c476954d4d4c0124",
-  "ecrans/Siddour.js": "d6c84e8851495be9",
-  "index.html": "c20bde57ab293eec",
+  "ecrans/PagesEtude.js": "7340d2110bd1bc6b",
+  "ecrans/Parcours.js": "ada4520ccf7ee248",
+  "ecrans/Recherche.js": "5b66fa0fc485a0a5",
+  "ecrans/Reglages.js": "20ab46abfd0cab32",
+  "ecrans/Siddour.js": "8df14d4163de7e50",
+  "index.html": "459f485fb8b71b9e",
   "lib/htm.umd.js": "7a31776e04bd4afd",
   "lib/react-dom.production.min.js": "35f4f974f4b2bcd4",
   "lib/react.production.min.js": "d949f1c3687aedad",
+  "logique/aliments.js": "2a3a90c8c6632735",
   "logique/anniversaires.js": "02924abde5993ab5",
   "logique/boussole.js": "30a90b46593ed2e0",
   "logique/calendrier.js": "565dfca7c2a3b441",
-  "logique/dates.js": "9c2f4cae5377d0ff",
+  "logique/chercher-etude.js": "a789f54e9fefae1d",
+  "logique/dates.js": "ec96622648d7f889",
   "logique/ecran.js": "e56f83db760e8d67",
   "logique/essais.js": "5c6f6d8981ac6cca",
+  "logique/etude.js": "a9f276154b265b3c",
   "logique/fetes.js": "5533be22ba60782d",
   "logique/horloge.js": "52851a76b3dda2ec",
   "logique/journee.js": "dbb4167710a49cde",
-  "logique/lecture.js": "ed0d2b3078507940",
+  "logique/lecture.js": "ed1c4614ba5607d0",
+  "logique/liste.js": "29d1ccd273c9ddc2",
   "logique/miseajour.js": "b2c97a8a90902f57",
   "logique/mitsvot.js": "94ed4e33400e4aa9",
   "logique/moments.js": "ccf57135ac25ddf8",
   "logique/nord.js": "9161a3cbd87b5cd7",
   "logique/office.js": "20b409ac2eed8435",
+  "logique/parcours.js": "3aee3de61c78de96",
+  "logique/partage.js": "95c379f3c164f1e3",
   "logique/recherche.js": "90ab7c52ed25d991",
   "logique/retour.js": "e342f54c7c2b78ec",
-  "logique/stockage.js": "32974c1cd11bd736",
+  "logique/stockage.js": "0438f851177919ed",
   "logique/version.js": "c45e72be0bc81aab",
-  "logique/zmanim.js": "78069cd396ace133",
+  "logique/zmanim.js": "55dc5934994eeb0b",
   "manifest.webmanifest": "f5f608f314731876",
   "polices/assistant-latin-wght-normal.woff2": "8466e124dec36834",
   "polices/bellefair-hebrew-400-normal.woff2": "62dc6d56251bd226",
   "polices/bellefair-latin-400-normal.woff2": "b9f8e3a52203f3c2",
   "polices/frank-ruhl-libre-hebrew-400-normal.woff2": "01f31bbc623e3e55",
-  "style.css": "931c9a3058fcf9d2"
+  "style.css": "6c767a6283079190"
+};
+const LIVRES = {
+  "donnees/michna/arakhin.json": "534f1aee830871c1",
+  "donnees/michna/avoda-zara.json": "e8689ffb6643112e",
+  "donnees/michna/avot.json": "8ae61731897cff0b",
+  "donnees/michna/baba-batra.json": "bccf30f145a0c4de",
+  "donnees/michna/baba-kama.json": "5370ef1d7ef05238",
+  "donnees/michna/baba-metsia.json": "850500cdad082942",
+  "donnees/michna/beitsa.json": "277ce2a8cec35d4d",
+  "donnees/michna/bekhorot.json": "ff28042114b93d95",
+  "donnees/michna/berakhot.json": "2a90c34f1f37523a",
+  "donnees/michna/bikourim.json": "acc0c290a7539d34",
+  "donnees/michna/chabbat.json": "336fda55e41b1281",
+  "donnees/michna/chekalim.json": "a629d82ccc1fa448",
+  "donnees/michna/cheviit.json": "e04919e91ee2b6ba",
+  "donnees/michna/chevouot.json": "d6a090767c6175ea",
+  "donnees/michna/demai.json": "25e7e24a0c530f31",
+  "donnees/michna/edouyot.json": "5d35ed276ab963ee",
+  "donnees/michna/erouvin.json": "b9ff8cce019ebc6b",
+  "donnees/michna/guittin.json": "3c997d91269e32dc",
+  "donnees/michna/haguiga.json": "527073d1fa041b68",
+  "donnees/michna/halla.json": "8e1294e27ebba18c",
+  "donnees/michna/horayot.json": "d6304cb8ad7a0169",
+  "donnees/michna/houlin.json": "663bbd93f9118765",
+  "donnees/michna/kelim.json": "a1ffb8f1b36cb8ed",
+  "donnees/michna/keritot.json": "1e58c1a2edd83cdf",
+  "donnees/michna/ketoubot.json": "6a498133b6a34cab",
+  "donnees/michna/kidouchin.json": "4e5682d9968356be",
+  "donnees/michna/kilayim.json": "173315cdd5f0d8ea",
+  "donnees/michna/kinim.json": "97edabbafbfc6a57",
+  "donnees/michna/maasrot.json": "6b6e55b90649e31c",
+  "donnees/michna/maasser-cheni.json": "d25a7a09d26d16e0",
+  "donnees/michna/makhchirin.json": "d93e4daa1d8c13e5",
+  "donnees/michna/makot.json": "8d17c54ae99c0619",
+  "donnees/michna/meguila.json": "bcb55eca7ead2ba0",
+  "donnees/michna/meila.json": "9f106304af49fe98",
+  "donnees/michna/menahot.json": "2c5b3ff80b598d55",
+  "donnees/michna/midot.json": "18219a20fb8cdedd",
+  "donnees/michna/mikvaot.json": "d28a110f6961e6a3",
+  "donnees/michna/moed-katan.json": "bd7106c39d0f49cc",
+  "donnees/michna/nazir.json": "f8b73fe9dcfef59a",
+  "donnees/michna/nedarim.json": "bc2d4cc7bbf2f58b",
+  "donnees/michna/negaim.json": "3125e59687a0943d",
+  "donnees/michna/nida.json": "c16a0f44f2c5e337",
+  "donnees/michna/ohalot.json": "bce93dfa7adc0250",
+  "donnees/michna/orla.json": "351cb4ca122871bd",
+  "donnees/michna/ouktsin.json": "a6bca573c80672e4",
+  "donnees/michna/para.json": "46d3df8d1210677f",
+  "donnees/michna/pea.json": "3c309755d842f201",
+  "donnees/michna/pessahim.json": "4895a2edb49ea4bd",
+  "donnees/michna/roch-hachana.json": "6acec3503d5fa76b",
+  "donnees/michna/sanhedrin.json": "80db914731bdfd32",
+  "donnees/michna/sota.json": "1818258904cd2773",
+  "donnees/michna/soucca.json": "c6ecca293002d70d",
+  "donnees/michna/taanit.json": "d5de74e917b02113",
+  "donnees/michna/taharot.json": "7d0c1e6f66f92e78",
+  "donnees/michna/tamid.json": "3f724e498023b29b",
+  "donnees/michna/temoura.json": "bd5d428e8ce38ab8",
+  "donnees/michna/teroumot.json": "addc6bdc5fbd87cc",
+  "donnees/michna/tevoul-yom.json": "d68a293f61ac48a0",
+  "donnees/michna/yadayim.json": "7814d6a6de83c6d2",
+  "donnees/michna/yevamot.json": "de6419b3ff38cdfe",
+  "donnees/michna/yoma.json": "57b8cb7bab1570f0",
+  "donnees/michna/zavim.json": "4f388b43e4619d84",
+  "donnees/michna/zevahim.json": "0e5ace60b686f3f5",
+  "donnees/tanakh/amos.json": "1027bf109b72630c",
+  "donnees/tanakh/bamidbar.json": "6de3cd95b2c47b5f",
+  "donnees/tanakh/berechit.json": "24da2b209e43fa13",
+  "donnees/tanakh/chemot.json": "af4c8d56a1ef1793",
+  "donnees/tanakh/chemouel-1.json": "5091ceee10ecf2cb",
+  "donnees/tanakh/chemouel-2.json": "f358b7ff0bdec96e",
+  "donnees/tanakh/chir-hachirim.json": "c0fe9470a1aab4b5",
+  "donnees/tanakh/choftim.json": "1e85bf17095b95f5",
+  "donnees/tanakh/daniel.json": "fbd87eaf040683fd",
+  "donnees/tanakh/devarim.json": "ba67794e5ebda465",
+  "donnees/tanakh/divre-hayamim-1.json": "2b684f63dd005001",
+  "donnees/tanakh/divre-hayamim-2.json": "80b35a2c2d67b321",
+  "donnees/tanakh/eikha.json": "218cd0e3b069c786",
+  "donnees/tanakh/esther.json": "cadebc756b929442",
+  "donnees/tanakh/ezra.json": "0e07fa09cec57217",
+  "donnees/tanakh/habakouk.json": "f24deaf954a2e441",
+  "donnees/tanakh/haggai.json": "23047e530c211e04",
+  "donnees/tanakh/hochea.json": "d72b74823a2cb14a",
+  "donnees/tanakh/iyov.json": "9fb5c3591f41ce45",
+  "donnees/tanakh/kohelet.json": "485bf16d13989c07",
+  "donnees/tanakh/malakhi.json": "3db2adb8ff808bc2",
+  "donnees/tanakh/melakhim-1.json": "180ad5ae1513bebe",
+  "donnees/tanakh/melakhim-2.json": "aeaf8877572e8056",
+  "donnees/tanakh/michle.json": "5c753e965876597b",
+  "donnees/tanakh/mikha.json": "be89e8f08e9a9149",
+  "donnees/tanakh/nahoum.json": "719bc68d51a55c40",
+  "donnees/tanakh/nehemia.json": "21304d4cf35c30d2",
+  "donnees/tanakh/ovadia.json": "212d6ce2cfa75035",
+  "donnees/tanakh/ruth.json": "4c646ffb6d98aba8",
+  "donnees/tanakh/tsefania.json": "3b19517fc392ab35",
+  "donnees/tanakh/vayikra.json": "b6b318faa1125719",
+  "donnees/tanakh/yechaya.json": "ba78552c66f42b9c",
+  "donnees/tanakh/yehezkel.json": "45acf27c330bcdf9",
+  "donnees/tanakh/yehochoua.json": "01a326e252f92804",
+  "donnees/tanakh/yirmeya.json": "67698e3ceb66b929",
+  "donnees/tanakh/yoel.json": "50da687152c6fc17",
+  "donnees/tanakh/yona.json": "67f02161260baa16",
+  "donnees/tanakh/zekharia.json": "40bf45bcab04f0f5"
 };
 const CACHE = 'kavana';
 const base = self.registration.scope;
-const adresse = (f) => `${base}${f}?v=${FICHIERS[f]}`;
+const adresse = (f) => `${base}${f}?v=${FICHIERS[f] ?? LIVRES[f]}`;
+const nom = (url) => decodeURIComponent(url.slice(base.length).split(/[?#]/)[0]);
 
 async function empreinte(octets) {
   const h = new Uint8Array(await crypto.subtle.digest('SHA-256', octets));
@@ -95,18 +216,24 @@ async function telecharger(cache, f) {
   if (await cache.match(adresse(f))) return;
   const reponse = await fetch(adresse(f), { cache: 'no-store', credentials: 'omit' });
   if (!reponse.ok) throw new Error(`${f} : ${reponse.status}`);
-  if ((await empreinte(await reponse.clone().arrayBuffer())) !== FICHIERS[f]) throw new Error(`${f} : ancienne version`);
+  if ((await empreinte(await reponse.clone().arrayBuffer())) !== (FICHIERS[f] ?? LIVRES[f])) throw new Error(`${f} : ancienne version`);
   await cache.put(adresse(f), reponse);
 }
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((cache) => Promise.all(Object.keys(FICHIERS).map((f) => telecharger(cache, f)))));
+  e.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await Promise.all(Object.keys(FICHIERS).map((f) => telecharger(cache, f)));
+    // Un livre déjà ouvert et corrigé depuis : sa nouvelle version arrive aussi, sans bloquer la mise à jour
+    const ouverts = new Set((await cache.keys()).map((q) => nom(q.url)).filter((f) => LIVRES[f]));
+    await Promise.all([...ouverts].map((f) => telecharger(cache, f).catch(() => {})));
+  })());
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    const utiles = new Set(Object.keys(FICHIERS).map(adresse));
+    const utiles = new Set([...Object.keys(FICHIERS), ...Object.keys(LIVRES)].map(adresse));
     await Promise.all((await cache.keys()).filter((q) => !utiles.has(q.url)).map((q) => cache.delete(q)));
     await self.clients.claim();
   })());
@@ -115,11 +242,22 @@ self.addEventListener('activate', (e) => {
 // L'appli choisit le bon moment pour changer de version, jamais pendant une prière (voir logique/miseajour.js)
 self.addEventListener('message', (e) => { if (e.data === 'utiliser') self.skipWaiting(); });
 
+/** Un livre : celui du téléphone, sinon celui du réseau, gardé pour la prochaine fois */
+async function ouvrirLivre(f) {
+  const cache = await caches.open(CACHE);
+  const garde = await cache.match(adresse(f));
+  if (garde) return garde;
+  const reponse = await fetch(adresse(f), { cache: 'no-store', credentials: 'omit' });
+  if (reponse.ok && (await empreinte(await reponse.clone().arrayBuffer())) === LIVRES[f]) await cache.put(adresse(f), reponse.clone()).catch(() => {}); // téléphone plein : on lit quand même
+  return reponse;
+}
+
 self.addEventListener('fetch', (e) => {
   const { request } = e;
   if (request.method !== 'GET' || !request.url.startsWith(base)) return;
-  const chemin = decodeURIComponent(request.url.slice(base.length).split(/[?#]/)[0]);
+  const chemin = nom(request.url);
   const f = request.mode === 'navigate' || chemin === '' ? 'index.html' : chemin;
+  if (LIVRES[f]) { e.respondWith(ouvrirLivre(f)); return; }
   if (!FICHIERS[f]) return;
   e.respondWith(caches.open(CACHE).then((cache) => cache.match(adresse(f))).then((garde) => garde ?? fetch(request)));
 });

@@ -3,6 +3,7 @@
 import { html, Fragment, useMemo, memo, cx } from './base.js';
 import { geometrie } from './Etoile.js';
 import { IconeDebout, IconeAssis } from './Icones.js';
+import { enLettres } from '../logique/calendrier.js';
 
 // Ajouts liés à la saison (discrets) et au jour (mis en valeur)
 const SAISONS = { hiver: 'Version d’hiver', ete: 'Version d’été', pluie: 'Version d’hiver', sansPluie: 'Version d’été' };
@@ -47,10 +48,11 @@ function Phrase({ b, avant, r }) {
   return html`<div data-b=${b.i} className=${cx('phrase', b.cloture && 'cloture', b.voix === 'basse' && 'murmure')}>
     <${Voix} b=${b} avant=${avant} />
     <${Role} b=${b} avant=${avant} />
+    ${b.numero && html`<p className="numero">${b.numero}</p>`}
     ${b.note && r.explications && html`<p className="note">${b.note}</p>`}
     ${r.hebreu && html`<p lang="he" dir="rtl" className="ligne-he">${b.he}</p>`}
     ${r.phonetique && html`<p className=${cx('ligne-ph', premier === 'ph' && 'ligne-premiere')}>${b.ph}</p>`}
-    ${r.francais && html`<p className=${cx('ligne-fr', premier === 'fr' && 'ligne-premiere')}>${b.fr}</p>`}
+    ${r.francais && b.fr && html`<p className=${cx('ligne-fr', premier === 'fr' && 'ligne-premiere')}>${b.fr}</p>`}
     <${Repons} b=${b} />
   </div>`;
 }
@@ -60,7 +62,7 @@ function Paragraphe({ blocs, avant }) {
   return html`<${Fragment}>
     <${Voix} b=${blocs[0]} avant=${avant} />
     <${Role} b=${blocs[0]} avant=${avant} />
-    <p lang="he" dir="rtl" className=${cx('ligne-he flux', blocs[0].voix === 'basse' && 'murmure')}>${blocs.map((b) => html`<span key=${b.i} data-b=${b.i} className=${b.cloture ? 'cloture' : undefined}>${b.he} </span>`)}</p>
+    <p lang="he" dir="rtl" className=${cx('ligne-he flux', blocs[0].voix === 'basse' && 'murmure')}>${blocs.map((b) => html`<span key=${b.i} data-b=${b.i} className=${b.cloture ? 'cloture' : undefined}>${b.numero && html`<span className="numero-flux">${enLettres(b.numero).replace(/[׳״]/g, '')}</span>`}${b.he} </span>`)}</p>
     <${Repons} b=${blocs[blocs.length - 1]} />
   <//>`;
 }

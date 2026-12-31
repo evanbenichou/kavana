@@ -10,6 +10,8 @@ const CLE_MITSVOT = 'kavana.mitsvot';
 const CLE_LISTE = 'kavana.liste-mitsvot';
 const CLE_DATES = 'kavana.dates';
 const CLE_VUS = 'kavana.vus';
+const CLE_ETUDE = 'kavana.etude';
+const CLE_FILTRES = 'kavana.filtres';
 
 function lire(cle, defaut) {
   try {
@@ -89,6 +91,14 @@ export const ecrireDates = (dates) => ecrire(CLE_DATES, dates);
 export const lireVus = () => { const v = lire(CLE_VUS, []); return Array.isArray(v) ? v : []; };
 export const ecrireVus = (vus) => ecrire(CLE_VUS, vus);
 
+/** Dernier endroit lu : { tehilim: { type, id, ch, bloc }, livre: { type, id, ch, bloc } } */
+export const lireEtude = () => { const e = lire(CLE_ETUDE, {}); return Object.fromEntries(Object.entries(e).filter(([, x]) => x?.type && x?.id && Number(x.ch) > 0)); };
+export const ecrireEtude = (etude) => ecrire(CLE_ETUDE, etude);
+
+/** Ce que l'on montre dans la liste du calendrier : ['fetes', 'jeunes', …]. null tant que rien n'a été changé. */
+export const lireFiltres = () => { const f = lire(CLE_FILTRES, null); return Array.isArray(f) ? f : null; };
+export const ecrireFiltres = (filtres) => ecrire(CLE_FILTRES, filtres);
+
 export function toutEffacer() {
-  [CLE_PROFIL, CLE_SUIVI, CLE_SIDDOUR, CLE_LECTURE, CLE_FAVORIS, CLE_MITSVOT, CLE_LISTE, CLE_DATES, CLE_VUS].forEach((c) => ecrire(c, null));
+  [CLE_PROFIL, CLE_SUIVI, CLE_SIDDOUR, CLE_LECTURE, CLE_FAVORIS, CLE_MITSVOT, CLE_LISTE, CLE_DATES, CLE_VUS, CLE_ETUDE, CLE_FILTRES].forEach((c) => ecrire(c, null));
 }

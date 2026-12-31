@@ -5,6 +5,7 @@
 // auxquels ces calculs ont été comparés (louah 5786) : au plus une minute d'écart.
 //   - aube : soleil à 16,1° sous l'horizon ; nuit et sortie de Chabbat : 8,5° ; fin des jeûnes : 7,083°
 //   - heures solaires comptées du lever au coucher (Gaon de Vilna) ; limite du Chéma donnée aussi selon le Maguen Avraham
+//   - téfilines : soleil à 11° sous l'horizon, moyenne des avis donnée par les Peniné Halakha ; Rabbénou Tam : 16,1°, comme les tableaux publiés en France
 //   - Minha guedola : une demi-heure solaire après le milieu du jour, et jamais moins de 30 minutes
 //   - bougies : 18 minutes avant le coucher du soleil, 40 à Jérusalem
 
@@ -13,7 +14,7 @@ export const MINUTE = 60000;
 export const HEURE = 60 * MINUTE;
 export const JOUR = 24 * HEURE;
 
-export const REGLES = { aube: 16.1, nuit: 8.5, finJeune: 7.083, bougies: 18, bougiesJerusalem: 40 };
+export const REGLES = { aube: 16.1, tefilines: 11, nuit: 8.5, finJeune: 7.083, bougies: 18, bougiesJerusalem: 40 };
 
 /** Déclinaison du soleil (degrés) et équation du temps (minutes) à un instant donné */
 function positionSoleil(ms) {
@@ -77,16 +78,19 @@ export function zmanim(lieu, date) {
     // Au nord (Lille, Bruxelles…), en juin, le soleil ne descend pas assez bas : on prend 72 minutes avant le lever
     aube: debut(aube ?? lever - 72 * MINUTE),
     aubeDeSecours: aube === null,
+    tefilines: debut(passage(lieu, date, REGLES.tefilines, true) ?? lever - 52 * MINUTE),
     lever: debut(lever),
     finChema: limite(h(3)),
     finChemaTot: aube === null || soir === null ? null : limite(aube + (soir - aube) / 4), // Maguen Avraham : 3 heures sur 12, de l'aube à la nuit noire
     finChaharit: limite(h(4)),
+    finChaharitTot: aube === null || soir === null ? null : limite(aube + (soir - aube) / 3), // Maguen Avraham : 4 heures sur 12
     midi: limite(h(6)),
     minhaGuedola: debut(h(6) + Math.max(heureSolaire / 2, 30 * MINUTE)),
     minhaKetana: debut(h(9.5)),
     plag: debut(h(10.75)),
     coucher: limite(coucher),
     nuit: debut(nuit ?? coucher + 50 * MINUTE),
+    rabbenouTam: debut(soir ?? coucher + 72 * MINUTE),
     debutJeune: limite(aube ?? lever - 72 * MINUTE), // un jeûne commence plutôt une minute trop tôt
     finJeune: debut(finJeune ?? coucher + 50 * MINUTE),
     bougies: limite(coucher - (lieu.jerusalem ? REGLES.bougiesJerusalem : REGLES.bougies) * MINUTE),

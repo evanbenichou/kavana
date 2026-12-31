@@ -94,6 +94,8 @@ export function reglagesDeDepart(niveau) {
     hebreu: niveau !== 'debut',
     phonetique: niveau !== 'toujours',
     francais: niveau === 'debut',
+    livreHe: niveau !== 'debut', // Tanakh et Michna : pas de phonétique, leurs langues se règlent à part
+    livreFr: true,
     taille: 0,
     interligne: 1,
     explications: niveau !== 'toujours',

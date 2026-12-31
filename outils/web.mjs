@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 const [sortie, adresse, icones] = process.argv.slice(2);
 const source = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DOSSIERS = ['composants', 'donnees', 'ecrans', 'lib', 'logique', 'polices'];
+const A_LA_DEMANDE = /^donnees\/(tanakh|michna)\//; // gardés sur le téléphone à la première ouverture
 const NOIR = '#0A0A0A';
 const NOM = 'Kavana';
 const SLOGAN = 'Ton Siddour, à ton rythme. Ne rate plus aucune prière.';
@@ -94,6 +95,8 @@ const tous = (dossier) => readdirSync(dossier, { withFileTypes: true }).flatMap(
 const chemins = ['index.html', 'app.js', 'style.css', 'manifest.webmanifest', ...DOSSIERS.flatMap((d) => tous(join(sortie, d)).map((f) => relative(sortie, f)))].sort();
 const empreintes = Object.fromEntries(chemins.map((f) => [f, createHash('sha256').update(readFileSync(join(sortie, f))).digest('hex').slice(0, 16)]));
 const modele = readFileSync(join(source, 'outils/sw.modele.js'), 'utf8');
-writeFileSync(join(sortie, 'sw.js'), remplacer(remplacer(modele, "'__FICHIERS__'", JSON.stringify(empreintes, null, 2)), '__DATE__', date));
+const liste = (garder) => JSON.stringify(Object.fromEntries(Object.entries(empreintes).filter(([f]) => garder === !A_LA_DEMANDE.test(f))), null, 2);
+writeFileSync(join(sortie, 'sw.js'), remplacer(remplacer(remplacer(modele, "'__FICHIERS__'", liste(true)), "'__LIVRES__'", liste(false)), '__DATE__', date));
 
-console.log(`${NOM}, version du ${date} : ${chemins.length} fichiers gardés sur le téléphone`);
+const livres = chemins.filter((f) => A_LA_DEMANDE.test(f)).length;
+console.log(`${NOM}, version du ${date} : ${chemins.length - livres} fichiers gardés sur le téléphone, ${livres} livres à la demande`);

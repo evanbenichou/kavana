@@ -6,7 +6,7 @@ import { Etoile } from '../composants/Etoile.js';
 import { Particules } from '../composants/Particules.js';
 import { Feuille } from '../composants/Feuille.js';
 import { HistoriqueMitsvot } from '../composants/HistoriqueMitsvot.js';
-import { IconeCoche, IconeSuite, IconeListe } from '../composants/Icones.js';
+import { IconeCoche, IconeSuite, IconeListe, IconeEtoile } from '../composants/Icones.js';
 import { ChoixMitsvot } from './ChoixMitsvot.js';
 import { MOMENTS } from '../donnees/mitsvot.js';
 import { FETES } from '../donnees/fetes.js';
@@ -16,9 +16,10 @@ import { jourCivil, jourDePriere, blocSaint } from '../logique/journee.js';
 import { mitsvotDuJour, mitsvotDuCalendrier, bilan, joursDuMois, grains } from '../logique/mitsvot.js';
 import { riteDuTexte } from '../logique/lecture.js';
 import { dateFr, majuscule, nbMitsvot, JOURS, MOIS } from '../logique/dates.js';
-import { useHorloge } from '../logique/horloge.js';
+import { useHorloge, maintenant } from '../logique/horloge.js';
+import { parachaAPreparer, jourDeLaParacha } from '../logique/etude.js';
 
-export function Mitsvot({ profil, histoire, liste, changerListe, cocher, ouvrirExtrait, ouvrirFete, allerAuxBerakhot }) {
+export function Mitsvot({ profil, histoire, liste, changerListe, cocher, ouvrirExtrait, ouvrirFete, allerAuSiddour, ouvrirEtude, ouvrirParcours }) {
   const ms = useHorloge();
   const lieu = profil.ville;
   const rite = riteDuTexte(profil);
@@ -43,7 +44,9 @@ export function Mitsvot({ profil, histoire, liste, changerListe, cocher, ouvrirE
     <header className="flex items-start justify-between gap-3">
       <div><h1 className="titre text-[30px] text-or-clair">MITSVOT</h1>
         <p className="mt-1 text-[16px] leading-snug text-sable">${majuscule(dateFr(n))}${choisi === null && jourCivil(ms, lieu) !== aujourdhui && ', jusqu’à l’aube'}</p></div>
-      <button type="button" onClick=${() => setChoix(true)} className="-mr-1 flex min-h-12 min-w-14 flex-none flex-col items-center justify-center gap-0.5 text-or-clair"><${IconeListe} /><span className="text-[13px] font-semibold leading-none">Ma liste</span></button>
+      <div className="-mr-1 flex flex-none gap-1">
+        <button type="button" onClick=${ouvrirParcours} className="flex min-h-12 min-w-[60px] flex-col items-center justify-center gap-0.5 text-or-clair"><${IconeEtoile} /><span className="text-[13px] font-semibold leading-none">Parcours</span></button>
+        <button type="button" onClick=${() => setChoix(true)} className="flex min-h-12 min-w-14 flex-col items-center justify-center gap-0.5 text-or-clair"><${IconeListe} /><span className="text-[13px] font-semibold leading-none">Ma liste</span></button></div>
     </header>
 
     <${Bande} ...${{ aujourdhui, n, histoire, liste, lieu, rite, choisir: deplacer }} />
@@ -52,7 +55,7 @@ export function Mitsvot({ profil, histoire, liste, changerListe, cocher, ouvrirE
     <p className="mt-9 px-2 text-center font-titre text-[21px] leading-[1.35] text-or-clair text-balance">« Même les plus vides sont pleins de mitsvot, comme une grenade. »</p>
     <p className="mt-1.5 text-center text-[15px] text-sable">Talmud, Bérakhot 57a</p>
 
-    ${fiche && html`<${FicheMitsva} m=${fiche} fermer=${() => setFiche(null)} ouvrirExtrait=${ouvrirExtrait} ouvrirFete=${ouvrirFete} allerAuxBerakhot=${allerAuxBerakhot}
+    ${fiche && html`<${FicheMitsva} m=${fiche} fermer=${() => setFiche(null)} ouvrirExtrait=${ouvrirExtrait} ouvrirFete=${ouvrirFete} allerAuSiddour=${allerAuSiddour} ouvrirEtude=${ouvrirEtude} profil=${profil}
       retirer=${liste.suivies.includes(fiche.id) && (() => { changerListe({ ...liste, suivies: liste.suivies.filter((x) => x !== fiche.id) }); setFiche(null); })} />`}
     ${choix && html`<${ChoixMitsvot} profil=${profil} liste=${liste} valider=${(l) => { changerListe(l); setChoix(false); }} fermer=${() => setChoix(false)} />`}
   </div>`;
@@ -156,10 +159,17 @@ function Ligne({ m, faite, cocher, ouvrir }) {
 
 /* ---------- Explication d'une mitsva ---------- */
 
-function FicheMitsva({ m, fermer, ouvrirExtrait, ouvrirFete, allerAuxBerakhot, retirer }) {
+function FicheMitsva({ m, fermer, profil, ouvrirExtrait, ouvrirFete, allerAuSiddour, ouvrirEtude, retirer }) {
   const [sur, setSur] = useState(false);
   const fete = m.fiche && FETES[m.fiche];
-  const lire = () => { fermer(); if (m.lien.vue) allerAuxBerakhot(); else ouvrirExtrait({ priere: m.lien.priere, id: m.lien.id }); };
+  const lire = () => {
+    fermer();
+    const n = jourDePriere(maintenant(), profil.ville);
+    if (m.lien.vue) allerAuSiddour(m.lien.vue);
+    else if (m.lien.etude === 'paracha') ouvrirEtude({ page: 'paracha', ...parachaAPreparer(jourDeLaParacha(maintenant(), profil.ville), profil.ville.israel) });
+    else if (m.lien.etude) ouvrirEtude({ page: m.lien.etude, n });
+    else ouvrirExtrait({ priere: m.lien.priere, id: m.lien.id, ...(m.lien.bloc && { bloc: m.lien.bloc }) });
+  };
   return html`<${Feuille} onglet titre=${m.nom} fermer=${fermer}>
     ${m.he && html`<p lang="he" dir="rtl" className="mt-1 text-center font-titre text-[34px] leading-tight text-or-clair">${m.he}</p>`}
     <p className="mt-3 text-[17px] leading-relaxed">${m.texte ?? 'Une habitude que tu as ajoutée à ta liste.'}</p>

@@ -9,6 +9,8 @@ exceptions([
  ['וּלְעָבְדְךָ','ouléovdékha'],['וּלְעָבְדְּךָ','ouléovdékha'],['וּלְעָבְדָךְ','ouléovdakh'],['נַעֲבָדְךָ','naavodkha'],['זְכָר','zékhor'],['תִּזְכָּר','tizkor'],['וּגְדָל','ouguédol'],
  ['וּבְשָׁכְבְּךָ','ouvéchokhbékha'],['בְּשָׁכְבֵנוּ','béchokhvénou'],['בְּשֹׁכְבֵנוּ','béchokhvénou'],['וּלְעָבְדוֹ','ouléovdo'],['לִשְׁמָרְךָ','lichmorkha'],['יִשְׁמָרְךָ','yichmorkha'],['יִשְׁמָר','yichmor'],
  ['שָׁמְרֵם','chomrém'],['גָּמְלֵם','gomlém'],
+ // vérifiés avec le Tanakh selon la Massora, qui distingue les deux qamats
+ ['שָׁמְרֵנִי','chomréni'],['יַעֲמָס','yaamos'],['יַעֲמָד','yaamod'],['שָׁפְטָה','chofta'],['תִּשְׁמָר','tichmor'],['חָק','’hok'],['בְּרָב','bérov'],['לִמְשָׁל','limchol'],['יִמְשָׁל','yimchol'],['לְשָׂבְעָה','léssova'],['קָדָשִׁים','kodachim'],
  // divers
  ['קוּדְשָׁא','koudcha'],['יְקַדְּמוּנוּ','yékadémounou'],['אֹיְבֶיךָ','oyévékha'],['קְדֻשָּׁתְךָ','kédouchatékha'],['וַיְבַלְּעוּהָ','vayévaléouha'],['בְּגָבְהֵי','bégovhé'],
  ['וָחֳלָאִים','va’holaïm'],['סַמְמָנֶיהָ','samémanéha'],['לִיגְיוֹנִים','ligyonim'],['לִיגְיוֹנוֹת','ligyonot'],['מָרְדְּכַי','Mordékhaï'],['וְאֶסְתֵּר','véEstér'],

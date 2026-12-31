@@ -1,0 +1,35 @@
+// Hilloulot : anniversaires de la disparition des Sages et des tsadikim, en date hébraïque. À FAIRE RELIRE PAR UN RABBIN.
+// Dates comparées au « calendrier des jours de souvenir » du site Yeshiva (yeshiva.org.il) et aux bulletins de Hevrat Pinto.
+// [mois, jour, nom, qui était-ce]. « adar » désigne Adar II les années à treize mois.
+
+export const HILLOULOT = [
+  ['tichri', 18, 'Rabbi Na’hman de Breslev', 'Un maître du ’hassidisme, connu pour ses contes et pour son appel à la joie. Né en 1772, mort à Ouman en 1810.'],
+  ['tichri', 19, 'Le Gaon de Vilna', 'Rabbi Éliyahou, l’un des plus grands savants d’Europe. Plusieurs horaires de cette appli suivent son avis. Mort en 1797.'],
+  ['tichri', 25, 'Rabbi Lévi Its’hak de Berditchev', 'Un maître ’hassidique qui prenait toujours la défense de son peuple. Mort en 1809.'],
+  ['tichri', 29, 'Chimon le Juste', 'Un des derniers Sages de la Grande Assemblée. « Le monde tient sur trois choses », c’est lui.'],
+  ['hechvan', 3, 'Rav Ovadia Yossef', 'Grand rabbin séfarade d’Israël et grand décisionnaire. Né à Bagdad, mort à Jérusalem en 2013.'],
+  ['hechvan', 11, 'Ra’hel Iménou', 'Notre mère Ra’hel, l’épouse de Yaakov et la mère de Yossef et de Binyamin. Beaucoup vont prier sur sa tombe, près de Beth-Lé’hem.'],
+  ['hechvan', 15, 'Le ’Hazon Ich', 'Rabbi Avraham Yéchaya Karelitz, un guide du monde de la Torah en Israël. Mort à Bné Brak en 1953.'],
+  ['tevet', 20, 'Le Rambam', 'Maïmonide, médecin, philosophe et auteur du Michné Torah, qui met en ordre toute la loi juive. Né à Cordoue, mort en Égypte en 1204.'],
+  ['tevet', 20, 'Rabbi Yaakov Abou’hatséra', 'L’Abir Yaakov, maître de la communauté du Tafilalet, au Maroc, et grand-père de Baba Salé. Mort en 1880, à Damanhour, en Égypte.'],
+  ['chevat', 4, 'Baba Salé', 'Rabbi Israël Abou’hatséra, venu du Maroc à Nétivot, connu pour sa prière et sa table ouverte à tous. Mort en 1984.'],
+  ['adar', 7, 'Moché Rabbénou', 'Moché, qui a fait sortir le peuple d’Égypte et reçu la Torah. La tradition place sa naissance et sa mort le même jour. Les années à treize mois, certains le marquent au premier Adar.'],
+  ['adar', 11, 'Le ’Hida', 'Rabbi ’Haïm Yossef David Azoulay, grand voyageur et auteur de dizaines de livres. Né à Jérusalem, mort à Livourne en 1806.'],
+  ['adar', 13, 'Rabbi Moché Feinstein', 'Un grand décisionnaire du siècle dernier, auteur du Igrot Moché. Mort à New York en 1986.'],
+  ['nissan', 11, 'Le Ramban', 'Na’hmanide, médecin et commentateur de la Torah, né à Gérone. Il a passé la fin de sa vie en terre d’Israël. Mort en 1270.'],
+  ['nissan', 13, 'Rabbi Yossef Caro', 'L’auteur du Choul’han Aroukh, le code de la loi juive. Mort à Safed en 1575.'],
+  ['iyar', 14, 'Rabbi Méïr Baal Hanès', 'Un Sage de la Michna. Beaucoup donnent à la tsédaka en son honneur quand ils ont perdu quelque chose. Sa tombe est à Tibériade.'],
+  ['iyar', 18, 'Rabbi Chimon bar Yo’haï', 'Un élève de Rabbi Akiva, à qui la tradition attribue le Zohar. Sa hilloula, à Lag Baomer, réunit des foules à Méron.'],
+  ['iyar', 18, 'Le Rema', 'Rabbi Moché Isserles, de Cracovie. Ses notes sur le Choul’han Aroukh donnent les usages ashkénazes. Mort en 1572.'],
+  ['iyar', 26, 'Le Ram’hal', 'Rabbi Moché ’Haïm Luzzatto, l’auteur du Sentier des justes. Né à Padoue, mort à Acre en 1746.'],
+  ['sivan', 25, 'Rav Mordékhaï Éliyahou', 'Grand rabbin séfarade d’Israël. Mort à Jérusalem en 2010.'],
+  ['tamouz', 3, 'Le Rabbi de Loubavitch', 'Rabbi Mena’hem Mendel Schneerson, qui a envoyé des émissaires dans le monde entier. Mort à New York en 1994.'],
+  ['tamouz', 15, 'Le Or Ha’haïm', 'Rabbi ’Haïm ben Attar, né à Salé, au Maroc, commentateur de la Torah. Mort à Jérusalem en 1743.'],
+  ['tamouz', 29, 'Rachi', 'Rabbi Chelomo Its’haki, de Troyes, en Champagne. Son commentaire accompagne la Torah et le Talmud depuis neuf siècles. Mort en 1105.'],
+  ['av', 5, 'Le Ari', 'Rabbi Its’hak Louria, maître de la kabbale à Safed. Mort en 1572, à 38 ans.'],
+  ['eloul', 3, 'Rav Kook', 'Le premier grand rabbin ashkénaze de la terre d’Israël. Mort à Jérusalem en 1935.'],
+  ['eloul', 13, 'Le Ben Ich ’Haï', 'Rabbi Yossef ’Haïm, de Bagdad. Beaucoup de communautés séfarades suivent ses décisions. Mort en 1909.'],
+  ['eloul', 18, 'Le Maharal de Prague', 'Rabbi Yéhouda Loew, penseur et maître. Mort en 1609.'],
+  ['eloul', 24, 'Le ’Hafets ’Haïm', 'Rabbi Israël Méïr Hacohen, auteur de la Michna Béroura et d’un livre sur les paroles qui font du tort. Mort en 1933.'],
+  ['eloul', 26, 'Rabbi ’Haïm Pinto', 'Le grand rabbin de Mogador, au Maroc, aujourd’hui Essaouira. Sa hilloula y réunit des Juifs du monde entier. Mort en 1845.'],
+];

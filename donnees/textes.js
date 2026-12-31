@@ -25,20 +25,25 @@ export const DELAIS = [5, 10, 15, 30, 45];
 
 /** Explications affichées quand on touche un horaire */
 export const ZMANIM = [
-  { id: 'aube', nom: 'Aube', texte: 'Première lueur du jour. Cha’harit devient possible si tu ne peux pas attendre le lever du soleil. Le tallit et les téfilines se mettent un peu plus tard, quand il fait assez clair pour reconnaître quelqu’un.' },
-  { id: 'lever', nom: 'Lever du soleil', texte: 'Le meilleur moment pour commencer l’Amida de Cha’harit.' },
-  { id: 'finChema', nom: 'Limite du Chéma', texte: 'Dernier moment pour lire le Chéma du matin : fin de la 3e heure solaire, selon le Gaon de Vilna.' },
-  { id: 'finChaharit', nom: 'Limite de Cha’harit', texte: 'Fin de la 4e heure solaire. En retard ? Tu peux encore prier jusqu’au milieu du jour.' },
-  { id: 'midi', nom: 'Milieu du jour', texte: 'Le soleil est au plus haut, à mi-chemin entre son lever et son coucher.' },
-  { id: 'minhaGuedola', nom: 'Minha Guedola', texte: 'Une demi-heure solaire après le milieu du jour, et jamais moins de 30 minutes. Minha peut commencer.' },
-  { id: 'minhaKetana', nom: 'Minha Ketana', texte: 'Deux heures et demie solaires avant le coucher du soleil. Beaucoup préfèrent prier Minha à partir d’ici.' },
-  { id: 'plag', nom: 'Plag Haminha', texte: 'Une heure et quart solaire avant le coucher du soleil. Certains prient déjà Arvit à partir d’ici.' },
-  { id: 'coucher', nom: 'Coucher du soleil', texte: 'Limite de Minha. Après, certains avis laissent encore quelques minutes : demande à ton rabbin. Au calendrier hébraïque, le jour suivant commence.' },
-  { id: 'nuit', nom: 'Tombée de la nuit', texte: 'Trois petites étoiles sont visibles : le soleil est à 8,5° sous l’horizon. Chabbat se termine et Arvit commence. Les jeûnes finissent quelques minutes plus tôt.' },
+  { id: 'aube', groupe: 'Matin', nom: 'Aube', texte: 'Première lueur du jour. Cha’harit devient possible si tu ne peux pas attendre le lever du soleil.' },
+  { id: 'tefilines', groupe: 'Matin', nom: 'Tallit et téfilines', texte: 'Il fait assez clair pour reconnaître quelqu’un à deux mètres. On peut mettre le tallit et les téfilines, avec leurs bénédictions. Selon les avis, c’est un peu plus tôt ou un peu plus tard.' },
+  { id: 'lever', groupe: 'Matin', nom: 'Lever du soleil', texte: 'Le meilleur moment pour commencer l’Amida de Cha’harit.' },
+  { id: 'finChemaTot', groupe: 'Matin', nom: 'Limite stricte du Chéma', texte: 'Fin de la 3e heure selon le Maguen Avraham, qui compte les heures de l’aube à la nuit noire. Lire le Chéma avant convient à tous les avis.' },
+  { id: 'finChema', groupe: 'Matin', nom: 'Limite du Chéma', texte: 'Dernier moment pour lire le Chéma du matin : fin de la 3e heure solaire, selon le Gaon de Vilna.' },
+  { id: 'finChaharitTot', groupe: 'Matin', nom: 'Limite stricte de Cha’harit', texte: 'Fin de la 4e heure selon le Maguen Avraham.' },
+  { id: 'finChaharit', groupe: 'Matin', nom: 'Limite de Cha’harit', texte: 'Fin de la 4e heure solaire. En retard ? Tu peux encore prier jusqu’au milieu du jour.' },
+  { id: 'midi', groupe: 'Après-midi', nom: 'Milieu du jour', texte: 'Le soleil est au plus haut, à mi-chemin entre son lever et son coucher.' },
+  { id: 'minhaGuedola', groupe: 'Après-midi', nom: 'Minha Guedola', texte: 'Une demi-heure solaire après le milieu du jour, et jamais moins de 30 minutes. Minha peut commencer.' },
+  { id: 'minhaKetana', groupe: 'Après-midi', nom: 'Minha Ketana', texte: 'Deux heures et demie solaires avant le coucher du soleil. Beaucoup préfèrent prier Minha à partir d’ici.' },
+  { id: 'plag', groupe: 'Après-midi', nom: 'Plag Haminha', texte: 'Une heure et quart solaire avant le coucher du soleil. Certains prient déjà Arvit à partir d’ici.' },
+  { id: 'coucher', groupe: 'Soir et nuit', nom: 'Coucher du soleil', texte: 'Limite de Minha. Après, certains avis laissent encore quelques minutes : demande à ton rabbin. Au calendrier hébraïque, le jour suivant commence.' },
+  { id: 'nuit', groupe: 'Soir et nuit', nom: 'Tombée de la nuit', texte: 'Trois petites étoiles sont visibles : le soleil est à 8,5° sous l’horizon. Chabbat se termine et Arvit commence. Les jeûnes finissent quelques minutes plus tôt.' },
+  { id: 'rabbenouTam', groupe: 'Soir et nuit', nom: 'Nuit de Rabbénou Tam', texte: 'Un avis plus tardif sur la tombée de la nuit. Certains attendent cette heure pour finir Chabbat.' },
+  { id: 'minuit', groupe: 'Soir et nuit', nom: 'Milieu de la nuit', texte: 'À mi-chemin entre le coucher et le lever du soleil. Le mieux est de dire Arvit avant.' },
 ];
 
 /** Mots à proposer dans la recherche, tant que rien n'est tapé */
-export const IDEES_RECHERCHE = ['Chéma', 'Modé ani', 'Voyage', 'Guérison', 'Merci', 'Eau', 'Paix', 'Alénou'];
+export const IDEES_RECHERCHE = ['Chéma', 'Avocat', 'Psaume 121', 'Voyage', 'Guérison', 'Noa’h', 'Merci', 'Alénou'];
 
 /** Autres mots qui mènent à une prière ou à une bénédiction (sans accents, orthographes courantes) */
 export const MOTS_CLES = {
@@ -96,15 +101,22 @@ export const A_PROPOS_DES_TEXTES = {
     ],
   },
   psaumes: 'Psaumes et versets de la Bible en français : Bible du Rabbinat, 1899, libre de droits.',
+  etude: [
+    'Téhilim et Tanakh : hébreu de tanach.us et Bible du Rabbinat, 1899, libres de droits, publiés par Sefaria.',
+    'Michna : hébreu de Torat Emet, traduction de Moïse Schwab (1878-1890), libres de droits, publiés par Sefaria. Elle ne couvre pas tous les traités. Les Pirké Avot et quelques passages manquants ont été traduits pour l’appli.',
+    'Les parachiot racontées ont été écrites pour l’appli, d’après le texte de la Torah. Le découpage en sept parties vient de Hebcal.',
+    'Les bénédictions des aliments viennent de plusieurs listes rabbiniques comparées entre elles. Quand les avis diffèrent, c’est écrit.',
+  ],
   provisoire: [
     'Le reste du français a été traduit pour l’appli, et la phonétique est produite par un programme. Les deux sont une première version.',
-    'Un rabbin de chaque rite doit relire l’ensemble avant la publication, hébreu compris : des fautes de frappe de la source ont été corrigées.',
+    'Un rabbin de chaque rite doit relire l’ensemble avant la publication, avec la liste des aliments, les parachiot racontées et les hilloulot. Dans l’hébreu, des fautes de frappe de la source ont été corrigées.',
     'En attendant, garde ton siddour habituel à portée de main.',
   ],
   manque: [
     'Les offices de Chabbat et des fêtes, et le Kiddouch.',
     'Moussaf, à Roch ’Hodech et à ’Hol Hamoed.',
-    'Le texte de la lecture de la Torah, la Méguila d’Esther et les Kinot.',
+    'Dans Cha’harit, le passage lu le lundi et le jeudi. La paracha entière est dans Étude.',
+    'Les Kinot de Ticha Béav, et la phonétique du Tanakh et de la Michna.',
     'Les Séli’hot des jours de jeûne et le Vidouï de la veille de Kippour.',
     'Des passages d’étude du matin, comme la ligature d’Its’hak.',
     'Dans Birkat hamazon, les passages de Chabbat et des fêtes.',

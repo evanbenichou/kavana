@@ -26,7 +26,7 @@ export function Feuille({ titre, fermer, children, voile = true, onglet = false,
         <h2 className="font-titre text-[25px] leading-tight text-or-clair">${titre}</h2>
         <button type="button" onClick=${fermer} className="bouton-icone" aria-label="Fermer"><${IconeFermer} /></button>
       </header>
-      <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-[max(24px,env(safe-area-inset-bottom))]">${children}</div>
+      <div tabIndex="0" className="sans-contour min-h-0 flex-1 overflow-y-auto px-6 pb-[max(24px,env(safe-area-inset-bottom))]">${children}</div>
     </div>
   </div>`;
   const dessus = onglet && document.getElementById('dessus');
