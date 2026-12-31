@@ -97,7 +97,7 @@ function CartePriere({ priere, n, lieu, profil, r, rite, ms, ouvrir, texte, fait
   const demain = lendemain(n, ms, lieu);
   if (s === 'a-venir') quand = demain ? `Commence ${demain} à ${hhmm(f.debut, lieu.tz)}` : `Commence à ${hhmm(f.debut, lieu.tz)}, dans ${duree(f.debut - ms)}`;
   if (s === 'encore-possible') quand = `Encore possible jusqu’à ${hhmm(f.tardive, lieu.tz)}`;
-  if (s === 'passee') quand = `Terminée à ${hhmm(f.tardive ?? f.limite, lieu.tz)}`;
+  if (s === 'passee') quand = `Passée depuis ${hhmm(f.tardive ?? f.limite, lieu.tz)}`;
   if (s === 'faite') quand = 'Faite aujourd’hui';
   const autre = autreOffice(priere, n, lieu.israel);
   if (autre) quand = 'Texte des jours de semaine';

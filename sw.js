@@ -1,5 +1,5 @@
 // Garde Kavana sur le téléphone : elle s'ouvre tout de suite, même sans réseau.
-// Fichier fabriqué par outils/web.mjs, à ne pas modifier à la main. Version du 31 décembre 2026 à 19:01.
+// Fichier fabriqué par outils/web.mjs, à ne pas modifier à la main. Version du 31 décembre 2026 à 19:04.
 //
 // Mise à jour : une nouvelle version n'est utilisée que si tous ses fichiers sont arrivés, et arrivés intacts.
 // Seuls les fichiers qui ont changé sont téléchargés.
@@ -61,8 +61,8 @@ const FICHIERS = {
   "ecrans/Parcours.js": "ada4520ccf7ee248",
   "ecrans/Recherche.js": "5b66fa0fc485a0a5",
   "ecrans/Reglages.js": "20ab46abfd0cab32",
-  "ecrans/Siddour.js": "8df14d4163de7e50",
-  "index.html": "459f485fb8b71b9e",
+  "ecrans/Siddour.js": "2311a12f84607986",
+  "index.html": "ada73967e09c78d5",
   "lib/htm.umd.js": "7a31776e04bd4afd",
   "lib/react-dom.production.min.js": "35f4f974f4b2bcd4",
   "lib/react.production.min.js": "d949f1c3687aedad",
