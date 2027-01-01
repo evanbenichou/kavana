@@ -26,8 +26,20 @@ export function jourHebraique(ms, lieu) {
   return ms >= z(lieu, n).coucher ? n + 1 : n;
 }
 
+/** Fin de ce qui se fait de jour : le coucher du soleil ou, quand Chabbat ou une fête commence ce soir, l'heure des bougies */
+export function finDuJour(lieu, n) {
+  const jour = z(lieu, n);
+  return veilleDeJourSaint(n, lieu.israel) ? jour.bougies : jour.coucher;
+}
+
+/** Chabbat ou une fête commence-t-il ce soir ? */
+export const veilleDeJourSaint = (n, israel) => !estJourSaint(n, israel) && estJourSaint(n + 1, israel);
+/** « Chabbat » ou « la fête » qui commence ce soir */
+export const ceQuiCommence = (n) => (jourSemaine(n + 1) === 6 ? 'Chabbat' : 'la fête');
+
 /**
  * Fenêtres des trois prières d'une journée.
+ * La veille de Chabbat ou d'une fête, Minha se dit avant les bougies ; à la synagogue, souvent juste après, avant le coucher du soleil.
  * ouverture : dès quand c'est possible ; debut : moment recommandé ; limite : heure limite ;
  * tardive : jusqu'à quand on peut encore prier en cas de retard ;
  * anticipee : dès quand on peut noter Arvit, car beaucoup de communautés la disent avant la nuit, à partir du Plag.
@@ -38,7 +50,7 @@ export function fenetres(lieu, n) {
   const milieuNuit = Math.floor((jour.coucher + demain.lever) / 2 / 60000) * 60000;
   return {
     chaharit: { ouverture: jour.aube, debut: jour.lever, limite: jour.finChaharit, tardive: jour.midi, chema: jour.finChema },
-    minha: { ouverture: jour.minhaGuedola, debut: jour.minhaGuedola, limite: jour.coucher, tardive: null },
+    minha: { ouverture: jour.minhaGuedola, debut: jour.minhaGuedola, limite: finDuJour(lieu, n), tardive: veilleDeJourSaint(n, lieu.israel) ? jour.coucher : null },
     arvit: { ouverture: jour.nuit, debut: jour.nuit, limite: milieuNuit, tardive: demain.aube, anticipee: jour.plag },
   };
 }

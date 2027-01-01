@@ -36,7 +36,7 @@ export const ZMANIM = [
   { id: 'minhaGuedola', groupe: 'Après-midi', nom: 'Minha Guedola', texte: 'Une demi-heure solaire après le milieu du jour, et jamais moins de 30 minutes. Minha peut commencer.' },
   { id: 'minhaKetana', groupe: 'Après-midi', nom: 'Minha Ketana', texte: 'Deux heures et demie solaires avant le coucher du soleil. Beaucoup préfèrent prier Minha à partir d’ici.' },
   { id: 'plag', groupe: 'Après-midi', nom: 'Plag Haminha', texte: 'Une heure et quart solaire avant le coucher du soleil. Certains prient déjà Arvit à partir d’ici.' },
-  { id: 'coucher', groupe: 'Soir et nuit', nom: 'Coucher du soleil', texte: 'Limite de Minha. Après, certains avis laissent encore quelques minutes : demande à ton rabbin. Au calendrier hébraïque, le jour suivant commence.' },
+  { id: 'coucher', groupe: 'Soir et nuit', nom: 'Coucher du soleil', texte: 'Limite de Minha et des téfilines. Le vendredi et les veilles de fête, c’est plus tôt : avant les bougies. Certains avis laissent encore quelques minutes à Minha : demande à ton rabbin. Au calendrier hébraïque, le jour suivant commence.' },
   { id: 'nuit', groupe: 'Soir et nuit', nom: 'Tombée de la nuit', texte: 'Trois petites étoiles sont visibles : le soleil est à 8,5° sous l’horizon. Chabbat se termine et Arvit commence. Les jeûnes finissent quelques minutes plus tôt.' },
   { id: 'rabbenouTam', groupe: 'Soir et nuit', nom: 'Nuit de Rabbénou Tam', texte: 'Un avis plus tardif sur la tombée de la nuit. Certains attendent cette heure pour finir Chabbat.' },
   { id: 'minuit', groupe: 'Soir et nuit', nom: 'Milieu de la nuit', texte: 'À mi-chemin entre le coucher et le lever du soleil. Le mieux est de dire Arvit avant.' },

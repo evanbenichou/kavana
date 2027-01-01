@@ -4,6 +4,7 @@
 import { cle, dateCivile, jourAbsolu, jourSemaine, versHebreu, fetesDuJour, estJourSaint, omer, parachiotDuChabbat, PARACHIOT } from './calendrier.js';
 import { zmanim, hhmm } from './zmanim.js';
 import { soirDe, allumageHanouka, finDuHamets } from './fetes.js';
+import { finDuJour, veilleDeJourSaint, ceQuiCommence } from './journee.js';
 import { MITSVOT, DU_CALENDRIER } from '../donnees/mitsvot.js';
 
 const z = (lieu, n) => zmanim(lieu, dateCivile(n));
@@ -42,8 +43,10 @@ function precision(m, n, ms, lieu, rite) {
   if (m.id === 'tefilines') {
     if (tefilinesLe(n, lieu, rite) === 'selon') return '’Hol Hamoed : selon ta communauté';
     if (fetesDuJour(n, lieu.israel).some((f) => f.id === '9-av')) return 'Ticha Béav : souvent à Minha';
-    if (enCours && ms < jour.midi) return `Ce matin, ou jusqu’à ${heure(jour.coucher)}`;
-    if (enCours && ms < jour.coucher) return `Encore possible jusqu’à ${heure(jour.coucher)}`;
+    const fin = finDuJour(lieu, n);
+    const avant = veilleDeJourSaint(n, lieu.israel) ? `, avant ${ceQuiCommence(n)}` : '';
+    if (enCours && ms < jour.midi) return `Ce matin, ou jusqu’à ${heure(fin)}${avant}`;
+    if (enCours && ms < fin) return `Encore possible jusqu’à ${heure(fin)}${avant}`;
   }
   if (m.id === 'chema-matin' && enCours && ms < jour.finChema) return `Avant ${heure(jour.finChema)}`;
   return m.detail;
@@ -78,10 +81,10 @@ export function mitsvotDuCalendrier(n, lieu) {
   }
   const pourim = jerusalem ? 'chouchan-pourim' : 'pourim';
   if (a(n, pourim) && !chabbat) {
-    ajouter('megila-jour', `Avant ${hhmm(z(lieu, n).coucher, tz)}`);
+    ajouter('megila-jour', `Avant ${hhmm(finDuJour(lieu, n), tz)}`);
     ajouter('michloah');
     ajouter('matanot');
-    ajouter('seouda', `Avant ${hhmm(z(lieu, n).coucher, tz)}`);
+    ajouter('seouda', `Avant ${hhmm(finDuJour(lieu, n), tz)}`);
   }
 
   if (h.mois === 'nissan' && h.jour === 14 && !chabbat) ajouter('biour', `Avant ${hhmm(finDuHamets(n, lieu).bruler, tz)}`);

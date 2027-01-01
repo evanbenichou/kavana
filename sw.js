@@ -1,5 +1,5 @@
 // Garde Kavana sur le téléphone : elle s'ouvre tout de suite, même sans réseau.
-// Fichier fabriqué par outils/web.mjs, à ne pas modifier à la main. Version du 31 décembre 2026 à 19:04.
+// Fichier fabriqué par outils/web.mjs, à ne pas modifier à la main. Version du 1 janvier 2027 à 16:02.
 //
 // Mise à jour : une nouvelle version n'est utilisée que si tous ses fichiers sont arrivés, et arrivés intacts.
 // Seuls les fichiers qui ont changé sont téléchargés.
@@ -39,13 +39,13 @@ const FICHIERS = {
   "donnees/lectures.js": "c94bb048d2d293bf",
   "donnees/minha-ashkenaze.json": "afa5ac8cc8767a6b",
   "donnees/minha-sepharade.json": "8e5f930b77d7fa0e",
-  "donnees/mitsvot.js": "02310b4ced16254e",
+  "donnees/mitsvot.js": "e9315ffd72018d92",
   "donnees/recits.js": "cf2db234be7fcc6e",
   "donnees/tehilim.json": "9a51e668787dfc39",
-  "donnees/textes.js": "cbf9de2c5b716407",
+  "donnees/textes.js": "208faf9b6862e8a2",
   "donnees/versets.js": "cec67a62c369a936",
   "donnees/villes.js": "556f46a96ceb7998",
-  "ecrans/Accueil.js": "708f598179186c8d",
+  "ecrans/Accueil.js": "bb9a73f6f5d6bdfd",
   "ecrans/Aliments.js": "3ce7e1837eff22a7",
   "ecrans/Bientot.js": "46321e09ca3c2eb9",
   "ecrans/Calendrier.js": "396be3314931c2d9",
@@ -54,7 +54,7 @@ const FICHIERS = {
   "ecrans/Extrait.js": "dfb6c956cb065152",
   "ecrans/Fete.js": "5352df7bbdfc1d34",
   "ecrans/Lecteur.js": "ed5196694470a2d4",
-  "ecrans/MesDates.js": "e449a252fdfffaf2",
+  "ecrans/MesDates.js": "2ef080a91ebd0ade",
   "ecrans/Mitsvot.js": "14f6897c413fbc59",
   "ecrans/Onboarding.js": "2dae3d61858e5a31",
   "ecrans/PagesEtude.js": "7340d2110bd1bc6b",
@@ -62,7 +62,7 @@ const FICHIERS = {
   "ecrans/Recherche.js": "5b66fa0fc485a0a5",
   "ecrans/Reglages.js": "20ab46abfd0cab32",
   "ecrans/Siddour.js": "2311a12f84607986",
-  "index.html": "ada73967e09c78d5",
+  "index.html": "373a732e622cfdf0",
   "lib/htm.umd.js": "7a31776e04bd4afd",
   "lib/react-dom.production.min.js": "35f4f974f4b2bcd4",
   "lib/react.production.min.js": "d949f1c3687aedad",
@@ -77,11 +77,11 @@ const FICHIERS = {
   "logique/etude.js": "a9f276154b265b3c",
   "logique/fetes.js": "5533be22ba60782d",
   "logique/horloge.js": "52851a76b3dda2ec",
-  "logique/journee.js": "dbb4167710a49cde",
+  "logique/journee.js": "2a7937e9b53c0525",
   "logique/lecture.js": "ed1c4614ba5607d0",
   "logique/liste.js": "29d1ccd273c9ddc2",
   "logique/miseajour.js": "b2c97a8a90902f57",
-  "logique/mitsvot.js": "94ed4e33400e4aa9",
+  "logique/mitsvot.js": "c88de9551dce6e19",
   "logique/moments.js": "ccf57135ac25ddf8",
   "logique/nord.js": "9161a3cbd87b5cd7",
   "logique/office.js": "20b409ac2eed8435",

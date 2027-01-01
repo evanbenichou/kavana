@@ -16,6 +16,7 @@ import { zmanim, instant, hhmm, duree, heureLocale, HEURE } from '../logique/zma
 import {
   PRIERES, NOMS, NOMS_HE, OBJECTIFS, jourCivil, jourDePriere, jourHebraique, fenetres, statut, peutSeNoter, lendemain, blocSaint, blocTermine,
   prieresDuBloc, sortieDeChabbat, jeuneProche, priereEnAvant, serie, semaine, avecTefilines,
+  finDuJour, veilleDeJourSaint, ceQuiCommence,
 } from '../logique/journee.js';
 import { ficheDe } from '../logique/fetes.js';
 import { tefilinesLe } from '../logique/mitsvot.js';
@@ -91,7 +92,7 @@ export function Accueil({ profil, suivi, mitsvot, dates, lecture, cocher, cocher
     ${bloc.enCours
       ? html`<${PrieresDuBloc} bloc=${bloc} lieu=${lieu} />`
       : html`<${PrieresDuJour} jour=${jour} ms=${ms} lieu=${lieu} cocher=${cocher}
-          tefilines=${tefilines && tefilinesLe(jour.n, lieu, riteDuTexte(profil)) !== 'non' && html`<${Tefilines} z=${jour.z} ms=${ms} lieu=${lieu} heure=${mitsvot[cle(jour.n)]?.tefilines} cocher=${() => cocherMitsva(jour.n, 'tefilines')} />`} />`}
+          tefilines=${tefilines && tefilinesLe(jour.n, lieu, riteDuTexte(profil)) !== 'non' && html`<${Tefilines} n=${jour.n} ms=${ms} lieu=${lieu} heure=${mitsvot[cle(jour.n)]?.tefilines} cocher=${() => cocherMitsva(jour.n, 'tefilines')} />`} />`}
 
     ${!bloc.enCours && html`<section className="mt-9"><h2 className="titre titre-section">${jour.civil === bloc.premier - 1 ? 'AUJOURD’HUI' : 'CETTE SEMAINE'}</h2>
       ${jour.civil !== bloc.premier - 1 && html`<${CarteSemaine} ...${{ bloc, lieu, civil: jour.civil, deuil, ouvrirFete, ouvrirEtude }} />`}
@@ -173,7 +174,7 @@ function CentreDuCadran({ jour, ms, lieu, suivi }) {
   const fin = s.statut === 'encore-possible' ? s.tardive : s.limite;
   return html`<p className="titre-centre text-or-clair">${NOMS[s.priere].toUpperCase()}</p>
     <${Chiffres} ms=${(s.statut === 'a-venir' ? s.debut : fin) - ms} className="mt-0.5" />
-    <p className="legende-centre">${s.statut === 'a-venir' ? 'avant le début' : 'avant la fin'}</p>`;
+    <p className="legende-centre">${s.statut === 'a-venir' ? 'avant le début' : (s.priere === 'minha' && s.statut === 'en-cours' && s.tardive ? `avant ${ceQuiCommence(s.n)}` : 'avant la fin')}</p>`;
 }
 
 function Actions({ jour, ms, lieu, suivi, lecture, toutesFaites, prenom, cocher, ouvrirSiddour }) {
@@ -228,6 +229,7 @@ function PrieresDuJour({ jour, ms, lieu, cocher, tefilines }) {
               <span lang="he" dir="rtl" className="font-titre text-[20px] leading-none text-or">${NOMS_HE[p]}</span></h3>
             <p className="mt-1.5 text-[16px] tabular-nums">${hhmm(f.debut, lieu.tz)} à ${hhmm(f.limite, lieu.tz)}</p>
             ${s !== 'faite' && html`<p className=${cx('text-[15px] leading-snug', active ? 'font-semibold text-or-clair' : 'text-sable')}>${detail}</p>`}
+            ${p === 'minha' && s !== 'faite' && f.tardive && html`<p className="mt-0.5 text-[15px] leading-snug text-sable">À la synagogue, souvent après les bougies, avant ${hhmm(f.tardive, lieu.tz)}</p>`}
           </div>
           ${s !== 'reportee' && html`<${BoutonFaite} nom=${NOMS[p]} faite=${s === 'faite'} partielle=${jour.coche.partielles?.includes(p)} desactive=${s === 'a-venir' && !peutSeNoter(f, ms)} surClic=${() => cocher(jour.n, p)}
             heure=${peutSeNoter(f, moment) && moment < (f.tardive ?? f.limite) ? `à ${hhmm(moment, lieu.tz)}` : ''} />`}
@@ -238,13 +240,14 @@ function PrieresDuJour({ jour, ms, lieu, cocher, tefilines }) {
 }
 
 /** Pour ceux dont l'objectif est de mettre les téfilines : à cocher ici, sans passer par l'onglet Mitsvot */
-function Tefilines({ z, ms, lieu, heure, cocher }) {
+function Tefilines({ n, ms, lieu, heure, cocher }) {
   const faite = Boolean(heure);
-  const possible = ms < z.coucher;
+  const fin = finDuJour(lieu, n); // le vendredi et les veilles de fête : avant les bougies
+  const possible = ms < fin;
   return html`<article className=${cx('carte flex items-center gap-3 py-4 pl-5 pr-3.5', !faite && possible && 'carte-active')}>
     <div className="flex-1"><h3 className="flex items-baseline gap-2.5"><span className="font-titre text-[25px] leading-none">Téfilines</span>
         <span lang="he" dir="rtl" className="font-titre text-[20px] leading-none text-or">תפילין</span></h3>
-      <p className="mt-1.5 text-[15px] leading-snug text-sable">${possible ? `Possible jusqu’à ${hhmm(z.coucher, lieu.tz)}` : (faite ? 'Pour aujourd’hui' : 'Tu les as mises ? Note-le ici.')}</p></div>
+      <p className="mt-1.5 text-[15px] leading-snug text-sable">${possible ? `Possible jusqu’à ${hhmm(fin, lieu.tz)}${veilleDeJourSaint(n, lieu.israel) ? `, avant ${ceQuiCommence(n)}` : ''}` : (faite ? 'Pour aujourd’hui' : 'Tu les as mises ? Note-le ici.')}</p></div>
     <${BoutonFaite} nom="Téfilines" faite=${faite} libelle=${['Mises', 'Je les ai mises']} dire="J’ai mis les téfilines" heure=${heure > 1 ? `à ${hhmm(heure, lieu.tz)}` : ''} surClic=${cocher} />
   </article>`;
 }

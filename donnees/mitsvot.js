@@ -13,7 +13,7 @@ export const MITSVOT = [
   { id: 'netilat', moment: 'matin', nom: 'Nétilat yadayim', he: 'נטילת ידיים', quoi: 'Se laver les mains au réveil', detail: 'Au réveil, trois fois chaque main',
     texte: 'Au réveil, on verse de l’eau avec un récipient, trois fois sur chaque main, en alternant : la droite, puis la gauche. Ensuite, on dit la bénédiction.', lien: { titre: 'Lire la bénédiction', priere: 'chaharit', id: 'reveil', bloc: 4 } },
   { id: 'tefilines', moment: 'matin', nom: 'Téfilines', he: 'תפילין', quoi: 'Le matin, sauf Chabbat et fêtes', detail: 'Le matin', sauf: ['saint'],
-    texte: 'Deux boîtes de cuir avec des passages de la Torah, l’une sur le bras, près du cœur, l’autre sur la tête. Le mieux, c’est le matin. Oublié ? C’est possible jusqu’au coucher du soleil.',
+    texte: 'Deux boîtes de cuir avec des passages de la Torah, l’une sur le bras, près du cœur, l’autre sur la tête. Le mieux, c’est le matin. Oublié ? C’est possible jusqu’au coucher du soleil ou, le vendredi et les veilles de fête, avant l’allumage des bougies.',
     lien: { titre: 'Comment les mettre', priere: 'chaharit', id: 'tallit' } },
   { id: 'tsitsit', moment: 'matin', nom: 'Tsitsit', he: 'ציצית', quoi: 'Des franges à porter dans la journée', detail: 'Toute la journée',
     texte: 'Des franges aux quatre coins d’un vêtement. En les voyant, on se souvient des mitsvot.' },
