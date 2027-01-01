@@ -43,7 +43,7 @@ export const ZMANIM = [
 ];
 
 /** À la place de « Tallit et téfilines », les jours sans téfilines */
-export const TALLIT_SEUL = { nom: 'Tallit', texte: 'Il fait assez clair pour reconnaître quelqu’un à deux mètres. On peut mettre le tallit, avec sa bénédiction. Pas de téfilines ce jour-là.' };
+export const TALLIT_SEUL = { nom: 'Tallit, sans téfilines', texte: 'Il fait assez clair pour reconnaître quelqu’un à deux mètres. On peut mettre le tallit, avec sa bénédiction. Pas de téfilines ce jour-là.' };
 
 /** Ce qui s'ajoute aux horaires certains jours (voir horairesDuJour) : [explication, autre nom dans la liste] */
 export const EN_PLUS = {

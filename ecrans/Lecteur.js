@@ -62,7 +62,7 @@ export function Lecteur({ profil, priere, jour, reprendre, suivi, reglages: r, r
   }, [priere, rite, essai]);
 
   const nTexte = jourDuTexte(priere, n, lieu.israel);
-  const contexte = useMemo(() => contexteOffice(priere, nTexte, lieu, { rite, minyan: r.minyan }), [priere, nTexte, lieu, rite, r.minyan]);
+  const contexte = useMemo(() => contexteOffice(priere, nTexte, lieu, { rite, minyan: r.minyan, jourReel: n }), [priere, nTexte, n, lieu, rite, r.minyan]);
   const sections = useMemo(() => (texte ? preparer(texte, contexte, r.court) : []), [texte, contexte, r.court]);
   const faites = place?.faites ?? [];
   // Si la section ouverte n'est plus à dire (passage de « minyan » à « seul », version courte), on prend la suivante
@@ -161,7 +161,7 @@ export function Lecteur({ profil, priere, jour, reprendre, suivi, reglages: r, r
 function situer({ priere, autre, s, f, ms, tz, sections, niveau, enCours, demain, attend }) {
   const nom = NOMS[priere];
   const fort = (x) => html`<strong className="text-ivoire">${x}</strong>`;
-  if (autre) return { texte: html`${autre} a son propre office, prévu dans une prochaine version. Voici ${nom} des jours de semaine, pour t’entraîner.` };
+  if (autre) return { texte: html`${autre} a son propre office, prévu dans une prochaine version. Voici ${nom} des jours de semaine, pour t’entraîner.${priere === 'chaharit' ? html` ${fort(autre === 'Chabbat' ? 'Pas de téfilines à Chabbat.' : 'Pas de téfilines les jours de fête.')}` : ''}` };
   if (s === 'faite') return { texte: 'Déjà notée aujourd’hui. Tu peux la relire autant que tu veux.' };
   if (demain) return { texte: html`${nom} commence ${demain} à ${fort(hhmm(f.debut, tz))}. Tu peux la lire dès maintenant pour te préparer, rien ne sera noté.` };
   if (s === 'a-venir' && peutSeNoter(f, ms)) return { texte: html`La nuit tombe à ${fort(hhmm(f.debut, tz))}. Si ta communauté dit ${nom} avant, fais comme elle, puis relis le Chéma après cette heure.` };

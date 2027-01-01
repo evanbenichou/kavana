@@ -76,6 +76,7 @@
  {"he":"בָּרוּךְ אַתָּה יְהֹוָה אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם,","ph":"Baroukh ata Adonaï Élohénou mélékh haolam,","fr":"Béni sois-Tu, Éternel, notre D., Roi du monde,"},
  {"he":"אֲשֶׁר קִדְּשָׁנוּ בְּמִצְוֹתָיו וְצִוָּנוּ לְהִתְעַטֵּף בְּצִיצִית:","ph":"Achér kidéchanou bémitsvotav vétsivanou léhitatéf bétsitsit.","fr":"qui nous as sanctifiés par Tes mitsvot et nous as ordonné de nous envelopper dans le tsitsit.","cloture":true},
  {"titre":"Les téfilines"},
+ {"consigne":"Pas de téfilines à Chabbat ni aux fêtes : aujourd’hui, ne les mets pas et ne dis pas leur bénédiction. La suite est pour les jours de semaine.","si":"sansTefilines"},
  {"consigne":"Pendant ’Hol Hamoed, on ne les met pas.","si":"holHamoed"},
  {"consigne":"Le 9 Av, beaucoup de communautés ne les mettent qu’à Minha.","si":"neufAv"},
  {"consigne":"Commence par celle du bras : le bras gauche, ou le droit si tu es gaucher, sur le muscle, tournée vers le cœur. Dis la bénédiction en pensant aussi à celle de la tête, puis serre.","si":"!holHamoed"},

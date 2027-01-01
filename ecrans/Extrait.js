@@ -49,7 +49,7 @@ export function Extrait({ profil, ou, reglages: r, regler, favoris, basculer, ou
     if (!source) return null;
     const base = berakha
       ? contexteBerakhot(jourHebraique(ms, lieu), lieu, coches)
-      : contexteOffice(ou.priere, jourDuTexte(ou.priere, jourDePriere(ms, lieu), lieu.israel), lieu, { rite, minyan: r.minyan });
+      : contexteOffice(ou.priere, jourDuTexte(ou.priere, jourDePriere(ms, lieu), lieu.israel), lieu, { rite, minyan: r.minyan, jourReel: jourDePriere(ms, lieu) });
     const si = [source.si, source.blocs[ou.bloc]?.si];
     const contexte = forcer(base, ...si);
     const quand = quandSeDit(base, ...si);

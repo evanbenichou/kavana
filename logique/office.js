@@ -197,10 +197,12 @@ const CONTEXTES = { chaharit: contexteChaharit, minha: contexteMinha, arvit: con
 
 /**
  * Toutes les conditions qu'un passage peut demander (champ « si » des fichiers de textes).
- * n : jour civil de la prière ; lecteur : { rite, minyan }
+ * n : jour civil de la prière ; lecteur : { rite, minyan, jourReel }
+ * jourReel : aujourd'hui. À Chabbat et aux fêtes, n est un jour de semaine, lu pour s'entraîner : il faut alors dire que les téfilines attendent.
  */
 export const contexteOffice = (priere, n, lieu, lecteur) => ({
   ...CONTEXTES[priere](n, lieu, lecteur), priere, minyan: Boolean(lecteur.minyan), ashkenaze: lecteur.rite === 'ashkenaze',
+  sansTefilines: Boolean(lecteur.jourReel) && estJourSaint(lecteur.jourReel, lieu.israel),
 });
 
 /** Bérakhot : n est la date hébraïque du moment ; choix : ce que l'utilisateur a coché (« vin », « zimoun »…) */
@@ -227,7 +229,7 @@ const MOMENTS = {
   techouva: 'entre Roch Hachana et Kippour', avinou: 'entre Roch Hachana et Kippour, et certains jours de jeûne',
   jeune: 'les jours de jeûne', psaume102: 'les jours de jeûne', psaume83: 'le jeûne de Guédalia et le 10 Tévet',
   psaume22: 'au jeûne d’Esther et à Pourim', dixSeptTamouz: 'le 17 Tamouz', neufAv: 'à Ticha Béav', nahem: 'à Ticha Béav',
-  lendemainKippour: 'le lendemain de Kippour', ledavid: 'du 1er Eloul à Hochaana Rabba',
+  sansTefilines: 'à Chabbat et aux fêtes', lendemainKippour: 'le lendemain de Kippour', ledavid: 'du 1er Eloul à Hochaana Rabba',
   motsae: 'à la sortie de Chabbat ou d’une fête', noam: 'à la sortie de Chabbat', kadoch: 'à la sortie de Chabbat',
   noamSelon: 'les semaines où tombe une fête', omer: 'entre Pessa’h et Chavouot',
   hiver: 'en hiver', '!hiver': 'en été', pluie: 'pendant la saison des pluies', '!pluie': 'hors de la saison des pluies',

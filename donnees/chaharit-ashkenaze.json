@@ -79,6 +79,7 @@
  {"he":"כִּי־עִמְּךָ מְקוֹר חַיִּים, בְּאוֹרְךָ נִרְאֶה־אוֹר:","ph":"Ki imékha mékor ’hayim, béorékha niré or.","fr":"Car près de toi est la source de vie ; à ta lumière nous voyons le jour."},
  {"he":"מְשֹׁךְ חַסְדְּךָ לְיֹדְעֶיךָ וְצִדְקָתְךָ לְיִשְׁרֵי־לֵב:","ph":"Méchokh ’hasdékha léyodéékha vétsidkatékha léyichré lév.","fr":"Étends ta bonté sur ceux qui te connaissent, et ta bienveillance sur les cœurs droits."},
  {"titre":"Les téfilines"},
+ {"consigne":"Pas de téfilines à Chabbat ni aux fêtes : aujourd’hui, ne les mets pas et ne dis pas leur bénédiction. La suite est pour les jours de semaine.","si":"sansTefilines"},
  {"consigne":"Pendant ’Hol Hamoed, l’usage change selon les communautés ; en Israël, on ne les met pas.","si":"holHamoed"},
  {"consigne":"Le 9 Av, on ne les met qu’à Minha.","si":"neufAv"},
  {"consigne":"Commence par celle du bras : le bras gauche, ou le droit si tu es gaucher, sur le muscle, tournée vers le cœur. Dis la bénédiction, puis serre la lanière et enroule-la sept fois autour de l’avant-bras."},

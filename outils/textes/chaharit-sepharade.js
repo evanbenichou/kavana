@@ -77,6 +77,7 @@ export default {
   titre('Le tallit'),pose('debout'),dire('Avant de t’envelopper dedans.'),
   ...T(X['Order of Talit'][2],[['ברוך אתה',BENI],['אשר קדשנו',F.tallit,{cloture:true}]]),
   titre('Les téfilines'),
+  dire('Pas de téfilines à Chabbat ni aux fêtes : aujourd’hui, ne les mets pas et ne dis pas leur bénédiction. La suite est pour les jours de semaine.',{si:'sansTefilines'}),
   dire('Pendant ’Hol Hamoed, on ne les met pas.',{si:'holHamoed'}),dire('Le 9 Av, beaucoup de communautés ne les mettent qu’à Minha.',{si:'neufAv'}),
   dire('Commence par celle du bras : le bras gauche, ou le droit si tu es gaucher, sur le muscle, tournée vers le cœur. Dis la bénédiction en pensant aussi à celle de la tête, puis serre.',{si:'!holHamoed'}),
   ...T(X['Order of Tefillin'][2],[['ברוך אתה',BENI],['אשר קדשנו',F.tefilines,{cloture:true}]],{si:'!holHamoed'}),

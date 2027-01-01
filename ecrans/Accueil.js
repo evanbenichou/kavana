@@ -19,7 +19,7 @@ import {
   ceQuiCommence, havdalaReportee,
 } from '../logique/journee.js';
 import { ficheDe } from '../logique/fetes.js';
-import { tefilinesLe, momentDesTefilines } from '../logique/mitsvot.js';
+import { tefilinesLe, momentDesTefilines, annonceSansTefilines } from '../logique/mitsvot.js';
 import { prochainesFois } from '../logique/anniversaires.js';
 import { lectureDuJour, lectureEnCours, riteDuTexte } from '../logique/lecture.js';
 import { dateFr, majuscule, jourRelatif, titreDeDate, JOURS } from '../logique/dates.js';
@@ -85,7 +85,7 @@ export function Accueil({ profil, suivi, mitsvot, dates, lecture, cocher, cocher
     </section></div>
 
     ${(termine || apresLeJeune) && html`<${CarteHavdala} bloc=${termine} israel=${lieu.israel} ouvrir=${() => ouvrirExtrait({ priere: 'berakhot', id: 'havdala' })} />`}
-    ${!bloc.enCours && jour.civil === bloc.premier - 1 && html`<${CarteBloc} ...${{ bloc, ms, lieu, ouvrirFete, ouvrirEtude }} ouvrir=${() => ouvrirExtrait({ priere: 'berakhot', id: 'bougies' })} />`}
+    ${!bloc.enCours && jour.civil === bloc.premier - 1 && html`<${CarteBloc} ...${{ bloc, ms, lieu, rite: riteDuTexte(profil), ouvrirFete, ouvrirEtude }} ouvrir=${() => ouvrirExtrait({ priere: 'berakhot', id: 'bougies' })} />`}
     ${jour.jeune && html`<${CarteJeune} jeune=${jour.jeune} ms=${ms} lieu=${lieu} civil=${jour.civil} ouvrirFete=${ouvrirFete} />`}
     <${CartesDates} ...${{ dates, hebreu: jour.hebreu, rite: profil.rite, ouvrir: ouvrirDates }} />
     ${termine && html`<${CarteRattrapage} bloc=${termine} suivi=${suivi} cocher=${cocher} />`}
@@ -93,10 +93,11 @@ export function Accueil({ profil, suivi, mitsvot, dates, lecture, cocher, cocher
     ${bloc.enCours
       ? html`<${PrieresDuBloc} bloc=${bloc} lieu=${lieu} />`
       : html`<${PrieresDuJour} jour=${jour} ms=${ms} lieu=${lieu} cocher=${cocher}
-          tefilines=${tefilines && tefilinesLe(jour.n, lieu, riteDuTexte(profil)) !== 'non' && html`<${Tefilines} n=${jour.n} ms=${ms} lieu=${lieu} rite=${riteDuTexte(profil)} heure=${mitsvot[cle(jour.n)]?.tefilines} cocher=${() => cocherMitsva(jour.n, 'tefilines')} />`} />`}
+          tefilines=${tefilines && tefilinesLe(jour.n, lieu, riteDuTexte(profil)) !== 'non' && html`<${Tefilines} n=${jour.n} ms=${ms} lieu=${lieu} rite=${riteDuTexte(profil)} heure=${mitsvot[cle(jour.n)]?.tefilines} cocher=${() => cocherMitsva(jour.n, 'tefilines')} />`}
+          repos=${tefilines && !jour.saint && tefilinesLe(jour.n, lieu, riteDuTexte(profil)) === 'non'} />`}
 
     ${!bloc.enCours && html`<section className="mt-9"><h2 className="titre titre-section">${jour.civil === bloc.premier - 1 ? 'AUJOURD’HUI' : 'CETTE SEMAINE'}</h2>
-      ${jour.civil !== bloc.premier - 1 && html`<${CarteSemaine} ...${{ bloc, lieu, civil: jour.civil, deuil, ouvrirFete, ouvrirEtude }} />`}
+      ${jour.civil !== bloc.premier - 1 && html`<${CarteSemaine} ...${{ bloc, lieu, rite: riteDuTexte(profil), civil: jour.civil, deuil, ouvrirFete, ouvrirEtude }} />`}
       ${!deuil && html`<${CarteTehilim} ...${{ n: jour.n, niveau: profil.niveau, lus: Boolean(mitsvot[cle(jour.n)]?.tehilim), ouvrirEtude }} />`}</section>`}
     <${Semaine} profil=${profil} suivi=${suiviObjectif} n=${jour.n} ouvrirParcours=${ouvrirParcours} />
     <${Horaires} lieu=${lieu} rite=${riteDuTexte(profil)} ms=${ms} civil=${jour.civil} />
@@ -208,12 +209,14 @@ function Actions({ jour, ms, lieu, suivi, lecture, toutesFaites, prenom, cocher,
 
 /* ---------- Les trois prières ---------- */
 
-function PrieresDuJour({ jour, ms, lieu, cocher, tefilines }) {
+/** tefilines : leur carte, si c'est l'objectif ; repos : à ’Hol Hamoed, on dit pourquoi elle a disparu */
+function PrieresDuJour({ jour, ms, lieu, cocher, tefilines, repos }) {
   const liste = jour.saint ? ['arvit'] : PRIERES;
   return html`<section className="mt-9">
     <h2 className="titre titre-section">${jour.saint ? 'CE SOIR' : 'TES PRIÈRES DU JOUR'}</h2>
     <div className="mt-4 flex flex-col gap-3">
       ${tefilines}
+      ${repos && html`<p className="carte px-5 py-4 text-[16px] leading-snug">Pas de téfilines pendant ’Hol Hamoed.</p>`}
       ${liste.map((p) => {
         const s = jour.statuts[p];
         const f = jour.f[p];
@@ -288,7 +291,7 @@ function CarteHavdala({ bloc, israel, ouvrir }) {
   </section>`;
 }
 
-function CarteBloc({ bloc, ms, lieu, ouvrir, ouvrirFete, ouvrirEtude }) {
+function CarteBloc({ bloc, ms, lieu, rite, ouvrir, ouvrirFete, ouvrirEtude }) {
   const p = parachaDeLaSemaine(bloc.premier, lieu.israel);
   const titre = bloc.fete ? bloc.nom : `Chabbat ${p.texte}`;
   return html`<section className="carte carte-active mt-6 px-5 py-5">
@@ -301,6 +304,7 @@ function CarteBloc({ bloc, ms, lieu, ouvrir, ouvrirFete, ouvrirEtude }) {
       <div><dt className="text-[15px] text-sable">Bougies ce soir</dt><dd className="font-titre text-[32px] leading-tight">${hhmm(bloc.entree, lieu.tz)}</dd></div>
       <div><dt className="text-[15px] text-sable">${havdalaReportee(bloc.dernier, lieu.israel) ? 'Sortie' : 'Havdala'} ${JOURS[jourSemaine(bloc.dernier)]}</dt><dd className="font-titre text-[32px] leading-tight">${hhmm(bloc.fin, lieu.tz)}</dd></div>
     </dl>
+    <p className="mt-3 text-[16px] leading-snug">${annonceSansTefilines(bloc, lieu, rite)}</p>
     <button type="button" onClick=${ouvrir} className="bouton-ligne mt-4 w-full">La bénédiction des bougies</button>
     ${!bloc.fete && !p.fete && html`<button type="button" onClick=${() => ouvrirEtude({ page: 'paracha', ...parachaAPreparer(bloc.premier, lieu.israel) })} className="bouton-ligne mt-3 w-full">La paracha racontée</button>`}
     ${bloc.fete && html`<button type="button" onClick=${() => ouvrirFete(ficheDe({ id: bloc.ids[0] }), bloc.premier)} className="bouton-texte">Tout savoir sur ${FETES[ficheDe({ id: bloc.ids[0] })].nom}</button>`}
@@ -308,7 +312,7 @@ function CarteBloc({ bloc, ms, lieu, ouvrir, ouvrirFete, ouvrirEtude }) {
 }
 
 /** Toute la semaine : les heures du prochain Chabbat, ou de la fête, et la paracha à lire */
-function CarteSemaine({ bloc, lieu, civil, deuil, ouvrirFete, ouvrirEtude }) {
+function CarteSemaine({ bloc, lieu, rite, civil, deuil, ouvrirFete, ouvrirEtude }) {
   const p = parachaDeLaSemaine(bloc.premier, lieu.israel);
   const veille = bloc.premier - 1;
   const lire = parachaAPreparer(bloc.premier, lieu.israel);
@@ -319,6 +323,7 @@ function CarteSemaine({ bloc, lieu, civil, deuil, ouvrirFete, ouvrirEtude }) {
     <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-or/20 pt-3.5">
       <div><dt className="text-[15px] leading-tight text-sable">Bougies ${JOURS[jourSemaine(veille)]}</dt><dd className="font-titre text-[30px] leading-tight">${hhmm(bloc.entree, lieu.tz)}</dd></div>
       <div><dt className="text-[15px] leading-tight text-sable">${havdalaReportee(bloc.dernier, lieu.israel) ? 'Sortie' : 'Havdala'} ${JOURS[jourSemaine(bloc.dernier)]}</dt><dd className="font-titre text-[30px] leading-tight">${hhmm(bloc.fin, lieu.tz)}</dd></div></dl>
+    ${bloc.fete && html`<p className="mt-3 text-[16px] leading-snug">${annonceSansTefilines(bloc, lieu, rite)}</p>`}
     ${bloc.fete
       ? html`<button type="button" onClick=${() => ouvrirFete(ficheDe({ id: bloc.ids[0] }), bloc.premier)} className="bouton-ligne mt-4 w-full">Tout savoir sur ${FETES[ficheDe({ id: bloc.ids[0] })].nom}</button>`
       : !deuil && html`<button type="button" onClick=${() => ouvrirEtude({ page: 'paracha', ...lire })} className="bouton-ligne mt-4 w-full">${lire.nums.map(nomParacha).join('-')}, la paracha racontée</button>`}
@@ -349,7 +354,8 @@ function PrieresDuBloc({ bloc, lieu }) {
         </div>`;
       })}
     </dl>
-    <p className="mt-3 text-[15px] leading-snug text-sable">Après la havdala, tu pourras noter les prières que tu as faites.</p>
+    <p className="mt-3 text-[16px] leading-snug">${bloc.fete ? 'Pas de téfilines pendant la fête.' : 'Pas de téfilines à Chabbat.'}</p>
+    <p className="mt-1 text-[15px] leading-snug text-sable">Après la havdala, tu pourras noter les prières que tu as faites.</p>
   </section>`;
 }
 
@@ -408,7 +414,7 @@ function Semaine({ profil, suivi, n, ouvrirParcours }) {
       </ol>
       <div className="mt-4 border-t border-or/15 px-1 pt-4">
         <p className="font-titre text-[27px] leading-tight">${suite > 1 ? `${suite} jours de suite` : (suite === 1 ? 'Premier jour de ta série' : 'Ta série commence ici')}</p>
-        <p className="mt-1 text-[16px] leading-snug text-sable">Objectif : ${OBJECTIFS[profil.objectif].toLowerCase().replace('minha', 'Minha')}</p>
+        <p className="mt-1 text-[16px] leading-snug text-sable">Objectif : ${OBJECTIFS[profil.objectif].toLowerCase().replace('minha', 'Minha')}${profil.objectif === 'tefilines' ? ', sauf Chabbat et fêtes' : ''}</p>
         <p className="mt-0.5 text-[16px] leading-snug text-sable">${total === 0 ? 'Aucune prière notée depuis dimanche.' : `${total} prière${total > 1 ? 's' : ''} notée${total > 1 ? 's' : ''} depuis dimanche.`}</p>
         <button type="button" onClick=${ouvrirParcours} className="-mb-2 mt-2 flex min-h-12 w-full items-center justify-between text-left text-[16px] font-semibold text-or-clair">Ton parcours et tes étapes<${IconeSuite} taille=${20} /></button>
       </div>

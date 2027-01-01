@@ -1,6 +1,7 @@
 // Les mitsvot du jour : lesquelles proposer, lesquelles compter, et l'historique.
 // Une journée va de l'aube à l'aube suivante, comme pour les prières : ce que l'on fait tard le soir compte encore pour ce jour-là.
 
+import { JOURS } from './dates.js';
 import { cle, dateCivile, jourAbsolu, jourSemaine, versHebreu, fetesDuJour, estJourSaint, omer, lectureAPreparer, PARACHIOT, VEZOT } from './calendrier.js';
 import { zmanim, hhmm } from './zmanim.js';
 import { soirDe, allumageHanouka, finDuHamets } from './fetes.js';
@@ -49,6 +50,14 @@ export function momentDesTefilines(n, ms, lieu, rite) {
   if (ms < jour.midi) return { texte: `Ce matin, ou jusqu’à ${heure(fin)}${avant}`, possible };
   if (ms < fin) return { texte: `Encore possible jusqu’à ${heure(fin)}${avant}`, possible };
   return { texte: null, possible };
+}
+
+/** « Pas de téfilines de jeudi à samedi, ni à ’Hol Hamoed. » À dire avant la fête, quand le téléphone est encore allumé. */
+export function annonceSansTefilines({ premier, dernier }, lieu, rite) {
+  const jours = Array.from({ length: dernier - premier + 1 }, (_, i) => JOURS[jourSemaine(premier + i)]);
+  const quand = jours.length > 2 ? `de ${jours[0]} à ${jours[jours.length - 1]}` : jours.join(' et ');
+  const suite = fetesDuJour(dernier + 1, lieu.israel).some((f) => f.type === 'hol-hamoed') && tefilinesLe(dernier + 1, lieu, rite) === 'non';
+  return `Pas de téfilines ${quand}${suite ? ', ni à ’Hol Hamoed' : ''}.`;
 }
 
 /** Précision sous le nom, avec l'heure utile du jour */

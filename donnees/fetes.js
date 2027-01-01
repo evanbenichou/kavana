@@ -7,6 +7,8 @@
 const JEUNE_COURT = 'On ne mange pas et on ne boit pas, de l’aube à la tombée de la nuit. Se laver, travailler et porter du cuir reste permis.';
 const SANTE = 'Si le jeûne est un risque pour ta santé, si tu es enceinte ou si tu allaites : demande d’abord à un médecin et à un rabbin.';
 const REPOS = 'Comme à Chabbat, on ne travaille pas et on laisse son téléphone. Mais on peut cuisiner pour le jour même, à partir d’une flamme déjà allumée.';
+const SANS_TEFILINES = 'Pas de téfilines : comme Chabbat, la fête est déjà un signe entre D. et nous.';
+const SANS_TEFILINES_HOL = `${SANS_TEFILINES} Pas non plus à ’Hol Hamoed, sauf dans certaines communautés ashkénazes.`;
 
 export const FETES = {
   chabbat: {
@@ -15,6 +17,7 @@ export const FETES = {
     essentiel: [
       'On allume les bougies vendredi, avant le coucher du soleil. Les téfilines et Minha, c’est avant d’accueillir Chabbat.',
       'L’été, beaucoup de communautés commencent plus tôt : suis l’heure de la tienne.',
+      'Pas de téfilines samedi : Chabbat est déjà un signe entre D. et nous.',
       'Kiddouch et repas de fête, vendredi soir et samedi midi. Puis un troisième repas dans l’après-midi.',
       'On ne travaille pas, on ne cuisine pas, on n’écrit pas, on ne conduit pas, on n’allume ni lumière ni téléphone.',
       'Samedi, à la tombée de la nuit, la havdala ouvre la nouvelle semaine.',
@@ -39,6 +42,7 @@ export const FETES = {
     essentiel: [
       'On écoute le choffar le matin des deux jours, sauf quand c’est Chabbat.',
       'On fait le Kiddouch et de beaux repas : pomme au miel, grenade, dattes, pour une année douce.',
+      SANS_TEFILINES,
       REPOS,
       'Tachlikh : l’après-midi du premier jour, on va prier au bord de l’eau. Le deuxième jour, si le premier est Chabbat.',
       'On se souhaite « Chana Tova ».',
@@ -56,6 +60,7 @@ export const FETES = {
       'On jeûne environ 25 heures : ni manger ni boire, d’un coucher du soleil à la tombée de la nuit du lendemain.',
       'On ne se lave pas pour le plaisir, on ne met ni crème, ni parfum, ni chaussures en cuir, et les couples n’ont pas de relations.',
       'Tout ce qui est interdit à Chabbat l’est aussi.',
+      SANS_TEFILINES,
       'La veille, manger est une mitsva.',
       'On commence par Kol Nidré, et on finit par la Néïla et le son du choffar.',
       'Si jeûner met ta santé en danger, la Torah demande de te protéger : vois avant la fête avec un médecin et un rabbin.',
@@ -69,6 +74,7 @@ export const FETES = {
       'Chaque jour sauf Chabbat, on prend le loulav et l’étrog, avec trois branches de myrte et deux de saule.',
       'Les deux premiers jours sont chômés (un seul en Israël). Comme à Chabbat, on ne travaille pas.',
       'Les jours du milieu, ’Hol Hamoed, on évite le travail qui peut attendre.',
+      SANS_TEFILINES_HOL,
       'On dit le Hallel chaque matin.',
     ],
     siddour: [{ titre: 'Le Hallel', priere: 'chaharit', id: 'hallel' }],
@@ -87,6 +93,7 @@ export const FETES = {
     sens: ['Juste après Souccot, D. nous garde encore un peu auprès de Lui : c’est Chemini Atséret.', 'À Sim’hat Torah, on finit de lire la Torah et on la recommence aussitôt, en dansant avec les rouleaux.'],
     essentiel: [
       'Deux jours de fête hors d’Israël, un seul en Israël. Comme à Chabbat, on ne travaille pas.',
+      SANS_TEFILINES,
       'On demande la pluie : à partir de Chemini Atséret, on dit « Machiv haroua’h » dans l’Amida.',
       'Le loulav, c’est fini. La soucca aussi, même si beaucoup y mangent encore à Chemini Atséret, sans la bénédiction.',
     ],
@@ -160,6 +167,7 @@ export const FETES = {
       'On le cherche à la bougie la nuit qui précède la veille de la fête, on brûle le reste le matin, et on vend ce qu’on ne peut pas jeter par l’intermédiaire d’un rabbin.',
       'Séder, les deux premiers soirs (un seul en Israël) : on raconte la sortie d’Égypte, on mange la matsa et les herbes amères, on boit quatre coupes de vin ou de jus de raisin.',
       'Les deux premiers et les deux derniers jours sont chômés, comme à Chabbat (en Israël, le premier et le septième).',
+      SANS_TEFILINES_HOL,
       'Riz et légumes secs : les Ashkénazes n’en mangent pas. Chez les Séfarades, cela dépend des familles.',
       'Les premiers-nés jeûnent la veille, sauf s’ils assistent à une fin d’étude (siyoum).',
       'Dès le deuxième soir, on compte l’Omer.',
@@ -215,6 +223,7 @@ export const FETES = {
       'Le matin du premier jour, on écoute les Dix Commandements.',
       'On mange des plats au lait, et on décore de fleurs et de verdure.',
       'On lit le livre de Ruth.',
+      SANS_TEFILINES,
       REPOS,
       'Le premier soir, on attend la tombée de la nuit pour le Kiddouch.',
     ],

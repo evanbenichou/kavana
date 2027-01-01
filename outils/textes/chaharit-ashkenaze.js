@@ -145,6 +145,7 @@ export default {
   ...T(N.Tallit[3],[['ברוך אתה',BENI],['אשר קדשנו',F.tallit,{cloture:true}]]),
   dire('Quand le tallit est sur toi.'),...V(N.Tallit[4],suite('Psalms',36,8,11)),
   titre('Les téfilines'),
+  dire('Pas de téfilines à Chabbat ni aux fêtes : aujourd’hui, ne les mets pas et ne dis pas leur bénédiction. La suite est pour les jours de semaine.',{si:'sansTefilines'}),
   dire('Pendant ’Hol Hamoed, l’usage change selon les communautés ; en Israël, on ne les met pas.',{si:'holHamoed'}),dire('Le 9 Av, on ne les met qu’à Minha.',{si:'neufAv'}),
   dire('Commence par celle du bras : le bras gauche, ou le droit si tu es gaucher, sur le muscle, tournée vers le cœur. Dis la bénédiction, puis serre la lanière et enroule-la sept fois autour de l’avant-bras.'),
   ...T(N.Tefillin[2],[['ברוך אתה',BENI],['אשר קדשנו',F.tefilines,{cloture:true}]]),
