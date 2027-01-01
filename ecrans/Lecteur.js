@@ -8,6 +8,7 @@ import { Etoile, pointesAllumees } from '../composants/Etoile.js';
 import { Particules } from '../composants/Particules.js';
 import { BoutonFaite } from '../composants/BoutonFaite.js';
 import { Direction, FeuilleBoussole } from '../composants/Boussole.js';
+import { AvisOmer } from '../composants/AvisOmer.js';
 import { IconeFermer, IconeTexte, IconeCoche, IconeChevron, IconeFavori } from '../composants/Icones.js';
 import { NOMS, NOMS_HE, PRIERES, jourDePriere, lendemain, fenetres, statut, peutSeNoter } from '../logique/journee.js';
 import { contexteOffice, autreOffice, jourDeLOffice, particularites, manquesDuJour } from '../logique/office.js';
@@ -119,7 +120,7 @@ export function Lecteur({ profil, priere, jour, reprendre, suivi, reglages: r, r
 
     ${texte && page === 'garde' && html`<${Garde} ...${{ profil, priere, n, nTexte, autre, contexte, texte, sections, faites, r, regler, place, f, ouvrir, setFeuille, moment: suivi[cle(n)]?.[priere] }} />`}
     ${section && html`<${PageTexte} key=${`${idSection}-${texte.rite}`} section=${section} r=${r} noms=${contexte.noms} depart=${depart} surPlace=${garderPlace} barre=${barre} setEntete=${setEntete}
-      avant=${section.amida && html`<${Direction} lieu=${lieu} ouvrir=${() => setFeuille('boussole')} className="mb-7" />${r.minuteur > 0 && html`<${Minuteur} min=${r.minuteur} />`}`}
+      avant=${section.amida && html`<${Direction} lieu=${lieu} ouvrir=${() => setFeuille('boussole')} className="mb-7" />${r.minuteur > 0 && html`<${Minuteur} min=${r.minuteur} />`}` || section.id === 'omer' && html`<${AvisOmer} blocs=${texte.sections.find((x) => x.id === 'omer').blocs} ms=${maintenant()} lieu=${lieu} />`}
       bandeau=${depart > 0 && html`<span>Tu reprends là où tu en étais.</span><button type="button" onClick=${() => { ranger(() => null); ouvrir('garde'); }} className="min-h-11 shrink-0 px-2 font-semibold text-or-clair">Recommencer</button>`}>
       <button type="button" onClick=${continuer} className="bouton-or gap-2.5"><${IconeCoche} taille=${22} />${suivante ? 'C’est dit, je continue' : `J’ai fini ${NOMS[priere]}`}</button>
       ${suivante && html`<p className="mt-3 text-center text-[16px] text-sable">Ensuite : ${enPhrase(suivante.titre)}, environ ${minutes(suivante.mots, profil.niveau)} min</p>
@@ -156,8 +157,8 @@ export function Lecteur({ profil, priere, jour, reprendre, suivi, reglages: r, r
 
 /* ---------- Page de garde ---------- */
 
-/** Où en est-on par rapport à l'heure ? { texte, presse } */
-function situer({ priere, autre, s, f, ms, tz, sections, niveau, enCours, demain }) {
+/** Où en est-on par rapport à l'heure ? { texte, presse }. attend : ce qui demande un peu plus de lumière, le matin. */
+function situer({ priere, autre, s, f, ms, tz, sections, niveau, enCours, demain, attend }) {
   const nom = NOMS[priere];
   const fort = (x) => html`<strong className="text-ivoire">${x}</strong>`;
   if (autre) return { texte: html`${autre} a son propre office, prévu dans une prochaine version. Voici ${nom} des jours de semaine, pour t’entraîner.` };
@@ -168,7 +169,7 @@ function situer({ priere, autre, s, f, ms, tz, sections, niveau, enCours, demain
   if (s === 'passee') return { texte: html`L’heure de ${nom} s’est terminée à ${hhmm(f.tardive ?? f.limite, tz)}. Si tu l’as dite à temps, tu peux encore la noter.` };
   if (s === 'encore-possible') return { texte: html`L’heure limite, ${hhmm(f.limite, tz)}, est passée. Tu peux encore la dire jusqu’à ${fort(hhmm(f.tardive, tz))}.`, presse: !enCours && f.tardive - ms < (total(sections, niveau) + 2) * MINUTE };
 
-  if (priere === 'chaharit' && ms < f.debut) return { texte: html`Le meilleur moment commence à ${fort(hhmm(f.debut, tz))}, au lever du soleil. Si tu ne peux pas attendre, tu peux déjà prier.` };
+  if (priere === 'chaharit' && ms < f.debut) return { texte: html`Le meilleur moment commence à ${fort(hhmm(f.debut, tz))}, au lever du soleil. Si tu ne peux pas attendre, tu peux déjà prier.${ms < f.clair ? html` Mais attends ${fort(hhmm(f.clair, tz))}, qu’il fasse assez clair, pour ${attend}.` : ''}` };
 
   // Le matin, le Chéma a sa propre limite, avant celle de la prière
   if (f.chema > ms) {
@@ -192,7 +193,8 @@ function Garde({ profil, priere, n, nTexte, autre, contexte, texte, sections, fa
   const premiere = sections.find((x) => !x.facultatif || profil.niveau === 'toujours') ?? sections[0];
   const essentiel = ESSENTIEL[priere][0];
   const demain = lendemain(n, ms, lieu);
-  const { texte: quand, presse } = situer({ priere, autre, s: statut(f, ms, Boolean(moment)), f, ms, tz: lieu.tz, sections, niveau: profil.niveau, enCours, demain });
+  const attend = contexte.neufAv ? 'le Chéma' : (tefilinesLe(n, lieu, riteDuTexte(profil)) === 'non' ? 'le tallit et le Chéma' : 'le tallit, les téfilines et le Chéma');
+  const { texte: quand, presse } = situer({ priere, autre, s: statut(f, ms, Boolean(moment)), f, ms, tz: lieu.tz, sections, niveau: profil.niveau, enCours, demain, attend });
   const manques = manquesDuJour(contexte);
   // Durée des deux versions de Cha'harit
   const durees = useMemo(() => texte.parties && [true, false].map((court) => total(preparer(texte, contexte, court), profil.niveau)), [texte, contexte, profil.niveau]);

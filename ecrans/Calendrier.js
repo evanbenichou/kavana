@@ -161,7 +161,7 @@ function JourDuCalendrier({ n, ms, aujourdhui, lieu, rite, dates, ouvrirFete, ou
       ? [special, paracha.fete && 'On lit le passage de la fête.'].filter(Boolean).join('. ')
       : (paracha.fete ? 'Ce Chabbat, on lit le passage de la fête.' : `Paracha de la semaine : ${paracha.texte}`)}</p>`}
     <button type="button" aria-expanded=${horaires} onClick=${() => setHoraires(!horaires)} className="mt-2 flex min-h-12 w-full items-center justify-between text-left text-[16px] font-semibold text-or-clair">Tous les horaires de ce jour<${IconeChevron} taille=${20} className=${cx('transition-transform duration-200', horaires && 'rotate-180')} /></button>
-    ${horaires && html`<div className="deplie -mt-3"><${ListeHoraires} lieu=${lieu} n=${n} ms=${n === aujourdhui ? ms : null} /></div>`}
+    ${horaires && html`<div className="deplie -mt-3"><${ListeHoraires} rite=${rite} lieu=${lieu} n=${n} ms=${n === aujourdhui ? ms : null} /></div>`}
   </section>`;
 }
 
@@ -180,7 +180,7 @@ function Chabbatot({ a, m, lieu, toucher }) {
         return html`<li key=${n} className="border-b border-ivoire/10 last:border-0"><button type="button" onClick=${() => toucher(n)} className="grille-chabbat min-h-[62px] w-full py-2">
           <span className="min-w-0"><span className="block text-[17px] font-semibold leading-tight">${p.texte}</span><span className="mt-0.5 block text-[15px] leading-tight text-sable">Ven. ${quantieme(n - 1)}${dateCivile(n - 1).m === m ? '' : ` ${MOIS[dateCivile(n - 1).m - 1]}`} et sam. ${quantieme(n)}</span></span>
           <span className="tabular-nums"><span className="sr-only">Bougies </span>${entree.heure}</span>
-          <span className="tabular-nums text-or-clair"><span className="sr-only">Havdala </span>${/avdala/.test(sortie.quoi) ? sortie.heure : 'fête'}</span></button></li>`;
+          <span className="tabular-nums text-or-clair"><span className="sr-only">Havdala </span>${/avdala|Sortie/.test(sortie.quoi) ? sortie.heure : 'fête'}</span></button></li>`;
       })}</ul></div>
   </section>`;
 }

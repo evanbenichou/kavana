@@ -53,7 +53,7 @@ export const LUMIERE='Pour les Juifs, il y eut la lumière, la joie, l’allégr
 export const HAMAVDIL='qui sépares le saint de l’ordinaire, la lumière de l’obscurité, Israël des autres peuples, et le septième jour des six jours de travail.';
 export const HAMAVDIL_FIN='Béni sois-Tu, Éternel, qui sépares le saint de l’ordinaire.';
 export const INTRO_HAVDALA='À la sortie de Chabbat, après la tombée de la nuit et avant de manger. Prépare un verre de vin, des épices et une bougie à plusieurs mèches.';
-export const FETE_EN_SEMAINE='À la sortie d’une fête qui n’est pas un Chabbat, on dit seulement le vin et la séparation. À la sortie de Kippour, on garde aussi la lumière.';
+export const FETE_EN_SEMAINE='À la sortie d’une fête qui n’est pas un Chabbat, on dit seulement le vin et la séparation. À la sortie de Kippour, on garde aussi la lumière. Si Ticha Béav commence à la sortie de Chabbat, on dit seulement la flamme ce soir-là ; le lendemain, après le jeûne, le vin et la séparation.';
 export const CHEHEHEYANOU='qui nous as fait vivre, nous as maintenus et nous as fait arriver à ce moment.';
 export const HRHM='Que le Compatissant ';
 export const ANGE='Que l’ange qui m’a délivré de tout mal bénisse ces enfants. Que mon nom soit rappelé par eux, avec celui de mes pères, Avraham et Yits’hak, et qu’ils se multiplient sur la terre.';
@@ -75,4 +75,6 @@ export const bougies=(chabbat)=>[
  titre('Pour une fête'),...deuxLignes(DEBUT_ALLUMAGE+'שֶׁל יוֹם טוֹב:',`${MITSVA} d’allumer la lumière de la fête.`),
  titre('Pour une fête qui tombe un Chabbat'),...deuxLignes(DEBUT_ALLUMAGE+'שֶׁל שַׁבָּת וְשֶׁל יוֹם טוֹב:',`${MITSVA} d’allumer la lumière de Chabbat et de la fête.`),
  dire('Ajouter ou non Chéhé’héyanou à l’allumage d’une fête dépend de l’usage de ta famille.'),
+ titre('Pour Kippour'),dire('Certaines familles allument sans bénédiction : suis ton usage.'),...deuxLignes(DEBUT_ALLUMAGE+'שֶׁל יוֹם הַכִּפּוּרִים:',`${MITSVA} d’allumer la lumière de Kippour.`),
+ titre('Pour Kippour, quand c’est Chabbat'),...deuxLignes(DEBUT_ALLUMAGE+'שֶׁל שַׁבָּת וְשֶׁל יוֹם הַכִּפּוּרִים:',`${MITSVA} d’allumer la lumière de Chabbat et de Kippour.`),
 ];

@@ -31,7 +31,7 @@ export const ALIMENTS = [
     [`Naan`, 'pain', 'bh', { mots: 'pain indien' }],
     [`Bruschetta`, 'pain', 'bh'],
     [`’Halla`, 'pain', 'bh', { mots: 'hala hallot challah tresse pain de chabbat', s: { note: `Si on sent bien le goût sucré, beaucoup de Séfarades disent Mézonot, sauf quand c’est le pain du repas.` } }],
-    [`Matsa`, 'pain', 'bh', { mots: 'matza azyme pain azyme galette', s: { avant: 'mezonot', apres: 'am', note: `Pendant Pessa’h, ou pour un vrai repas : Hamotsi, puis Birkat hamazon.` } }],
+    [`Matsa`, 'pain', 'bh', { mots: 'matza azyme pain azyme galette', s: { avant: 'mezonot', apres: 'am', note: `Pendant Pessa’h, ou pour un vrai repas : Hamotsi, puis Birkat hamazon.` }, p: { avant: 'pain', apres: 'bh', note: `Pendant Pessa’h, la matsa prend la place du pain.` } }],
     [`Biscotte`, 'pain', 'bh', { mots: 'pain grille', s: { avant: 'mezonot', apres: 'am', note: `Si tu en fais un vrai repas : Hamotsi, puis Birkat hamazon.` } }],
     [`Wrap`, 'pain', 'bh', { mots: 'tortilla de ble galette roulee burrito fajita', partage: `Garni et mangé en repas. Nature et en petite quantité, certains disent Mézonot.` }],
     [`Pain perdu`, 'pain', 'bh', { mots: 'french toast', note: `Si les tranches font au moins 27 g. En tout petits morceaux : Mézonot.` }],

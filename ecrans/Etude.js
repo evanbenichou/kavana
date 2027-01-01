@@ -4,11 +4,11 @@ import { html, useState, useEffect } from '../composants/base.js';
 import { IconeSuite } from '../composants/Icones.js';
 import { GrilleTehilim } from './PagesEtude.js';
 import { TANAKH, TEHILIM_CONNUS, PARACHIOT_HE } from '../donnees/etude.js';
-import { livre as trouver, tehilimDuJour, nomDesTehilim, motsDesTehilim, parachaAPreparer, jourDeLaParacha, jourDeDeuil, nomParacha, chargerParachiot } from '../logique/etude.js';
+import { livre as trouver, tehilimDuJour, nomDesTehilim, motsDesTehilim, parachaAPreparer, quandEstLue, jourDeLaParacha, jourDeDeuil, attendreMinuit, nomParacha, chargerParachiot } from '../logique/etude.js';
 import { cle, dateHebraiqueFr } from '../logique/calendrier.js';
 import { jourDePriere, jourHebraique } from '../logique/journee.js';
 import { minutes, enMinutes } from '../logique/lecture.js';
-import { dateFr } from '../logique/dates.js';
+import { hhmm } from '../logique/zmanim.js';
 
 /** « environ 10 min » pour les Téhilim du jour, selon la vitesse de lecture */
 export const dureeTehilim = (plages, niveau) => `environ ${enMinutes(minutes(motsDesTehilim(plages), niveau))}`;
@@ -17,6 +17,9 @@ const sansAnnee = (t) => t.replace(/ \d+$/, '');
 /** Ticha Béav : ce qui s'étudie ce jour-là */
 const Deuil = ({ ms, lieu }) => (jourDeDeuil(jourHebraique(ms, lieu), lieu.israel) ? html`<p className="passage-du !mb-0 !mt-5">Pendant Ticha Béav, on étudie seulement les textes du deuil, comme Ékha ou Iyov, dans les Ketouvim.</p>` : null);
 
+/** Le soir, l'usage d'attendre le milieu de la nuit. On le dit, sans empêcher de lire. */
+const LeSoir = ({ ms, lieu, children }) => { const t = attendreMinuit(ms, lieu); return t && !jourDeDeuil(jourHebraique(ms, lieu), lieu.israel) ? html`<p className="passage-du !mb-0 !mt-5">${children(hhmm(t, lieu.tz))}</p>` : null; };
+
 export function Tehilim({ profil, ms, mitsvot, place, ouvrirEtude }) {
   const n = jourDePriere(ms, profil.ville);
   const plages = tehilimDuJour(n);
@@ -24,6 +27,7 @@ export function Tehilim({ profil, ms, mitsvot, place, ouvrirEtude }) {
   const ouvrir = (ch, depart = 0) => ouvrirEtude({ page: 'chapitre', type: 'tanakh', id: 'tehilim', ch, depart });
   return html`<div className="fondu">
     <${Deuil} ms=${ms} lieu=${profil.ville} />
+    <${LeSoir} ms=${ms} lieu=${profil.ville}>${(h) => `Le soir, l’usage est souvent d’attendre ${h}, le milieu de la nuit, pour lire des Téhilim. Si c’est ton seul moment, ou pour un malade, lis-les maintenant.`}<//>
     <section className="carte carte-active mt-5 px-5 py-5">
       <h2 className="font-titre text-[26px] leading-tight">Téhilim du jour</h2>
       <p className="mt-1 text-[17px] leading-snug">${nomDesTehilim(plages)}<span className="text-sable">, ${dureeTehilim(plages, profil.niveau)}</span></p>
@@ -54,6 +58,7 @@ export function Etude({ profil, ms, place, ouvrirEtude }) {
     { cle: 'parachiot', nom: 'Toutes les parachiot', he: 'פרשיות', quoi: 'La Torah racontée en 54 histoires', page: { page: 'parachiot' } }];
   return html`<div className="fondu">
     <${Deuil} ms=${ms} lieu=${profil.ville} />
+    <${LeSoir} ms=${ms} lieu=${profil.ville}>${(h) => `Le soir, beaucoup étudient plutôt la Michna, et lisent le Tanakh de jour ou après ${h}, le milieu de la nuit.`}<//>
     <section className="carte carte-active mt-5 px-5 py-5">
       <div className="flex items-start justify-between gap-3">
         <div><p className="text-[15px] leading-tight text-sable">Paracha de la semaine</p>
@@ -61,7 +66,7 @@ export function Etude({ profil, ms, place, ouvrirEtude }) {
         <span lang="he" dir="rtl" className="shrink-0 font-titre text-[25px] leading-tight text-or-clair">${nums.map((i) => PARACHIOT_HE[i]).join(' · ')}</span></div>
       <p className="mt-1.5 min-h-[2.75em] text-[16px] leading-snug text-sable">${resume}</p>
       <button type="button" onClick=${() => ouvrirEtude({ page: 'paracha', nums, chabbat })} className="bouton-or mt-3">Lire l’histoire</button>
-      <p className="mt-3 text-center text-[15px] leading-snug text-sable">Chabbat ${dateFr(chabbat).replace(/^\S+ /, '')}. Le texte complet est à la fin de l’histoire.</p>
+      <p className="mt-3 text-center text-[15px] leading-snug text-sable">${quandEstLue({ chabbat, nums })}. Le texte complet est à la fin de l’histoire.</p>
     </section>
     ${l && html`<button type="button" onClick=${() => ouvrirEtude({ page: 'chapitre', type: ici.type, id: ici.id, ch: ici.ch, depart: ici.bloc })} className="bouton-ligne mt-4 w-full">Reprendre ${l.nom}, chapitre ${ici.ch}</button>`}
     <ul className="carte mt-5 px-5 py-1">${lignes.map((x) => html`<li key=${x.cle}><button type="button" onClick=${() => ouvrirEtude(x.page)} className="berakha">

@@ -100,6 +100,7 @@ export default {
   titre('Modé ani'),dire('Au réveil, avant même de te laver les mains.'),
   ...T(N['Modeh Ani'][0],[['מודה אני','Je Te remercie, Roi vivant et éternel,',femme('moda ani')],['שהחזרת','de m’avoir rendu mon âme avec compassion. Ta fidélité est grande.']]),
   titre('Le lavage des mains'),dire('Verse de l’eau avec un récipient, trois fois sur chaque main en alternant. Dis la bénédiction avant de les essuyer.'),
+  dire('Aujourd’hui, Ticha Béav : ne mouille que les doigts, sans la paume.',{si:'neufAv'}),
   ...T(N['Netilat Yadayim'][0],[['ברוך אתה',BENI],['אשר קדשנו',F.mains,{cloture:true}]]),
   titre('Achér yatsar'),dire('On la dit aussi dans la journée, après chaque passage aux toilettes.'),
   ...T(N['Asher Yatzar'][0],[

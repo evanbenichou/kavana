@@ -2,7 +2,7 @@
 
 import { dateCivile, jourSemaine, versHebreu, depuisHebreu, fetesDuJour, journeesDIsrael, estJourSaint, estYomTov } from './calendrier.js';
 import { zmanim, hhmm, duree, MINUTE } from './zmanim.js';
-import { jourCivil } from './journee.js';
+import { jourCivil, finDuJour, havdalaReportee } from './journee.js';
 import { dateFr, majuscule, JOURS } from './dates.js';
 
 const z = (lieu, n) => zmanim(lieu, dateCivile(n));
@@ -81,7 +81,8 @@ export function periode(e) {
 
 /* ---------- Horaires ---------- */
 
-const ligne = (n, quoi, heure, note) => ({ n, quoi, heure, note });
+/** t : l'heure en millisecondes, pour ranger la ligne parmi les horaires du jour */
+const ligne = (n, quoi, t, heure, note) => ({ n, quoi, t, heure, note });
 const FLAMME = 'À partir d’une flamme déjà allumée.';
 
 /** Bougies et havdala d'un soir : la veille, entre deux jours saints, ou à la sortie */
@@ -92,11 +93,13 @@ export function soirDe(n, lieu) {
   const kippour = (d) => fetesDuJour(d, israel).some((f) => f.id === 'kippour');
   if (estJourSaint(n + 1, israel)) {
     const quoi = kippour(n + 1) ? 'Bougies et début du jeûne' : 'Bougies';
-    if (!saint) return ligne(n, quoi, hhmm(jour.bougies, tz));
-    if (jourSemaine(n + 1) === 6) return ligne(n, 'Bougies de Chabbat', hhmm(jour.bougies, tz), FLAMME);
-    return ligne(n, 'Bougies', `dès ${hhmm(jour.nuit, tz)}`, FLAMME);
+    if (!saint) return ligne(n, quoi, jour.bougies, hhmm(jour.bougies, tz));
+    if (jourSemaine(n + 1) === 6) return ligne(n, 'Bougies de Chabbat', jour.bougies, hhmm(jour.bougies, tz), FLAMME);
+    return ligne(n, 'Bougies', jour.nuit, `dès ${hhmm(jour.nuit, tz)}`, FLAMME);
   }
-  if (saint) return ligne(n, kippour(n) ? 'Fin du jeûne et havdala' : 'Havdala', hhmm(jour.nuit, tz));
+  if (saint && havdalaReportee(n, israel)) return ligne(n, 'Sortie de Chabbat', jour.nuit, hhmm(jour.nuit, tz), 'Ticha Béav commence : ce soir, seulement la bénédiction de la flamme. La havdala se dit dimanche soir, après le jeûne.');
+  if (saint) return ligne(n, kippour(n) ? 'Fin du jeûne et havdala' : 'Havdala', jour.nuit, hhmm(jour.nuit, tz));
+  if (havdalaReportee(n - 1, israel)) return ligne(n, 'Havdala, après le jeûne', jour.finJeune, hhmm(jour.finJeune, tz), 'Sur le vin, sans épices et sans flamme.');
   return null;
 }
 
@@ -113,11 +116,11 @@ export function heuresDuJeune(f, n, lieu) {
   return { debut: f.desLaVeille ? z(lieu, n - 1).coucher : z(lieu, n).debutJeune, fin: z(lieu, n).finJeune };
 }
 
-/** Quand allumer la ’hanoukia le soir du jour n ? */
+/** Quand allumer la ’hanoukia le soir du jour n ? Le vendredi, avant les bougies de Chabbat, mais jamais avant le Plag. */
+const debutHanouka = (n, lieu) => z(lieu, n)[jourSemaine(n) === 5 ? 'plag' : 'nuit'];
 export function allumageHanouka(n, lieu) {
-  const jour = z(lieu, n);
-  if (jourSemaine(n) === 5) return `avant ${hhmm(jour.bougies, lieu.tz)}`;
-  return `dès ${hhmm(jour.nuit, lieu.tz)}`;
+  const debut = hhmm(debutHanouka(n, lieu), lieu.tz);
+  return jourSemaine(n) === 5 ? `${debut} à ${hhmm(z(lieu, n).bougies, lieu.tz)}` : `dès ${debut}`;
 }
 
 /** Tous les horaires utiles d'une fête, dans l'ordre : [{ n, quoi, heure, note }] */
@@ -128,23 +131,25 @@ export function horaires(e, lieu) {
   if (fiche === '9-av' || !commenceLeSoir(fiche)) {
     const f = fetesDuJour(debut, israel).find((x) => x.type === 'jeune');
     const h = heuresDuJeune(f, debut, lieu);
-    return [ligne(f.desLaVeille ? debut - 1 : debut, 'Début du jeûne', hhmm(h.debut, tz)), ligne(debut, 'Fin du jeûne', hhmm(h.fin, tz))];
+    return [ligne(f.desLaVeille ? debut - 1 : debut, 'Début du jeûne', h.debut, hhmm(h.debut, tz)), ligne(debut, 'Fin du jeûne', h.fin, hhmm(h.fin, tz)), ...(havdalaReportee(debut - 1, israel) ? [soirDe(debut - 1, lieu), soirDe(debut, lieu)] : [])].sort((a, b) => a.t - b.t);
   }
   if (fiche === 'omer') return l;
   if (fiche === 'hanouka') {
-    return Array.from({ length: 8 }, (_, i) => ligne(debut - 1 + i, `${i + 1} lumière${i ? 's' : ''}`, allumageHanouka(debut - 1 + i, lieu)));
+    return Array.from({ length: 8 }, (_, i) => ligne(debut - 1 + i, `${i + 1} lumière${i ? 's' : ''}`, debutHanouka(debut - 1 + i, lieu), allumageHanouka(debut - 1 + i, lieu)));
   }
   // À Jérusalem, Pourim se fête le 15 Adar ; ailleurs, le 14
   if (fiche === (lieu.jerusalem ? 'chouchan-pourim' : 'pourim') && jourSemaine(debut) !== 6) {
-    return [ligne(debut - 1, 'Méguila du soir', `dès ${hhmm(z(lieu, debut - 1).nuit, tz)}`), ligne(debut, 'Méguila du jour', `${hhmm(z(lieu, debut).lever, tz)} à ${hhmm(z(lieu, debut).coucher, tz)}`),
-      ligne(debut, 'Repas et cadeaux', `avant ${hhmm(z(lieu, debut).coucher, tz)}`)];
+    const [soir, matin, limite] = [z(lieu, debut - 1).nuit, z(lieu, debut).lever, finDuJour(lieu, debut)];
+    return [ligne(debut - 1, 'Méguila du soir', soir, `dès ${hhmm(soir, tz)}`), ligne(debut, 'Méguila du jour', matin, `${hhmm(matin, tz)} à ${hhmm(limite, tz)}`),
+      ligne(debut, 'Repas et cadeaux', limite, `avant ${hhmm(limite, tz)}`)];
   }
   if (fiche === 'pessah') {
     const veille = debut - 1;
-    if (jourSemaine(veille) === 6) l.push(ligne(veille, '’Hamets', '', 'La veille tombe un Chabbat : les heures changent, demande à ton rabbin.'));
+    if (jourSemaine(veille) === 6) l.push(ligne(veille, '’Hamets', null, '', 'La veille tombe un Chabbat : les heures changent, demande à ton rabbin.'));
     else {
       const h = finDuHamets(veille, lieu);
-      l.push(ligne(veille - 1, 'Recherche du ’hamets', `dès ${hhmm(z(lieu, veille - 1).nuit, tz)}`), ligne(veille, '’Hamets : dernière bouchée', `avant ${hhmm(h.manger, tz)}`), ligne(veille, '’Hamets : tout est brûlé', `avant ${hhmm(h.bruler, tz)}`));
+      const soir = z(lieu, veille - 1).nuit;
+      l.push(ligne(veille - 1, 'Recherche du ’hamets', soir, `dès ${hhmm(soir, tz)}`), ligne(veille, '’Hamets : dernière bouchée', h.manger, `avant ${hhmm(h.manger, tz)}`), ligne(veille, '’Hamets : tout est brûlé', h.bruler, `avant ${hhmm(h.bruler, tz)}`));
     }
   }
   // Chaque soir qui ouvre un jour de fête, puis la sortie (de Chabbat, si la fête y touche)

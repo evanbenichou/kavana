@@ -78,7 +78,7 @@ export function zmanim(lieu, date) {
     // Au nord (Lille, Bruxelles…), en juin, le soleil ne descend pas assez bas : on prend 72 minutes avant le lever
     aube: debut(aube ?? lever - 72 * MINUTE),
     aubeDeSecours: aube === null,
-    tefilines: debut(passage(lieu, date, REGLES.tefilines, true) ?? lever - 52 * MINUTE),
+    tefilines: debut((aube === null ? null : passage(lieu, date, REGLES.tefilines, true)) ?? lever - 52 * MINUTE), // jamais avant l'aube
     lever: debut(lever),
     finChema: limite(h(3)),
     finChemaTot: aube === null || soir === null ? null : limite(aube + (soir - aube) / 4), // Maguen Avraham : 3 heures sur 12, de l'aube à la nuit noire
@@ -90,9 +90,9 @@ export function zmanim(lieu, date) {
     plag: debut(h(10.75)),
     coucher: limite(coucher),
     nuit: debut(nuit ?? coucher + 50 * MINUTE),
-    rabbenouTam: debut(soir ?? coucher + 72 * MINUTE),
+    rabbenouTam: soir === null && coucher + 67 * MINUTE < (nuit ?? 0) ? null : debut(soir ?? coucher + 72 * MINUTE), // un avis plus tardif que la nuit, jamais plus tôt
     debutJeune: limite(aube ?? lever - 72 * MINUTE), // un jeûne commence plutôt une minute trop tôt
-    finJeune: debut(finJeune ?? coucher + 50 * MINUTE),
+    finJeune: debut((nuit === null ? null : finJeune) ?? coucher + 50 * MINUTE),
     bougies: limite(coucher - (lieu.jerusalem ? REGLES.bougiesJerusalem : REGLES.bougies) * MINUTE),
     heureSolaire,
   };

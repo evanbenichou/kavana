@@ -1,7 +1,7 @@
 // Logique d'une journée : fenêtres des trois prières, statut de chacune, Chabbat et fêtes, série de jours.
 
 import {
-  jourAbsolu, dateCivile, jourSemaine, cle, estJourSaint, fetesDuJour,
+  jourAbsolu, dateCivile, jourSemaine, cle, estJourSaint, fetesDuJour, versHebreu, omer,
 } from './calendrier.js';
 import { zmanim, heureLocale } from './zmanim.js';
 
@@ -34,14 +34,20 @@ export function finDuJour(lieu, n) {
 
 /** Chabbat ou une fête commence-t-il ce soir ? */
 export const veilleDeJourSaint = (n, israel) => !estJourSaint(n, israel) && estJourSaint(n + 1, israel);
-/** « Chabbat » ou « la fête » qui commence ce soir */
-export const ceQuiCommence = (n) => (jourSemaine(n + 1) === 6 ? 'Chabbat' : 'la fête');
+const estLe = (n, israel, id) => fetesDuJour(n, israel).some((f) => f.id === id);
+/** « Chabbat », « Kippour » ou « la fête » qui commence ce soir */
+export const ceQuiCommence = (n) => (estLe(n + 1, false, 'kippour') ? 'Kippour' : (jourSemaine(n + 1) === 6 ? 'Chabbat' : 'la fête'));
+/** Ticha Béav commence à la sortie de Chabbat : ce soir-là, seulement la flamme. La havdala attend la fin du jeûne. */
+export const havdalaReportee = (n, israel) => jourSemaine(n) === 6 && estLe(n + 1, israel, '9-av');
+/** Pessa'h : ni pain ni pâtes, et la matsa remplace le pain. n : jour hébraïque */
+export const estPessah = (n, israel) => { const h = versHebreu(n); return h.mois === 'nissan' && h.jour >= 15 && h.jour <= (israel ? 21 : 22); };
 
 /**
  * Fenêtres des trois prières d'une journée.
  * La veille de Chabbat ou d'une fête, Minha se dit avant les bougies ; à la synagogue, souvent juste après, avant le coucher du soleil.
  * ouverture : dès quand c'est possible ; debut : moment recommandé ; limite : heure limite ;
  * tardive : jusqu'à quand on peut encore prier en cas de retard ;
+ * clair : dès quand on peut mettre tallit et téfilines, et dire le Chéma ;
  * anticipee : dès quand on peut noter Arvit, car beaucoup de communautés la disent avant la nuit, à partir du Plag.
  */
 export function fenetres(lieu, n) {
@@ -49,10 +55,19 @@ export function fenetres(lieu, n) {
   const demain = z(lieu, n + 1);
   const milieuNuit = Math.floor((jour.coucher + demain.lever) / 2 / 60000) * 60000;
   return {
-    chaharit: { ouverture: jour.aube, debut: jour.lever, limite: jour.finChaharit, tardive: jour.midi, chema: jour.finChema },
+    chaharit: { ouverture: jour.aube, debut: jour.lever, limite: jour.finChaharit, tardive: jour.midi, chema: jour.finChema, clair: jour.tefilines },
     minha: { ouverture: jour.minhaGuedola, debut: jour.minhaGuedola, limite: finDuJour(lieu, n), tardive: veilleDeJourSaint(n, lieu.israel) ? jour.coucher : null },
     arvit: { ouverture: jour.nuit, debut: jour.nuit, limite: milieuNuit, tardive: demain.aube, anticipee: jour.plag },
   };
+}
+
+/** Avant la nuit : quel jour de l'Omer se compte ce soir, et lequel on peut encore rattraper. null la nuit, ou hors de l'Omer. */
+export function momentDeLOmer(ms, lieu) {
+  const n = jourDePriere(ms, lieu);
+  const { nuit, coucher } = z(lieu, n);
+  const soir = omer(n + 1);
+  const hier = ms < coucher ? omer(n) : 0;
+  return ms >= nuit || !(soir || hier) ? null : { soir, hier, nuit, coucher };
 }
 
 /** 'a-venir' | 'en-cours' | 'encore-possible' | 'passee' | 'faite' */

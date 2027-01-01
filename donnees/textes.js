@@ -42,6 +42,25 @@ export const ZMANIM = [
   { id: 'minuit', groupe: 'Soir et nuit', nom: 'Milieu de la nuit', texte: 'À mi-chemin entre le coucher et le lever du soleil. Le mieux est de dire Arvit avant.' },
 ];
 
+/** À la place de « Tallit et téfilines », les jours sans téfilines */
+export const TALLIT_SEUL = { nom: 'Tallit', texte: 'Il fait assez clair pour reconnaître quelqu’un à deux mètres. On peut mettre le tallit, avec sa bénédiction. Pas de téfilines ce jour-là.' };
+
+/** Ce qui s'ajoute aux horaires certains jours (voir horairesDuJour) : [explication, autre nom dans la liste] */
+export const EN_PLUS = {
+  Bougies: ['Allume à cette heure, et jamais après le coucher du soleil. Les téfilines et Minha se font avant.'],
+  'Bougies et début du jeûne': ['Allume à cette heure, et jamais après le coucher du soleil. Minha et le dernier repas se font avant.'],
+  Havdala: ['C’est la fin de Chabbat ou de la fête. La havdala se dit avant de manger.'],
+  'Fin du jeûne et havdala': ['C’est la fin de Kippour. La havdala se dit avant de manger.'],
+  'Début du jeûne': ['À partir d’ici, on ne mange plus et on ne boit plus.'],
+  'Fin du jeûne': ['On peut de nouveau manger et boire.'],
+  'Recherche du ’hamets': ['À la lumière d’une bougie, dans toute la maison, dès la tombée de la nuit.'],
+  '’Hamets : dernière bouchée': ['Après cette heure, on ne mange plus de ’hamets, jusqu’à la fin de Pessa’h.'],
+  '’Hamets : tout est brûlé': ['Avant cette heure, on brûle ce qui reste, et on l’annule.'],
+  'Méguila du soir': ['À partir de la tombée de la nuit, et jusqu’à l’aube.', 'Début de la Méguila du soir'],
+  'Méguila du jour': ['Du lever au coucher du soleil.', 'Début de la Méguila du jour'],
+  'Repas et cadeaux': ['Avant cette heure, la Méguila est écoutée, les cadeaux sont donnés et le repas est commencé.', 'Limite : Méguila, cadeaux, repas'],
+};
+
 /** Mots à proposer dans la recherche, tant que rien n'est tapé */
 export const IDEES_RECHERCHE = ['Chéma', 'Avocat', 'Psaume 121', 'Voyage', 'Guérison', 'Noa’h', 'Merci', 'Alénou'];
 

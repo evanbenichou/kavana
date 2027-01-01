@@ -128,7 +128,7 @@ function Berakhot({ texte, rite, ms, lieu, ouvrirExtrait }) {
       <span className=${cx('mt-0.5 block text-[15px] leading-tight', detail ? 'text-or-clair' : 'text-sable')}>${detail ?? s.nom}</span></span>
     <span lang="he" dir="rtl" className="berakha-he">${s.he}</span></button></li>`;
   return html`<div className="fondu">
-    <${Aliments} rite=${rite} textes=${texte} ouvrirExtrait=${ouvrirExtrait} />
+    <${Aliments} rite=${rite} textes=${texte} lieu=${lieu} ms=${ms} ouvrirExtrait=${ouvrirExtrait} />
     ${moment.length > 0 && html`<section className="carte carte-active mt-5 px-5 pb-1 pt-4"><h2 className="font-titre text-[23px] leading-tight text-or-clair">En ce moment</h2>
       <ul>${moment.map((m) => ligne(m.s, m.detail))}</ul></section>`}
     ${texte.groupes.map((g) => html`<section key=${g.id} className="mt-8"><h2 className="font-titre text-[23px] leading-tight text-or-clair">${g.titre}</h2>

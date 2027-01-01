@@ -359,6 +359,21 @@ export function parachiotDuChabbat(n, israel = false) {
   return cycleParachiot(cycle, israel).get(n) ?? [];
 }
 
+/** Vézot Habérakha, la dernière paracha : lue à Sim’hat Torah, jamais un Chabbat ordinaire */
+export const VEZOT = PARACHIOT.length;
+
+/**
+ * La lecture que l'on prépare : { chabbat, nums }. Celle du prochain Chabbat ; si une fête prend sa place, la suivante.
+ * Entre Haazinou et Sim’hat Torah, c'est Vézot Habérakha, et chabbat est alors le jour de Sim’hat Torah.
+ */
+export function lectureAPreparer(n, israel = false) {
+  let chabbat = n + ((6 - jourSemaine(n) + 7) % 7);
+  while (!parachiotDuChabbat(chabbat, israel).length) chabbat += 7;
+  const nums = parachiotDuChabbat(chabbat, israel);
+  const torah = depuisHebreu(versHebreu(n).annee, 'tichri', israel ? 22 : 23);
+  return nums[0] === 0 && n <= torah ? { chabbat: torah, nums: [VEZOT] } : { chabbat, nums };
+}
+
 /** Paracha de la semaine : celle du prochain Chabbat (ou d'aujourd'hui si on est Chabbat) */
 export function parachaDeLaSemaine(n, israel = false) {
   const chabbat = n + ((6 - jourSemaine(n) + 7) % 7);

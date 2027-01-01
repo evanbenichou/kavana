@@ -8,11 +8,11 @@ import { ReglagesLecture } from '../composants/ReglagesLecture.js';
 import { IconeRetour, IconeTexte, IconeCoche, IconeSuite, IconeChevron } from '../composants/Icones.js';
 import { TANAKH, MICHNA, LIVRES_TEHILIM, TEHILIM_CONNUS, PARACHIOT_HE } from '../donnees/etude.js';
 import {
-  livre as trouver, chargerLivre, chapitre, extraire, tehilimDuJour, nomDesTehilim, enChiffresHe, nomParacha, parachaAPreparer, jourDeLaParacha, chargerParachiot, MOT_FRANCAIS, VEZOT,
+  livre as trouver, chargerLivre, chapitre, extraire, tehilimDuJour, nomDesTehilim, enChiffresHe, nomParacha, parachaAPreparer, quandEstLue, jourDeLaParacha, chargerParachiot, MOT_FRANCAIS, VEZOT,
 } from '../logique/etude.js';
 import { cle, dateHebraiqueFr, estJourSaint, jourSemaine } from '../logique/calendrier.js';
 import { jourDePriere } from '../logique/journee.js';
-import { dateFr, majuscule, JOURS } from '../logique/dates.js';
+import { majuscule, JOURS } from '../logique/dates.js';
 import { maintenant } from '../logique/horloge.js';
 import { useRetour } from '../logique/retour.js';
 import { garderEcranAllume } from '../logique/ecran.js';
@@ -231,11 +231,12 @@ function Paracha({ nums, chabbat, profil, reglages: r, ouvrir, reculer, ...suivi
   const haftara = (profil.rite !== 'ashkenaze' && derniere.sepharade) || derniere.haftara;
   const n = jourDeLaParacha(maintenant(), profil.ville);
   const semaine = chabbat && parachaAPreparer(n, profil.ville.israel).chabbat === chabbat;
-  const duJour = semaine ? jourSemaine(n) : -1;
+  const parJour = nums[0] !== VEZOT; // Vézot Habérakha se lit en une fois, à Sim’hat Torah
+  const duJour = semaine && parJour ? jourSemaine(n) : -1;
   const ouvrirAliya = (i) => ouvrir({ page: 'passage', livre: l.livre, bornes: [[l.livre, ...aliyot[i]]], titre: `${nom}, ${partie(i)}`, he: PARACHIOT_HE[nums[0]], mitsva: semaine ? 'paracha' : null, suite: null });
   return html`<${Cadre} titre=${`Paracha ${nom}`} reculer=${reculer}>
     <div style=${tailles(r)}>
-    <${Tete} he=${nums.map((i) => PARACHIOT_HE[i]).join(' · ')} titre=${nom} sous=${semaine ? `Chabbat ${dateFr(chabbat).replace(/^\S+ /, '')}` : (nums[0] === VEZOT ? 'Lue à Sim’hat Torah' : null)} />
+    <${Tete} he=${nums.map((i) => PARACHIOT_HE[i]).join(' · ')} titre=${nom} sous=${semaine ? quandEstLue({ chabbat, nums }) : (nums[0] === VEZOT ? 'Lue à Sim’hat Torah' : null)} />
     ${nums.map((i) => html`<article key=${i} className="recit">
       ${nums.length > 1 && html`<h2 className="sous-titre">${nomParacha(i)}</h2>`}
       ${RECITS[i].texte.map((p, k) => html`<p key=${k}>${p}</p>`)}
@@ -244,9 +245,9 @@ function Paracha({ nums, chabbat, profil, reglages: r, ouvrir, reculer, ...suivi
     <div className="mt-8">
       ${semaine && html`<${Noter} id="paracha" texte="Noter ma paracha du jour" profil=${profil} ...${suivi} />`}
       <button type="button" aria-expanded=${texte} onClick=${() => { setTexte(!texte); if (!texte) setTimeout(() => liste.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 40); }} className="bouton-ligne w-full">${texte ? 'Cacher le texte de la Torah' : 'Lire le texte de la Torah'}</button>
-      ${texte && html`<section ref=${liste} className="deplie scroll-mt-20 pt-5"><p className="text-[16px] leading-snug text-sable">Sept parties, une par jour : dimanche la première, Chabbat la dernière.</p>
+      ${texte && html`<section ref=${liste} className="deplie scroll-mt-20 pt-5"><p className="text-[16px] leading-snug text-sable">${parJour ? 'Sept parties, une par jour : dimanche la première, Chabbat la dernière.' : 'Sept parties, pour les sept montées à la Torah.'}</p>
         <ol className="carte mt-3 px-5 py-1">${aliyot.map(([de, a], i) => html`<li key=${i}><button type="button" onClick=${() => ouvrirAliya(i)} className="berakha">
-          <span className="min-w-0 flex-1"><span className=${cx('block text-[17px] font-semibold leading-tight', i === duJour && 'text-or-clair')}>${majuscule(partie(i))}<span className="font-normal text-sable">, ${JOURS[i]}${i === duJour ? ', aujourd’hui' : ''}</span></span>
+          <span className="min-w-0 flex-1"><span className=${cx('block text-[17px] font-semibold leading-tight', i === duJour && 'text-or-clair')}>${majuscule(partie(i))}${parJour && html`<span className="font-normal text-sable">, ${JOURS[i]}${i === duJour ? ', aujourd’hui' : ''}</span>`}</span>
             <span className="mt-0.5 block text-[15px] leading-tight text-sable">${trouver('tanakh', l.livre).nom} ${lisible(de)} à ${lisible(a)}</span></span><${IconeSuite} taille=${20} className="shrink-0 text-or-clair" /></button></li>`)}</ol>
         ${haftara && html`<ul className="carte mt-3 px-5 py-1"><li><button type="button" onClick=${() => ouvrir({ page: 'passage', bornes: haftara, titre: `Haftara, ${nom}`, he: 'הפטרה', intro: 'Le passage des Prophètes lu après la Torah. Certains Chabbatot en ont une autre.' })} className="berakha">
           <span className="min-w-0 flex-1"><span className="block text-[17px] font-semibold leading-tight">Haftara habituelle</span>

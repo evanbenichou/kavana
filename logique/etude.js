@@ -1,8 +1,9 @@
 // Téhilim, Tanakh, Michna et paracha : chargement des textes, choix du jour, place gardée.
 // Les Téhilim sont gardés sur le téléphone dès l'installation ; les autres livres, la première fois qu'on les ouvre.
 
-import { versHebreu, moisDeLAnnee, jourSemaine, parachiotDuChabbat, fetesDuJour, enLettres, PARACHIOT } from './calendrier.js';
-import { jourDePriere, jourHebraique } from './journee.js';
+import { versHebreu, moisDeLAnnee, jourSemaine, lectureAPreparer, fetesDuJour, estJourSaint, enLettres, PARACHIOT, VEZOT } from './calendrier.js';
+import { jourDePriere, jourHebraique, fenetres } from './journee.js';
+import { dateFr } from './dates.js';
 import { TANAKH, MICHNA, TEHILIM_DU_MOIS, MOTS_TEHILIM } from '../donnees/etude.js';
 
 /* ---------- Les livres ---------- */
@@ -50,6 +51,14 @@ export const chapitre = (chapitres, type, id, ch) => chapitres[ch - 1].map((v, k
 /** Ticha Béav : on n'étudie que les textes du deuil. n : jour hébraïque, commencé la veille au soir */
 export const jourDeDeuil = (n, israel) => fetesDuJour(n, israel).some((f) => f.id === '9-av');
 
+/** La première partie de la nuit, beaucoup ne lisent pas la Bible : renvoie l'heure où elle finit, ou null. L'usage ne s'applique pas le jeudi soir, ni les nuits de Chabbat, de fête et d'Hochaana Rabba. */
+export function attendreMinuit(ms, lieu) {
+  const n = jourDePriere(ms, lieu);
+  const { debut, limite } = fenetres(lieu, n).arvit;
+  const libre = jourSemaine(n) === 4 || estJourSaint(n + 1, lieu.israel) || fetesDuJour(n + 1, lieu.israel).some((f) => f.id === 'hochaana-rabba');
+  return ms >= debut && ms < limite && !libre ? limite : null;
+}
+
 /* ---------- Téhilim du jour ---------- */
 
 /** Les psaumes du jour, sur un mois : [[de, à, verset de début?, verset de fin?], …]. Un mois de 29 jours finit avec ceux du 30. */
@@ -74,15 +83,13 @@ export const enChiffresHe = (n) => enLettres(n);
 
 /* ---------- Paracha ---------- */
 
-export const VEZOT = 53; // Vézot Habérakha n'est lue qu'à Sim'hat Torah
+export { VEZOT };
 export const nomParacha = (i) => PARACHIOT[i] ?? 'Vézot Habérakha';
 
-/** La paracha que l'on prépare cette semaine. Si une fête prend sa place, c'est la suivante. */
-export function parachaAPreparer(n, israel) {
-  let chabbat = n + ((6 - jourSemaine(n) + 7) % 7);
-  while (!parachiotDuChabbat(chabbat, israel).length) chabbat += 7;
-  return { chabbat, nums: parachiotDuChabbat(chabbat, israel) };
-}
+/** La paracha que l'on prépare cette semaine : { chabbat, nums } */
+export const parachaAPreparer = lectureAPreparer;
+/** « Chabbat 9 janvier », ou « Sim’hat Torah, 24 octobre » */
+export const quandEstLue = ({ chabbat, nums }) => `${nums[0] === VEZOT ? 'Sim’hat Torah,' : 'Chabbat'} ${dateFr(chabbat).replace(/^\S+ /, '')}`;
 
 /** Le jour qui compte pour la paracha : celui des prières, mais dès la sortie de Chabbat on passe à la semaine suivante */
 export function jourDeLaParacha(ms, lieu) {

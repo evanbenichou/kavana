@@ -27,7 +27,7 @@ import { useRetour } from './logique/retour.js';
 import { estWeb, peutSInstaller } from './logique/version.js';
 import { suivreLesMisesAJour, garderLaMemoire } from './logique/miseajour.js';
 import { cle } from './logique/calendrier.js';
-import { PRIERES, priereEnAvant } from './logique/journee.js';
+import { PRIERES, priereEnAvant, jourHebraique, estPessah } from './logique/journee.js';
 
 // Lettres discrètes en arrière-plan. Ni י ni ה ni ו ni א : aucun Nom ne peut se former par hasard.
 const LETTRES = [['ש', '-6%', '4%', 340], ['מ', '58%', '30%', 300], ['ע', '-12%', '56%', 320], ['ת', '60%', '78%', 280]];
@@ -231,7 +231,7 @@ function Appli() {
         </main>
         <${Navigation} onglet=${onglet} nouveaux=${nouveaux} surChoix=${(o) => { if (!tropTot()) setOnglet(o); }} />
         ${fete && html`<${Fete} key=${`${fete.fiche}-${fete.jour}`} fiche=${fete.fiche} jour=${fete.jour} profil=${profil} ouvrirExtrait=${setExtrait} fermer=${fermer(setFete)} />`}
-        ${recherche && html`<${Recherche} rite=${rite} priere=${priere} ouvrirExtrait=${setExtrait} ouvrirEtude=${ouvrirEtude} fermer=${fermer(setRecherche)} />`}
+        ${recherche && html`<${Recherche} rite=${rite} priere=${priere} pessah=${estPessah(jourHebraique(ms, profil.ville), profil.ville.israel)} ouvrirExtrait=${setExtrait} ouvrirEtude=${ouvrirEtude} fermer=${fermer(setRecherche)} />`}
         ${parcours && html`<${Parcours} profil=${profil} suivi=${visible} mitsvot=${notees} fermer=${fermer(setParcours)} />`}
         ${etude.length > 0 && html`<${PagesEtude} pile=${etude} ouvrir=${ouvrirEtude} reculer=${reculerEtude} profil=${profil} reglages=${lire} regler=${regler} place=${place} garderPlace=${garderPlace} liste=${liste} mitsvot=${notees} cocherMitsva=${cocherMitsva} />`}
         ${lecteur && html`<${Lecteur} key=${`${test}-${lecteur.priere}-${lecteur.jour}`} profil=${profil} priere=${lecteur.priere} jour=${lecteur.jour} reprendre suivi=${visible} reglages=${lire} regler=${regler}

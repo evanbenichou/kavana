@@ -40,8 +40,9 @@ export function chercherAliment(demande, max = 8) {
   return INDEX.map((x) => ({ a: x.a, n: note(x) })).filter((x) => x.n > 0).sort((x, y) => y.n - x.n).slice(0, max).map((x) => x.a);
 }
 
-/** La réponse pour un rite, et ce qui change dans l'autre */
-export function reponse(aliment, rite) {
+/** La réponse pour un rite, et ce qui change dans l'autre. pessah : la matsa y prend la place du pain, pour tous. */
+export function reponse(aliment, rite, pessah = false) {
+  if (pessah && aliment.p) return { ...aliment.p, autre: null };
   const [ici, la] = rite === 'ashkenaze' ? ['k', 's'] : ['s', 'k'];
   const pour = (r) => ({ avant: aliment.avant, apres: aliment.apres, note: aliment.note, partage: aliment.partage, ...aliment[r] });
   const moi = pour(ici);

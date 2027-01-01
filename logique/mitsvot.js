@@ -1,10 +1,10 @@
 // Les mitsvot du jour : lesquelles proposer, lesquelles compter, et l'historique.
 // Une journée va de l'aube à l'aube suivante, comme pour les prières : ce que l'on fait tard le soir compte encore pour ce jour-là.
 
-import { cle, dateCivile, jourAbsolu, jourSemaine, versHebreu, fetesDuJour, estJourSaint, omer, parachiotDuChabbat, PARACHIOT } from './calendrier.js';
+import { cle, dateCivile, jourAbsolu, jourSemaine, versHebreu, fetesDuJour, estJourSaint, omer, lectureAPreparer, PARACHIOT, VEZOT } from './calendrier.js';
 import { zmanim, hhmm } from './zmanim.js';
 import { soirDe, allumageHanouka, finDuHamets } from './fetes.js';
-import { finDuJour, veilleDeJourSaint, ceQuiCommence } from './journee.js';
+import { finDuJour, veilleDeJourSaint, ceQuiCommence, havdalaReportee } from './journee.js';
 import { MITSVOT, DU_CALENDRIER } from '../donnees/mitsvot.js';
 
 const z = (lieu, n) => zmanim(lieu, dateCivile(n));
@@ -29,9 +29,26 @@ const ordinal = (x) => (x === 1 ? '1re' : `${x}e`);
 
 /** « Vaéra, 1re partie ». Si une fête prend la place de la paracha, on prépare la suivante. */
 export function partieDeLaParacha(n, israel) {
-  let chabbat = n + ((6 - jourSemaine(n) + 7) % 7);
-  while (!parachiotDuChabbat(chabbat, israel).length) chabbat += 7;
-  return `${parachiotDuChabbat(chabbat, israel).map((i) => PARACHIOT[i]).join('-')}, ${ordinal(jourSemaine(n) + 1)} partie`;
+  const { nums } = lectureAPreparer(n, israel);
+  return nums[0] === VEZOT ? 'Vézot Habérakha, pour Sim’hat Torah' : `${nums.map((i) => PARACHIOT[i]).join('-')}, ${ordinal(jourSemaine(n) + 1)} partie`;
+}
+
+const leJeune = (n, israel) => fetesDuJour(n, israel).find((f) => f.type === 'jeune');
+const estTichaBeav = (n, israel) => leJeune(n, israel)?.id === '9-av';
+
+/** Où en est-on pour les téfilines ? { texte, possible }. Ni avant qu'il fasse assez clair, ni après les bougies de Chabbat. */
+export function momentDesTefilines(n, ms, lieu, rite) {
+  const jour = z(lieu, n);
+  const heure = (t) => hhmm(t, lieu.tz);
+  const fin = finDuJour(lieu, n);
+  const avant = veilleDeJourSaint(n, lieu.israel) ? `, avant ${ceQuiCommence(n)}` : '';
+  const possible = ms >= jour.tefilines && ms < fin;
+  if (tefilinesLe(n, lieu, rite) === 'selon') return { texte: '’Hol Hamoed : selon ta communauté', possible };
+  if (estTichaBeav(n, lieu.israel) && ms < jour.minhaGuedola) return { texte: 'Ticha Béav : souvent à Minha', possible: false };
+  if (ms < jour.tefilines) return { texte: `À partir de ${heure(jour.tefilines)}`, possible };
+  if (ms < jour.midi) return { texte: `Ce matin, ou jusqu’à ${heure(fin)}${avant}`, possible };
+  if (ms < fin) return { texte: `Encore possible jusqu’à ${heure(fin)}${avant}`, possible };
+  return { texte: null, possible };
 }
 
 /** Précision sous le nom, avec l'heure utile du jour */
@@ -39,16 +56,21 @@ function precision(m, n, ms, lieu, rite) {
   const heure = (t) => hhmm(t, lieu.tz);
   const jour = z(lieu, n);
   const enCours = ms !== null && ms < z(lieu, n + 1).aube; // journée affichée = aujourd'hui
-  if (m.id === 'paracha') return partieDeLaParacha(n, lieu.israel);
+  const { israel } = lieu;
+  // Le soir où Ticha Béav commence, la liste est encore celle de la veille : l'étude et les repas, c'était avant
+  if (enCours && ms >= jour.coucher && estTichaBeav(n + 1, israel) && (m.repas || m.sauf?.includes('9-av'))) return 'Avant Ticha Béav';
+  if (m.id === 'paracha') return partieDeLaParacha(n, israel);
   if (m.id === 'tefilines') {
     if (tefilinesLe(n, lieu, rite) === 'selon') return '’Hol Hamoed : selon ta communauté';
-    if (fetesDuJour(n, lieu.israel).some((f) => f.id === '9-av')) return 'Ticha Béav : souvent à Minha';
-    const fin = finDuJour(lieu, n);
-    const avant = veilleDeJourSaint(n, lieu.israel) ? `, avant ${ceQuiCommence(n)}` : '';
-    if (enCours && ms < jour.midi) return `Ce matin, ou jusqu’à ${heure(fin)}${avant}`;
-    if (enCours && ms < fin) return `Encore possible jusqu’à ${heure(fin)}${avant}`;
+    if (!enCours) return estTichaBeav(n, israel) ? 'Ticha Béav : souvent à Minha' : m.detail;
+    return momentDesTefilines(n, ms, lieu, rite).texte ?? m.detail;
   }
-  if (m.id === 'chema-matin' && enCours && ms < jour.finChema) return `Avant ${heure(jour.finChema)}`;
+  if (m.id === 'chema-matin' && enCours && ms < jour.finChema) return ms < jour.tefilines ? `De ${heure(jour.tefilines)} à ${heure(jour.finChema)}` : `Avant ${heure(jour.finChema)}`;
+  // Ticha Béav et Kippour : on ne se lave pas, sauf les doigts au réveil
+  if (m.id === 'netilat' && (estTichaBeav(n, israel) || fetesDuJour(n, israel).some((f) => f.id === 'kippour'))) return 'Aujourd’hui, seulement les doigts';
+  // Un jour de jeûne, tout ce qui touche au repas attend la nuit
+  if (m.repas && enCours && leJeune(n, israel) && ms < jour.finJeune) return `Après le jeûne, dès ${heure(jour.finJeune)}`;
+  if (m.detailSaint && estJourSaint(n, israel)) return m.detailSaint;
   return m.detail;
 }
 
@@ -87,21 +109,24 @@ export function mitsvotDuCalendrier(n, lieu) {
     ajouter('seouda', `Avant ${hhmm(finDuJour(lieu, n), tz)}`);
   }
 
-  if (h.mois === 'nissan' && h.jour === 14 && !chabbat) ajouter('biour', `Avant ${hhmm(finDuHamets(n, lieu).bruler, tz)}`);
-  if (h.mois === 'nissan' && h.jour === 13 && jourSemaine(n) !== 5) ajouter('bedika', `À partir de ${nuit}`);
+  // Quand la veille de Pessa'h est un Chabbat, on cherche le 'hamets jeudi soir et on le brûle vendredi matin
+  const avance = h.mois === 'nissan' && ((h.jour === 13 && jourSemaine(n) === 5) || (h.jour === 12 && jourSemaine(n) === 4));
+  if (h.mois === 'nissan' && ((h.jour === 14 && !chabbat) || (avance && h.jour === 13))) ajouter('biour', `Avant ${hhmm(finDuHamets(n, lieu).bruler, tz)}`);
+  if (h.mois === 'nissan' && ((h.jour === 13 && !avance) || (avance && h.jour === 12))) ajouter('bedika', `À partir de ${nuit}`);
 
   // Le soir. Vendredi, la ’hanoukia passe avant les bougies de Chabbat ; samedi, la havdala d'abord.
   const soir = soirDe(n, lieu);
-  const havdala = soir && /avdala/.test(soir.quoi);
-  if (havdala) ajouter('havdala', `À partir de ${soir.heure}`);
+  const reportee = havdalaReportee(n, israel); // Ticha Béav commence à la sortie de Chabbat
+  const havdala = soir && (reportee || /avdala/.test(soir.quoi));
+  if (havdala) ajouter('havdala', reportee ? `Ce soir, seulement la flamme, dès ${soir.heure}` : (havdalaReportee(n - 1, israel) ? `Après le jeûne, dès ${soir.heure}, sur le vin` : `À partir de ${soir.heure}`));
   if (a(n + 1, 'hanouka')) {
     const { rang } = fetesDuJour(n + 1, israel).find((f) => f.id === 'hanouka');
     ajouter('hanoukia', `${rang} lumière${rang > 1 ? 's' : ''}, ${allumageHanouka(n, lieu)}`);
   }
-  if (soir && !havdala) ajouter('bougies', soir.heure.startsWith('dès') ? `À partir de ${soir.heure.slice(4)}` : `Avant ${soir.heure}`);
+  if (soir && !havdala) ajouter('bougies', soir.heure.startsWith('dès') ? `À partir de ${soir.heure.slice(4)}` : `De ${hhmm(z(lieu, n).plag, tz)} à ${soir.heure}`);
   if (a(n + 1, pourim) && jourSemaine(n + 1) !== 6) ajouter('megila-soir', `À partir de ${nuit}`);
   if (fetesDuJour(n + 1, israel).some((f) => f.id === 'pessah' && (f.rang === 1 || (f.rang === 2 && !israel)))) ajouter('seder', 'Le soir');
-  if (omer(n + 1) > 0) ajouter('omer', `Le soir, ${omer(n + 1)}${omer(n + 1) === 1 ? 'er' : 'e'} jour`);
+  if (omer(n + 1) > 0) ajouter('omer', `${omer(n + 1)}${omer(n + 1) === 1 ? 'er' : 'e'} jour, à partir de ${nuit}`);
   return l;
 }
 

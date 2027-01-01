@@ -13,7 +13,8 @@ export const FETES = {
     nom: 'Chabbat', he: 'שבת', genre: 'Chaque semaine', quand: 'Du vendredi soir au samedi soir',
     sens: ['En six jours, D. a créé le monde. Le septième, Il s’est arrêté. Chaque semaine, on s’arrête aussi.'],
     essentiel: [
-      'On allume les bougies vendredi, avant le coucher du soleil.',
+      'On allume les bougies vendredi, avant le coucher du soleil. Les téfilines et Minha, c’est avant d’accueillir Chabbat.',
+      'L’été, beaucoup de communautés commencent plus tôt : suis l’heure de la tienne.',
       'Kiddouch et repas de fête, vendredi soir et samedi midi. Puis un troisième repas dans l’après-midi.',
       'On ne travaille pas, on ne cuisine pas, on n’écrit pas, on ne conduit pas, on n’allume ni lumière ni téléphone.',
       'Samedi, à la tombée de la nuit, la havdala ouvre la nouvelle semaine.',
@@ -98,7 +99,7 @@ export const FETES = {
     essentiel: [
       'On allume chaque soir une lumière de plus : une le premier soir, huit le dernier.',
       'On allume à la tombée de la nuit, près d’une fenêtre ou de la porte, pour faire connaître le miracle. Elles doivent brûler au moins une demi-heure.',
-      'Vendredi, on allume avant les bougies de Chabbat. Samedi, après la sortie de Chabbat.',
+      'Vendredi, on allume juste avant les bougies de Chabbat, jamais avant le Plag Haminha. Samedi, après la sortie de Chabbat.',
       'On ne se sert pas de leur lumière : c’est pour cela qu’on ajoute une bougie à part, le chamach.',
       'On dit le Hallel chaque matin, et « Al hanissim » dans l’Amida et Birkat hamazon.',
       'On mange des beignets et des galettes frites, en souvenir de l’huile. On travaille normalement.',
@@ -234,7 +235,7 @@ export const FETES = {
       'On s’assoit par terre ou sur un siège bas jusqu’au milieu du jour, et on ne se salue pas.',
       'On lit Ékha, les Lamentations de Jérémie, et les Kinot.',
       'Dans beaucoup de communautés, les téfilines ne se mettent qu’à Minha.',
-      'Quand le 9 est un Chabbat, on jeûne le lendemain.',
+      'Quand le 9 est un Chabbat, on jeûne le lendemain. Si le jeûne commence samedi soir, la havdala se dit dimanche soir.',
       SANTE,
     ],
   },

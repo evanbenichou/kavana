@@ -280,7 +280,7 @@ export function particularites(c, { israel = false }) {
   if (c.yaale) l.push(`On ajoute Yaalé véyavo pour ${c.noms.yaale}.`);
   if (c.miracles) l.push(`On ajoute Al hanissim pour ${c.noms.miracles}.`);
   if (matin && c.hallel) l.push(`On dit le Hallel, ${c.hallelEntier ? 'en entier' : 'en version courte'}.`);
-  if (c.neufAv && c.priere === 'minha') l.push('On ajoute Na’hem dans la bénédiction sur Jérusalem.');
+  if (c.neufAv && c.priere === 'minha') l.push('Avant Minha, mets le tallit et les téfilines si tu ne les as pas mis ce matin.', 'On ajoute Na’hem dans la bénédiction sur Jérusalem.');
   // Des communautés sépharades (Beit El, à Jérusalem, et celles qui la suivent) les mettent le matin
   if (matin && c.neufAv) l.push(`Ticha Béav : ${c.ashkenaze ? '' : 'dans la plupart des communautés, '}le tallit et les téfilines se mettent à Minha, pas ce matin.`);
   if (matin && c.holHamoed) l.push('Pas de téfilines à ’Hol Hamoed, sauf dans certaines communautés ashkénazes.');

@@ -16,8 +16,8 @@ const enListe = (lieux) => {
   return noms.length > 1 ? `${noms.slice(0, -1).join(', ')} et ${noms[noms.length - 1]}` : noms[0];
 };
 
-/** priere : prière du moment, choisie en premier quand un passage existe dans plusieurs offices */
-export function Recherche({ rite, priere, ouvrirExtrait, ouvrirEtude, fermer }) {
+/** priere : prière du moment, choisie en premier quand un passage existe dans plusieurs offices. pessah : la matsa prend la place du pain. */
+export function Recherche({ rite, priere, pessah, ouvrirExtrait, ouvrirEtude, fermer }) {
   const [saisie, setSaisie] = useState('');
   const demande = useDeferredValue(saisie); // la frappe reste fluide, les résultats suivent
   const [index, setIndex] = useState(null);
@@ -72,7 +72,7 @@ export function Recherche({ rite, priere, ouvrirExtrait, ouvrirEtude, fermer }) 
             <span className="min-w-0 flex-1"><span className="block text-[17px] font-semibold leading-tight">${x.nom}</span><span className="mt-0.5 block text-[15px] leading-tight text-sable">${x.quoi}</span></span>
             <span lang="he" dir="rtl" className="berakha-he">${x.he}</span></button></li>`)}</ul></section>`}
         ${aliments.length > 0 && html`<section className="mt-6 first:mt-3"><h2 className="font-titre text-[23px] leading-tight text-or-clair">Quelle bérakha ?</h2>
-          <ul className="mt-1">${aliments.map((a) => html`<${LigneAliment} key=${a.nom} a=${a} rite=${rite} surClic=${() => { document.activeElement?.blur?.(); setAliment(a); }} />`)}</ul></section>`}
+          <ul className="mt-1">${aliments.map((a) => html`<${LigneAliment} key=${a.nom} a=${a} rite=${rite} pessah=${pessah} surClic=${() => { document.activeElement?.blur?.(); setAliment(a); }} />`)}</ul></section>`}
         ${trouve?.titres.length > 0 && html`<section className="mt-6 first:mt-3"><h2 className="font-titre text-[23px] leading-tight text-or-clair">Prières et bénédictions</h2>
           <ul className="mt-1">${trouve.titres.slice(0, 12).map((t) => html`<li key=${`${t.priere}/${t.id}`}><button type="button" onClick=${() => ouvrir(t.lieux ?? [t])} className="berakha">
             <span className="min-w-0 flex-1"><span className="block text-[17px] font-semibold leading-tight">${t.titre}</span>
@@ -83,7 +83,7 @@ export function Recherche({ rite, priere, ouvrirExtrait, ouvrirEtude, fermer }) 
           ${trouve.reste > 0 && html`<p className="mt-4 text-center text-[16px] text-sable">Et ${trouve.reste} autre${trouve.reste > 1 ? 's' : ''} passage${trouve.reste > 1 ? 's' : ''}. Ajoute un mot pour préciser.</p>`}</section>`}
       </div>
     </div>
-    ${aliment && html`<${FicheAliment} a=${aliment} rite=${rite} textes=${textes} ouvrirExtrait=${ouvrirExtrait} fermer=${() => setAliment(null)} />`}
+    ${aliment && html`<${FicheAliment} a=${aliment} rite=${rite} pessah=${pessah} textes=${textes} ouvrirExtrait=${ouvrirExtrait} fermer=${() => setAliment(null)} />`}
   </div>`;
 }
 

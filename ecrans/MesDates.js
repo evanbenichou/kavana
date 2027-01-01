@@ -5,7 +5,7 @@ import { Feuille } from '../composants/Feuille.js';
 import { Interrupteur, Pastilles } from '../composants/Champs.js';
 import { IconeFlamme, IconeEtoile } from '../composants/Icones.js';
 import {
-  jourAbsolu, dateCivile, cle, versHebreu, depuisHebreu, moisDeLAnnee, estJourSaint, dateHebraiqueFr, dateHebraiqueHe, jourSemaine, NOMS_MOIS,
+  jourAbsolu, dateCivile, cle, versHebreu, depuisHebreu, moisDeLAnnee, estJourSaint, dateHebraiqueFr, dateHebraiqueHe, jourSemaine, fetesDuJour, NOMS_MOIS,
 } from '../logique/calendrier.js';
 import { zmanim, hhmm } from '../logique/zmanim.js';
 import { jourCivil, finDuJour } from '../logique/journee.js';
@@ -142,11 +142,17 @@ export function DetailDate({ date, n, lieu, rite, dates, changer, ouvrirExtrait,
   <//>`;
 }
 
+/** Aller sur la tombe : ni Chabbat, ni les fêtes ; et beaucoup évitent les jours de joie et le mois de Nissan */
+function cimetiere(n, israel) {
+  if (estJourSaint(n, israel)) return ' On ne va pas au cimetière ce jour-là.';
+  const joie = versHebreu(n).mois === 'nissan' || fetesDuJour(n, israel).some((f) => ['roch-hodech', 'hol-hamoed', 'hanouka'].includes(f.type) || ['pourim', 'chouchan-pourim'].includes(f.id));
+  return joie ? ' Ce jour-là, beaucoup évitent le cimetière : ils y vont un peu avant.' : ' Certains vont sur la tombe.';
+}
+
 /** Ce qui se fait pour l'azkara d'un proche, du Chabbat d'avant jusqu'au lendemain soir */
 function Azkara({ jour, lieu, rite, lire, ouvrirExtrait, ouvrirEtude }) {
   const veille = jour - 1;
   const chabbat = jour - ((jourSemaine(jour) + 1) % 7 || 7);
-  const z = zmanim(lieu, dateCivile(jour));
   const soir = zmanim(lieu, dateCivile(veille));
   const heure = (ms) => hhmm(ms, lieu.tz);
   const kaddich = rite === 'ashkenaze' ? 'kaddich-yatom' : 'kaddich-chelama';
@@ -154,7 +160,7 @@ function Azkara({ jour, lieu, rite, lire, ouvrirExtrait, ouvrirEtude }) {
   const etapes = [
     [`Chabbat d’avant, ${dateFr(chabbat).replace(/^\S+ /, '')}`, 'On demande souvent à monter à la Torah. Dans beaucoup de communautés, on dit déjà le Kaddich.'],
     [`${majuscule(dateFr(veille))}, au soir`, `Allume une bougie de 24 heures ${heureDeLaBougie(veille, lieu)}. Kaddich à Arvit, à partir de ${heure(soir.nuit)}.`],
-    [majuscule(dateFr(jour)), `Kaddich à Cha’harit, puis à Minha, avant ${heure(finDuJour(lieu, jour))}.${saint ? ' On ne va pas au cimetière ce jour-là.' : ' Certains vont sur la tombe.'}`],
+    [majuscule(dateFr(jour)), `Kaddich à Cha’harit, puis à Minha, avant ${heure(finDuJour(lieu, jour))}.${cimetiere(jour, lieu.israel)}`],
     ['Dans la journée', `Étudier une michna, dire des Téhilim${saint ? ' en sa mémoire. La tsédaka se donne la veille.' : ', donner à la tsédaka en sa mémoire.'} En hébreu, « michna » a les mêmes lettres que « néchama », l’âme.`],
   ];
   return html`<section className="mt-6"><h3 className="font-titre text-[21px] leading-tight text-or-clair">Ce qu’on fait ce jour-là</h3>

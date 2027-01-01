@@ -313,10 +313,17 @@
  {"titre":"Pour une fête qui tombe un Chabbat"},
  {"he":"בָּרוּךְ אַתָּה יְהֹוָה, אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם,","ph":"Baroukh ata Adonaï, Élohénou mélékh haolam,","fr":"Béni sois-Tu, Éternel, notre D., Roi du monde,"},
  {"he":"אֲשֶׁר קִדְּשָׁנוּ בְּמִצְוֹתָיו, וְצִוָּנוּ לְהַדְלִיק נֵר שֶׁל שַׁבָּת וְשֶׁל יוֹם טוֹב:","ph":"Achér kidéchanou bémitsvotav, vétsivanou léhadlik nér chél chabat véchél yom tov.","fr":"qui nous as sanctifiés par Tes mitsvot et nous as ordonné d’allumer la lumière de Chabbat et de la fête.","cloture":true},
- {"consigne":"Ajouter ou non Chéhé’héyanou à l’allumage d’une fête dépend de l’usage de ta famille."}
+ {"consigne":"Ajouter ou non Chéhé’héyanou à l’allumage d’une fête dépend de l’usage de ta famille."},
+ {"titre":"Pour Kippour"},
+ {"consigne":"Certaines familles allument sans bénédiction : suis ton usage."},
+ {"he":"בָּרוּךְ אַתָּה יְהֹוָה, אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם,","ph":"Baroukh ata Adonaï, Élohénou mélékh haolam,","fr":"Béni sois-Tu, Éternel, notre D., Roi du monde,"},
+ {"he":"אֲשֶׁר קִדְּשָׁנוּ בְּמִצְוֹתָיו, וְצִוָּנוּ לְהַדְלִיק נֵר שֶׁל יוֹם הַכִּפּוּרִים:","ph":"Achér kidéchanou bémitsvotav, vétsivanou léhadlik nér chél yom hakipourim.","fr":"qui nous as sanctifiés par Tes mitsvot et nous as ordonné d’allumer la lumière de Kippour.","cloture":true},
+ {"titre":"Pour Kippour, quand c’est Chabbat"},
+ {"he":"בָּרוּךְ אַתָּה יְהֹוָה, אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם,","ph":"Baroukh ata Adonaï, Élohénou mélékh haolam,","fr":"Béni sois-Tu, Éternel, notre D., Roi du monde,"},
+ {"he":"אֲשֶׁר קִדְּשָׁנוּ בְּמִצְוֹתָיו, וְצִוָּנוּ לְהַדְלִיק נֵר שֶׁל שַׁבָּת וְשֶׁל יוֹם הַכִּפּוּרִים:","ph":"Achér kidéchanou bémitsvotav, vétsivanou léhadlik nér chél chabat véchél yom hakipourim.","fr":"qui nous as sanctifiés par Tes mitsvot et nous as ordonné d’allumer la lumière de Chabbat et de Kippour.","cloture":true}
 ]},
 {"id":"havdala","groupe":"chabbat","titre":"Havdala, à la sortie de Chabbat","nom":"Havdala","he":"הבדלה","intro":"À la sortie de Chabbat, après la tombée de la nuit et avant de manger. Prépare un verre de vin, des épices et une bougie à plusieurs mèches.","suite":{"id":"al-hamihya","titre":"Après le vin : Al hami’hya","choix":"vin"},"blocs":[
- {"consigne":"À la sortie d’une fête qui n’est pas un Chabbat, on dit seulement le vin et la séparation. À la sortie de Kippour, on garde aussi la lumière."},
+ {"consigne":"À la sortie d’une fête qui n’est pas un Chabbat, on dit seulement le vin et la séparation. À la sortie de Kippour, on garde aussi la lumière. Si Ticha Béav commence à la sortie de Chabbat, on dit seulement la flamme ce soir-là ; le lendemain, après le jeûne, le vin et la séparation."},
  {"titre":"Des versets pour bien commencer"},
  {"he":"רִאשׁוֹן לְצִיּוֹן הִנֵּה הִנָּם, וְלִירוּשָׁלַיִם מְבַשֵּׂר אֶתֵּן:","ph":"Richon léTsiyon hiné hinam, véliRouchalaïm mévassér étén.","fr":"Moi, le premier, j’ai dit à Sion : « Les voici, les voici ! » Et à Jérusalem j’ai envoyé un messager de bonnes nouvelles."},
  {"he":"אַל תִּשְׂמְחִי אוֹיַבְתִּי לִי כִּי נָפַלְתִּי קַמְתִּי, כִּי אֵשֵׁב בַּחוֹשֶׁךְ יְהֹוָה אוֹר לִי:","ph":"Al tismé’hi oyavti li ki nafalti kamti, ki échév ba’hochékh Adonaï or li.","fr":"N’exulte pas à mon sujet, ô mon ennemie, car si je suis tombée, je me relève ; si je suis confinée dans les ténèbres, l’Éternel est une lumière pour moi."},

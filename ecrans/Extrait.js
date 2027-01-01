@@ -6,6 +6,7 @@ import { Feuille } from '../composants/Feuille.js';
 import { ReglagesLecture } from '../composants/ReglagesLecture.js';
 import { Interrupteur } from '../composants/Champs.js';
 import { Direction, FeuilleBoussole } from '../composants/Boussole.js';
+import { AvisOmer } from '../composants/AvisOmer.js';
 import { IconeFermer, IconeTexte, IconeFavori, IconeCoche } from '../composants/Icones.js';
 import { NOMS, jourDePriere, jourHebraique } from '../logique/journee.js';
 import { contexteOffice, contexteBerakhot, quandSeDit, forcer } from '../logique/office.js';
@@ -77,6 +78,7 @@ export function Extrait({ profil, ou, reglages: r, regler, favoris, basculer, ou
     ${vue && html`<${PageTexte} key=${`${cle}-${ou.bloc}-${rite}`} section=${vue.section} r=${r} noms=${vue.contexte.noms} depart=${ou.bloc ?? 0} repere=${ou.bloc ?? null} setEntete=${setEntete}
       bandeau=${vue.quand && ou.bloc > 0 && html`<span className="py-2.5">Ce passage se dit ${vue.quand}.</span>`}
       avant=${html`<${Avant} source=${source} coches=${coches} cocher=${cocher} quand=${vue.quand} jourSaint=${berakha && vue.contexte.jourSaint} />
+        ${source.id === 'omer' && html`<${AvisOmer} blocs=${source.blocs} ms=${ms} lieu=${lieu} />`}
         ${source.amida && html`<${Direction} lieu=${lieu} ouvrir=${() => setBoussole(true)} className="mb-7" />`}`}>
       ${suite && html`<button type="button" onClick=${() => aller({ priere: 'berakhot', id: suite.id, choix: suite.choix })} className="bouton-ligne w-full">${suite.titre}</button>`}
       ${!berakha && html`<button type="button" onClick=${() => ouvrirPriere(ou.priere)} className="bouton-ligne w-full">Ouvrir ${NOMS[ou.priere]} en entier</button>`}
