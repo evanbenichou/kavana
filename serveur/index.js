@@ -29,7 +29,7 @@ export class Abonne extends DurableObject {
     if (!ancienne && bienvenue) {
       // La personne vient de toucher « Activer » : une première notification, tout de suite. Si elle ne peut pas partir, on ne garde rien.
       const envoi = await this.envoyer(fiche, BIENVENUE);
-      if (!envoi.ok) return { erreur: envoi.statut };
+      if (!envoi.ok) return { erreur: envoi.statut, raison: envoi.raison };
     }
     await this.ctx.storage.put('fiche', fiche);
     return { nouveau: !ancienne, prochain: await this.preparer(fiche) };
@@ -46,7 +46,7 @@ export class Abonne extends DurableObject {
     await this.ctx.storage.put('fiche', fiche);
     const envoi = await this.envoyer(fiche, ESSAI);
     if (envoi.parti) await this.effacer();
-    return envoi.ok ? {} : { erreur: envoi.statut };
+    return envoi.ok ? {} : { erreur: envoi.statut, raison: envoi.raison };
   }
 
   async arreter(demande) {
@@ -127,7 +127,7 @@ export class Abonne extends DurableObject {
           },
         });
         if (reponse.ok) return { ok: true };
-        if (reponse.status < 500 && reponse.status !== 429) return { statut: reponse.status, parti: [404, 410].includes(reponse.status) };
+        if (reponse.status < 500 && reponse.status !== 429) return { statut: reponse.status, raison: (await reponse.text()).slice(0, 100), parti: [404, 410].includes(reponse.status) };
       } catch { /* pas de réponse : on réessaie */ }
     }
     return { statut: 503 };
@@ -246,7 +246,7 @@ async function repondre(requete, env) {
   } else if (chemin === '/essai') r = await telephone.essayer({ abonnement });
   else if (chemin === '/arret') r = await telephone.arreter({ abonnement });
   else throw new Refus(404, 'Rien ici.');
-  if (r.erreur) throw new Refus(r.erreur === 404 ? 404 : (r.erreur === 429 ? 429 : 502), `Notification refusée (${r.erreur})`);
+  if (r.erreur) throw new Refus(r.raison === undefined ? r.erreur : 502, `Notification refusée (${r.erreur}) ${r.raison ?? ''}`);
   return r;
 }
 
