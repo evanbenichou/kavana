@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Contrôle du service</title><body><h1>Contrôle du service</h1><pre id="r">En cours…</pre>
+<script type="module">
+const S = 'https://kavana.evan-benichou9.workers.dev'; const lignes = []; const dire = (t) => { lignes.push(t); document.getElementById('r').textContent = lignes.join('\n'); };
+const b64 = (o) => btoa(String.fromCharCode(...new Uint8Array(o))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const appeler = async (chemin, corps) => { const t = performance.now(); try { const r = await fetch(S + chemin, { method: corps ? 'POST' : 'GET', body: corps && JSON.stringify(corps) }); return `${r.status} ${await r.text()} (${Math.round(performance.now() - t)} ms)`; } catch (e) { return `échec ${e.message}`; } };
+dire(`clé : ${await appeler('/cle')}`);
+const reglages = { lieu: { lat: 45.748, lon: 4.847, tz: 'Europe/Paris', israel: false, jerusalem: false }, rite: 'sepharade', delai: 15, matin: 450, veut: { chaharit: true, minha: true, arvit: true, tefilines: true, limite: true, chabbat: true, fetes: true, dates: true }, dates: [] };
+for (const [nom, adresse] of [['Apple', 'https://web.push.apple.com/Q' + b64(crypto.getRandomValues(new Uint8Array(60)))], ['Google', 'https://fcm.googleapis.com/fcm/send/' + b64(crypto.getRandomValues(new Uint8Array(40)))], ['Mozilla', 'https://updates.push.services.mozilla.com/wpush/v2/gAAAA' + b64(crypto.getRandomValues(new Uint8Array(60)))]]) {
+  const paire = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const abonnement = { endpoint: adresse, keys: { p256dh: b64(await crypto.subtle.exportKey('raw', paire.publicKey)), auth: b64(crypto.getRandomValues(new Uint8Array(16))) } };
+  dire(`${nom}, avec bienvenue (téléphone inventé, doit être refusé) : ${await appeler('/rappels', { abonnement, bienvenue: true, reglages, faites: [] })}`);
+  dire(`${nom}, inscription seule : ${await appeler('/rappels', { abonnement, reglages, faites: [] })}`);
+  dire(`${nom}, essai : ${await appeler('/essai', { abonnement })}`);
+  dire(`${nom}, arrêt : ${await appeler('/arret', { abonnement })}`);
+  dire(`${nom}, essai après l’arrêt (doit être 404) : ${await appeler('/essai', { abonnement })}`);
+}
+dire('FIN');
+</script>

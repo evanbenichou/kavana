@@ -9,8 +9,8 @@ import { riteDuTexte } from './lecture.js';
 import { cle } from './calendrier.js';
 import { PRIERES, jourCivil } from './journee.js';
 
-/** Adresse du service, sans barre à la fin. Vide : il n'est pas encore en ligne, et l'appli annonce seulement l'arrivée des rappels. */
-const SERVICE = '';
+/** Adresse du service, sans barre à la fin. Vide : pas de service, et l'appli annonce seulement l'arrivée des rappels. */
+const SERVICE = 'https://kavana.evan-benichou9.workers.dev';
 
 /* ---------- Ce que l'on demande au service ---------- */
 

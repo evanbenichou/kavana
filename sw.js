@@ -1,5 +1,5 @@
 // Garde Kavana sur le téléphone : elle s'ouvre tout de suite, même sans réseau.
-// Fichier fabriqué par outils/web.mjs, à ne pas modifier à la main. Version du 2 janvier 2027 à 10:59.
+// Fichier fabriqué par outils/web.mjs, à ne pas modifier à la main. Version du 2 janvier 2027 à 11:18.
 //
 // Mise à jour : une nouvelle version n'est utilisée que si tous ses fichiers sont arrivés, et arrivés intacts.
 // Seuls les fichiers qui ont changé sont téléchargés.
@@ -65,7 +65,7 @@ const FICHIERS = {
   "ecrans/Recherche.js": "3ad5854b854ce2f8",
   "ecrans/Reglages.js": "2f378bca043618e6",
   "ecrans/Siddour.js": "9ad20fec34d0da72",
-  "index.html": "30fce068519479ea",
+  "index.html": "2298f9ab883305aa",
   "lib/htm.umd.js": "7a31776e04bd4afd",
   "lib/react-dom.production.min.js": "35f4f974f4b2bcd4",
   "lib/react.production.min.js": "d949f1c3687aedad",
@@ -87,7 +87,7 @@ const FICHIERS = {
   "logique/mitsvot.js": "f7819ecc6e040a32",
   "logique/moments.js": "3f2b6d801500fe80",
   "logique/nord.js": "9161a3cbd87b5cd7",
-  "logique/notifications.js": "5a98b7fdf2cabce3",
+  "logique/notifications.js": "c1e74a1e7fc61dda",
   "logique/office.js": "793999bb3a5fe5a1",
   "logique/parcours.js": "3aee3de61c78de96",
   "logique/partage.js": "95c379f3c164f1e3",

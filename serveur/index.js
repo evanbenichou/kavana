@@ -221,7 +221,7 @@ function lireFaites(faites, lieu) {
 
 const PAGE = `<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>Rappels de Kavana</title>
 <body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0A0A0A;color:#F5EFE0;font:18px/1.5 system-ui;text-align:center"><main style="padding:24px;max-width:26rem">
-<h1 style="color:#E3C565;font-weight:500">C’est en ligne</h1><p>Le service des rappels de Kavana fonctionne.</p><p>Copie l’adresse de cette page et envoie-la à Claude : c’est la dernière étape.</p></main>`;
+<h1 style="color:#E3C565;font-weight:500">C’est en ligne</h1><p>Le service des rappels de Kavana fonctionne.</p><p>Il n’y a rien à faire ici : tout se règle dans l’appli, page « Rappels ».</p></main>`;
 
 async function identifiant(env, { endpoint }) {
   const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(endpoint)));
