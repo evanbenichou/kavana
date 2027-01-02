@@ -7,6 +7,7 @@ import { PageInstallation } from './composants/Installer.js';
 import { Onboarding } from './ecrans/Onboarding.js';
 import { Accueil } from './ecrans/Accueil.js';
 import { Reglages, BandeauTest } from './ecrans/Reglages.js';
+import { Rappels } from './ecrans/Rappels.js';
 import { Bientot } from './ecrans/Bientot.js';
 import { Siddour } from './ecrans/Siddour.js';
 import { Mitsvot } from './ecrans/Mitsvot.js';
@@ -26,7 +27,9 @@ import { useHorloge, simuler, estSimulee, maintenant, lireDecalage, poserDecalag
 import { useRetour } from './logique/retour.js';
 import { estWeb, peutSInstaller } from './logique/version.js';
 import { suivreLesMisesAJour, garderLaMemoire } from './logique/miseajour.js';
-import { cle } from './logique/calendrier.js';
+import { useRappels, reglagesDesRappels, dejaNotees, synchroniser, arreter, pageDemandee, surNotificationTouchee } from './logique/notifications.js';
+import { cle, fetesDuJour } from './logique/calendrier.js';
+import { ficheDe } from './logique/fetes.js';
 import { PRIERES, priereEnAvant, jourHebraique, estPessah } from './logique/journee.js';
 
 // Lettres discrètes en arrière-plan. Ni י ni ה ni ו ni א : aucun Nom ne peut se former par hasard.
@@ -44,6 +47,12 @@ const NOUVEAUTES = {
   siddour: ['etude', Date.UTC(2026, 11, 31, 18)], mitsvot: ['parcours', Date.UTC(2026, 11, 31, 18)], calendrier: ['liste', Date.UTC(2026, 11, 31, 18)],
 };
 
+/** Pages que les notifications ouvrent, en plus des trois prières */
+const PASSAGES = {
+  tefilines: { priere: 'chaharit', id: 'tallit' }, omer: { priere: 'arvit', id: 'omer' },
+  bougies: { priere: 'berakhot', id: 'bougies' }, havdala: { priere: 'berakhot', id: 'havdala' }, hanouka: { priere: 'berakhot', id: 'hanouka' },
+};
+let demandee = pageDemandee(); // notification touchée : la page à ouvrir, une seule fois
 let aReprendre = null; // ce que la version précédente du prototype avait d'ouvert, utilisé une seule fois
 
 function Appli() {
@@ -68,6 +77,8 @@ function Appli() {
   const [etude, setEtude] = useState(depart?.etude ?? []); // pages de l'étude ouvertes les unes sur les autres
   const [place, setPlace] = useState(lireEtude); // dernier endroit lu dans les Téhilim et dans les livres
   const [parcours, setParcours] = useState(false);
+  const [rappels, setRappels] = useState(false); // page des rappels, par-dessus tout
+  const etatRappels = useRappels();
   const [annonce, setAnnonce] = useState(null); // petit message qui disparaît tout seul
   useEffect(() => { if (!annonce) return undefined; const t = setTimeout(() => setAnnonce(null), 2400); return () => clearTimeout(t); }, [annonce]);
   const brouillon = useRef(depart?.brouillon ?? null);
@@ -106,6 +117,22 @@ function Appli() {
     if (!test) ecrireLecture(suite);
     return suite;
   }), [test]);
+
+  // Les rappels : le service est prévenu quand un réglage change ou qu'une prière est notée, et une fois par jour
+  const demande = useMemo(() => profil && { reglages: reglagesDesRappels(profil, dates), faites: dejaNotees(suivi, mitsvot, profil.ville, Date.now()) }, [profil, dates, suivi, mitsvot]);
+  useEffect(() => {
+    if (profil?.notifications !== true) return undefined;
+    const prevenir = () => synchroniser(demande);
+    const t = setTimeout(prevenir, 400);
+    document.addEventListener('visibilitychange', prevenir);
+    window.addEventListener('online', prevenir);
+    return () => { clearTimeout(t); document.removeEventListener('visibilitychange', prevenir); window.removeEventListener('online', prevenir); };
+  }, [demande, profil?.notifications]);
+  const allerVers = useRef(null);
+  useEffect(() => {
+    if (demandee) { const quoi = demandee; demandee = null; allerVers.current?.(quoi); }
+    return surNotificationTouchee((quoi) => allerVers.current?.(quoi));
+  }, []);
 
   // Si une nouvelle version du prototype arrive pendant l'onboarding, une lecture ou un test, on reprend au même endroit
   const ouvert = useRef(null);
@@ -199,6 +226,17 @@ function Appli() {
   /** Ferme le Siddour. gardee : la lecture est en cours, on rassure sur la place gardée. */
   const fermerLecteur = (gardee) => { fermer(setLecteur)(); if (gardee === true) setAnnonce({ texte: 'Ta place est gardée' }); };
 
+  /** Notification touchée : « minha », « havdala », « fete:740093 »… */
+  allerVers.current = (quoi) => {
+    const [ou, jour] = quoi.split(':');
+    const fiche = ou === 'fete' && fetesDuJour(Number(jour), profil.ville.israel).find((f) => f.type !== 'roch-hodech');
+    setReglages(false); setRecherche(false); setFete(null); setEtude([]); setParcours(false); setRappels(ou === 'rappels'); setExtrait(PASSAGES[ou] ?? null);
+    if (PRIERES.includes(ou)) { ouvrirSiddour(ou); return; }
+    setLecteur(null);
+    if (fiche) ouvrirFete(ficheDe(fiche), Number(jour));
+    if (ou === 'dates') { setVueCalendrier('dates'); setOnglet('calendrier'); } else if (ou !== 'rappels') setOnglet('accueil');
+  };
+
   /** Ajoute ou retire un favori, comme « arvit/chema » ou « berakhot/havdala » */
   const basculer = (f) => {
     const present = favoris.includes(f);
@@ -209,6 +247,7 @@ function Appli() {
   };
 
   const recommencer = () => {
+    arreter().catch(() => {});
     toutEffacer(); simuler(null);
     setSuivi({}); setSiddour(null); setLecture({}); setFavoris([]); setMitsvot({}); setListe(null); setDates([]); setVus([]); setPlace({}); setEtude([]); setVueCalendrier('mois'); setProfil(null); setReglages(false); setOnglet('accueil'); setVueSiddour('prieres');
   };
@@ -220,7 +259,8 @@ function Appli() {
         <main ref=${page} className=${cx('defilant min-h-0 flex-1 overflow-y-auto overflow-x-hidden', test && 'sous-bandeau')}>
           <div key=${onglet} className="fondu flex min-h-full flex-col">
             ${onglet === 'accueil' && html`<${Accueil} profil=${profil} suivi=${visible} mitsvot=${notees} dates=${dates} cocher=${cocher} cocherMitsva=${cocherMitsva} lecture=${test ? lectureTest : lecture}
-              ouvrirReglages=${() => setReglages(true)} ouvrirSiddour=${ouvrirSiddour} ouvrirExtrait=${setExtrait} ouvrirFete=${ouvrirFete} ouvrirDates=${() => { setVueCalendrier('dates'); setOnglet('calendrier'); }} ouvrirEtude=${ouvrirEtude} ouvrirParcours=${() => setParcours(true)} annoncer=${(texte) => setAnnonce({ texte })} />`}
+              ouvrirReglages=${() => setReglages(true)} ouvrirSiddour=${ouvrirSiddour} ouvrirExtrait=${setExtrait} ouvrirFete=${ouvrirFete} ouvrirDates=${() => { setVueCalendrier('dates'); setOnglet('calendrier'); }} ouvrirEtude=${ouvrirEtude} ouvrirParcours=${() => setParcours(true)} annoncer=${(texte) => setAnnonce({ texte })}
+              proposerRappels=${etatRappels.possible === 'possible' && !etatRappels.actifs && !vus.includes('rappels') && !(profil.notifications === true && Notification.permission === 'granted')} ouvrirRappels=${() => setRappels(true)} plusTard=${() => { ecrireVus([...vus, 'rappels']); setVus([...vus, 'rappels']); }} />`}
             ${onglet === 'siddour' && html`<${Siddour} profil=${profil} suivi=${visible} reglages=${lire} lecture=${test ? lectureTest : lecture} favoris=${favoris}
               vue=${vueSiddour} changerVue=${setVueSiddour} ouvrir=${ouvrirSiddour} ouvrirExtrait=${setExtrait} chercher=${() => setRecherche(true)} mitsvot=${notees} place=${place} ouvrirEtude=${ouvrirEtude} />`}
             ${onglet === 'mitsvot' && html`<${Mitsvot} key=${String(test)} profil=${profil} histoire=${notees} liste=${liste} changerListe=${changerListe} cocher=${cocherMitsva}
@@ -242,7 +282,8 @@ function Appli() {
         <p role="status" className=${cx('annonce', annonce && 'annonce-visible')}>${annonce?.texte}</p>
       </div>
     </div>
-    ${reglages && html`<${Reglages} profil=${profil} modifier=${modifier} fermer=${fermer(setReglages)} recommencer=${recommencer} />`}`;
+    ${reglages && html`<${Reglages} profil=${profil} modifier=${modifier} fermer=${fermer(setReglages)} recommencer=${recommencer} rappels=${etatRappels} ouvrirRappels=${() => setRappels(true)} />`}
+    ${rappels && html`<${Rappels} profil=${profil} modifier=${modifier} demande=${demande} ms=${test ? Date.now() : ms} fermer=${fermer(setRappels)} />`}`;
 }
 
 const demarrer = (donnees) => {

@@ -10,7 +10,15 @@ C'est un prototype en test. La traduction, la phonétique, les règles, les bén
 
 Ouvre le lien ci-dessus dans Safari (iPhone) ou Chrome (Android) : la première page donne les étapes. Une fois installée, l'appli s'ouvre en plein écran et marche sans réseau. Les livres du Tanakh et de la Michna demandent du réseau la première fois qu'on les ouvre, puis restent sur le téléphone.
 
-Tes réponses, tes prières, tes mitsvot et tes dates restent sur ton téléphone. Rien n'est envoyé ailleurs.
+Tes réponses, tes prières, tes mitsvot et tes dates restent sur ton téléphone. Seule exception : les rappels, si tu les actives (voir plus bas).
+
+## Les rappels
+
+Kavana peut envoyer une notification avant les prières, avant l'heure limite, avant les bougies, à la sortie de Chabbat, la veille des fêtes et des jeûnes, et pour tes dates. Jamais pendant Chabbat ni les fêtes. Sur iPhone, il faut iOS 16.4 ou plus récent et l'appli installée sur l'écran d'accueil.
+
+Une web app fermée ne peut pas se réveiller toute seule : un petit service envoie chaque notification à l'heure. Il tient dans le dossier `serveur/` et tourne sur Cloudflare, avec l'offre gratuite. Cloudflare le remet en ligne tout seul à chaque changement de la branche `main`, avec les réglages de `wrangler.jsonc`.
+
+Ce qu'il garde pour chaque téléphone abonné : l'adresse de notification, la position de la ville choisie, le rite, les rappels choisis, les prières notées depuis la veille (pour ne pas les rappeler) et les dates personnelles, sans les noms. Jamais le prénom, jamais l'historique. Il efface tout quand on arrête les rappels, quand l'appli est supprimée, ou après six mois sans l'ouvrir. Il ne tient aucun journal. Les messages sont chiffrés : Apple, Google et Mozilla les transportent sans pouvoir les lire.
 
 ## Les mises à jour
 
@@ -26,6 +34,7 @@ Ce qui arrive sur la branche `main` est mis en ligne par GitHub Pages en une ou 
 | `donnees/` | Textes des prières, Téhilim, Tanakh, Michna, parachiot racontées, aliments, fiches des fêtes, hilloulot, mitsvot, villes, versets |
 | `icones/`, `manifest.webmanifest`, `sw.js` | Icône, plein écran et utilisation sans réseau |
 | `lib/`, `polices/` | React, htm et les polices, fournis avec l'appli |
+| `serveur/`, `wrangler.jsonc` | Le service qui envoie les rappels |
 | `outils/` | Sources des textes et du style, et fabrication de cette version |
 
 `index.html`, `manifest.webmanifest`, `sw.js` et `style.css` sont fabriqués par les outils : on ne les modifie pas à la main.

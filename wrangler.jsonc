@@ -1,0 +1,18 @@
+// Réglages du service des rappels (dossier serveur), lus par Cloudflare à chaque mise à jour du dépôt.
+{
+  "$schema": "https://unpkg.com/wrangler@latest/config-schema.json",
+  "name": "kavana",
+  "main": "serveur/index.js",
+  "compatibility_date": "2026-12-15",
+  "workers_dev": true,
+  "vars": { "APPLI": "https://evanbenichou.github.io/kavana/" },
+  "durable_objects": {
+    "bindings": [
+      { "name": "ABONNES", "class_name": "Abonne" },
+      { "name": "CLES", "class_name": "Cles" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Abonne", "Cles"] }],
+  // Aucun journal : ce que fait chaque abonné ne regarde personne
+  "observability": { "enabled": false }
+}

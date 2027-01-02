@@ -24,6 +24,7 @@ export const IconeFermer = trace(['M6 6l12 12M18 6 6 18']);
 export const IconeCoche = trace(['M5 12.5 10 17.5 19.5 7']);
 export const IconeLoupe = trace(['M10.8 17.6a6.8 6.8 0 1 0 0-13.6 6.8 6.8 0 0 0 0 13.6Z', 'M20 20l-4.3-4.3']);
 export const IconeLieu = trace(['M12 21c4.3-4.3 6.5-7.7 6.5-10.7a6.5 6.5 0 0 0-13 0C5.5 13.3 7.7 16.7 12 21Z', 'M12 12.7a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8Z']);
+export const IconeCloche = trace(['M6.2 16.8V11a5.8 5.8 0 0 1 11.6 0v5.8l1.7 1.9h-15Z', 'M12 5.2V3.500', 'M10 21.200h4']);
 export const IconeHorloge = trace(['M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17Z', 'M12 7.5V12l3 2']);
 export const IconeChevron = trace(['M7 10l5 5 5-5']);
 export const IconeSuite = trace(['M9.5 6l6 6-6 6']);

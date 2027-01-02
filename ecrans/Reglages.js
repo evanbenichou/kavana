@@ -1,10 +1,10 @@
 // Réglages (version courte) et outils de test du prototype.
 
 import { html, useState, useEffect, useRef, useMemo, cx } from '../composants/base.js';
-import { Pastilles, Interrupteur, RechercheVille } from '../composants/Champs.js';
+import { Pastilles, RechercheVille } from '../composants/Champs.js';
 import { EtapesInstallation } from '../composants/Installer.js';
-import { IconeFermer, IconeHorloge, IconeChevron, IconePlus } from '../composants/Icones.js';
-import { NOM_APPLI, RITES, CHOIX_OBJECTIFS, DELAIS } from '../donnees/textes.js';
+import { IconeFermer, IconeHorloge, IconeChevron, IconePlus, IconeCloche, IconeSuite } from '../composants/Icones.js';
+import { NOM_APPLI, RITES, CHOIX_OBJECTIFS } from '../donnees/textes.js';
 import { momentsDeTest } from '../logique/essais.js';
 import { simuler, estSimulee, maintenant } from '../logique/horloge.js';
 import { heureLocale, instant, hhmm } from '../logique/zmanim.js';
@@ -15,7 +15,7 @@ import { dateVersion, navigateur, peutSInstaller } from '../logique/version.js';
 
 const deux = (n) => String(n).padStart(2, '0');
 
-export function Reglages({ profil, modifier, fermer, recommencer }) {
+export function Reglages({ profil, modifier, fermer, recommencer, rappels, ouvrirRappels }) {
   const [changeVille, setChangeVille] = useState(false);
   const [sur, setSur] = useState(false);
   const boite = useRef(null);
@@ -37,6 +37,12 @@ export function Reglages({ profil, modifier, fermer, recommencer }) {
     <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-[max(32px,env(safe-area-inset-bottom))]">
       <div className="mx-auto max-w-[480px]">
         ${peutSInstaller() && html`<${Installation} />`}
+        <button type="button" onClick=${ouvrirRappels} className="carte mb-2 mt-4 flex min-h-[68px] w-full items-center gap-3.5 px-5 py-2.5 text-left">
+          <${IconeCloche} className="shrink-0 text-or-clair" />
+          <span className="flex-1"><span className="block text-[18px] font-semibold leading-tight">Rappels</span>
+            <span className="mt-0.5 block text-[15px] leading-tight text-sable">${rappels.actifs ? 'Activés' : ({ possible: 'Une notification avant chaque prière', refuse: 'Bloqués par ton téléphone' }[rappels.possible] ?? 'Choisis ceux que tu veux')}</span></span>
+          <${IconeSuite} taille=${20} className="shrink-0 text-or-clair" />
+        </button>
         <${HorlogeDeTest} lieu=${profil.ville} fermer=${fermer} />
 
         <${Bloc} titre="Prénom">
@@ -57,12 +63,6 @@ export function Reglages({ profil, modifier, fermer, recommencer }) {
 
         <${Bloc} titre="Objectif">
           <${Pastilles} nom="Objectif" options=${CHOIX_OBJECTIFS.map((o) => o.id)} valeur=${profil.objectif} surChoix=${poser('objectif')} format=${(id) => CHOIX_OBJECTIFS.find((o) => o.id === id).nom} />
-        <//>
-
-        <${Bloc} titre="Rappel avant chaque prière">
-          <${Pastilles} egales nom="Délai" options=${DELAIS} valeur=${profil.delai} surChoix=${poser('delai')} format=${(x) => `${x} min`} />
-          <div className="mt-2"><${Interrupteur} actif=${profil.avantLimite} surChange=${poser('avantLimite')} titre="Avant l’heure limite" detail="30 minutes avant la fin, si tu n’as pas encore prié." /></div>
-          <p className="mt-2 text-[14px] leading-snug text-cendre">Les rappels, la sonnerie sur un horaire et le réveil de Chabbat arriveront avec l’appli iPhone et Android. Une web app ne peut pas sonner quand elle est fermée.</p>
         <//>
 
         <${Bloc} titre="Repartir de zéro">

@@ -7,7 +7,7 @@ import { Etoile, pointesAllumees } from '../composants/Etoile.js';
 import { Particules } from '../composants/Particules.js';
 import { ListeHoraires } from '../composants/ListeHoraires.js';
 import { BoutonFaite } from '../composants/BoutonFaite.js';
-import { IconeReglages, IconeCoche, IconeBougies, IconeSuite, IconeFlamme, IconeEtoile, IconePartager, IconeLivre } from '../composants/Icones.js';
+import { IconeReglages, IconeCoche, IconeBougies, IconeSuite, IconeFlamme, IconeEtoile, IconePartager, IconeLivre, IconeCloche } from '../composants/Icones.js';
 import { useHorloge } from '../logique/horloge.js';
 import {
   dateCivile, jourSemaine, cle, fetesDuJour, journeesDIsrael, omer, parachaDeLaSemaine, dateHebraiqueFr, dateHebraiqueHe, estJourSaint,
@@ -34,7 +34,7 @@ const estKippour = (bloc) => bloc.ids.includes('kippour');
 /** « pendant Chabbat », « pendant la fête », « pendant Kippour » */
 const pendant = (bloc) => `pendant ${estKippour(bloc) ? 'Kippour' : (bloc.fete ? 'la fête' : 'Chabbat')}`;
 
-export function Accueil({ profil, suivi, mitsvot, dates, lecture, cocher, cocherMitsva, ouvrirSiddour, ouvrirExtrait, ouvrirReglages, ouvrirFete, ouvrirDates, ouvrirEtude, ouvrirParcours, annoncer }) {
+export function Accueil({ profil, suivi, mitsvot, dates, lecture, cocher, cocherMitsva, ouvrirSiddour, ouvrirExtrait, ouvrirReglages, ouvrirFete, ouvrirDates, ouvrirEtude, ouvrirParcours, annoncer, proposerRappels, ouvrirRappels, plusTard }) {
   const ms = useHorloge();
   const lieu = profil.ville;
   const tefilines = profil.objectif === 'tefilines';
@@ -84,6 +84,7 @@ export function Accueil({ profil, suivi, mitsvot, dates, lecture, cocher, cocher
         cocher=${cocher} ouvrirSiddour=${ouvrirSiddour} />
     </section></div>
 
+    ${proposerRappels && html`<${CarteRappels} ouvrir=${ouvrirRappels} plusTard=${plusTard} />`}
     ${(termine || apresLeJeune) && html`<${CarteHavdala} bloc=${termine} israel=${lieu.israel} ouvrir=${() => ouvrirExtrait({ priere: 'berakhot', id: 'havdala' })} />`}
     ${!bloc.enCours && jour.civil === bloc.premier - 1 && html`<${CarteBloc} ...${{ bloc, ms, lieu, rite: riteDuTexte(profil), ouvrirFete, ouvrirEtude }} ouvrir=${() => ouvrirExtrait({ priere: 'berakhot', id: 'bougies' })} />`}
     ${jour.jeune && html`<${CarteJeune} jeune=${jour.jeune} ms=${ms} lieu=${lieu} civil=${jour.civil} ouvrirFete=${ouvrirFete} />`}
@@ -272,6 +273,17 @@ function CartesDates({ dates, hebreu, rite, ouvrir }) {
     <${d.type === 'yahrzeit' ? IconeFlamme : IconeEtoile} taille=${30} className="shrink-0 text-or-clair" />
     <span className="min-w-0 flex-1"><span className="block font-titre text-[23px] leading-tight">${titreDeDate(d, rite)}</span>
       <span className="mt-0.5 block text-[16px] leading-snug text-sable">${quand(d.suite)}</span></span></button></li>`)}</ul>`;
+}
+
+/** Une seule fois : proposer les rappels à qui ne les a pas encore activés */
+function CarteRappels({ ouvrir, plusTard }) {
+  return html`<section className="carte carte-active mt-6 px-5 pb-2 pt-5">
+    <div className="flex items-center gap-4"><${IconeCloche} taille=${34} className="shrink-0 text-or-clair" />
+      <div className="flex-1"><h2 className="font-titre text-[26px] leading-[1.1]">Tes rappels sont prêts</h2>
+        <p className="mt-1 text-[16px] leading-snug text-sable">Une notification avant la prière, même quand l’appli est fermée.</p></div></div>
+    <button type="button" onClick=${ouvrir} className="bouton-or mt-4">Choisir mes rappels</button>
+    <button type="button" onClick=${plusTard} className="bouton-texte">Plus tard</button>
+  </section>`;
 }
 
 /* ---------- Chabbat, fêtes et jeûnes ---------- */

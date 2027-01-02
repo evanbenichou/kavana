@@ -4,11 +4,14 @@
 import { html, useState, useEffect, useRef, cx } from '../composants/base.js';
 import { EtoileTracee } from '../composants/Etoile.js';
 import { Particules } from '../composants/Particules.js';
-import { Choix, Pastilles, Interrupteur, RechercheVille } from '../composants/Champs.js';
+import { Choix, Pastilles, PastillesAChoix, Interrupteur, RechercheVille } from '../composants/Champs.js';
+import { ApercuNotification } from '../composants/ApercuNotification.js';
 import { IconeRetour } from '../composants/Icones.js';
 import { NOM_APPLI, RITES, NIVEAUX, CHOIX_OBJECTIFS, DELAIS } from '../donnees/textes.js';
-import { NOMS, NOMS_HE, premierePriere, jourDePriere, blocSaint } from '../logique/journee.js';
-import { hhmm, MINUTE } from '../logique/zmanim.js';
+import { NOMS, NOMS_HE, premierePriere, jourCivil } from '../logique/journee.js';
+import { hhmm } from '../logique/zmanim.js';
+import { prochainsRappels } from '../logique/rappels.js';
+import { choixDesRappels, reglagesDesRappels, possibilite, demanderAutorisation } from '../logique/notifications.js';
 import { maintenant } from '../logique/horloge.js';
 import { jourRelatif } from '../logique/dates.js';
 import { useRetour } from '../logique/retour.js';
@@ -19,7 +22,7 @@ export function Onboarding({ depart, surProgres, surFin }) {
   const [etape, setEtape] = useState(depart?.etape ?? 1);
   const [sens, setSens] = useState(1);
   const [profil, setProfil] = useState(depart?.profil ?? {
-    prenom: '', ville: null, rite: null, niveau: null, objectif: null, delai: 15, avantLimite: true, notifications: null,
+    prenom: '', ville: null, rite: null, niveau: null, objectif: null, delai: 15, avantLimite: true, notifications: null, // rappels : choisis à l'étape 7, sinon selon l'objectif
   });
 
   useEffect(() => { surProgres({ etape, profil }); }, [etape, profil]);
@@ -124,33 +127,38 @@ const ECRANS = {
   6: ({ profil, choisir, progres }) => html`<${Page} enBas progres=${progres} titre="TON OBJECTIF" phrase="Un seul pour commencer. Ta série de jours le suivra.">
     <${Choix} nom="Objectif" options=${CHOIX_OBJECTIFS} valeur=${profil.objectif} surChoix=${choisir('objectif')} />
   <//>`,
-  7: ({ profil, poser, suivant, progres }) => html`<${Page} enBas progres=${progres} titre="TES RAPPELS" phrase="Combien de temps avant chaque prière ?"
+  7: ({ profil, poser, suivant, progres }) => html`<${Page} enBas progres=${progres} titre="TES RAPPELS" phrase="Que veux-tu recevoir ? Tu pourras tout changer dans les Réglages."
     pied=${html`<button type="button" onClick=${suivant} className="bouton-or">Continuer</button>`}>
+    <${PastillesAChoix} nom="Rappels" options=${[['chaharit', 'Cha’harit'], ['minha', 'Minha'], ['arvit', 'Arvit'], ['tefilines', 'Téfilines']]} choisis=${choixDesRappels(profil)}
+      surChange=${(id, oui) => poser('rappels')({ ...choixDesRappels(profil), [id]: oui })} />
+    <p className="mb-3 mt-6 text-[16px] text-sable">Combien de temps avant ?</p>
     <${Pastilles} egales nom="Délai" options=${DELAIS} valeur=${profil.delai} surChoix=${poser('delai')} format=${(x) => `${x} min`} />
-    <div className="carte mt-7 px-5 py-3">
-      <${Interrupteur} actif=${profil.avantLimite} surChange=${poser('avantLimite')} titre="Avant l’heure limite" detail="Un second rappel 30 minutes avant la fin, si tu n’as pas encore prié." />
+    <div className="carte mt-6 px-5 py-3">
+      <${Interrupteur} actif=${profil.avantLimite} surChange=${poser('avantLimite')} titre="Avant l’heure limite" detail="Un second rappel, seulement si tu n’as pas noté la prière." />
     </div>
   <//>`,
   8: function Notifications({ profil, poser, suivant, progres }) {
-    const repondre = (oui) => () => { poser('notifications')(oui); suivant(); };
-    return html`<${Page} progres=${progres} titre="NOTIFICATIONS" phrase="Dans la version finale, Kavana te préviendra à temps. Ce prototype n’envoie encore rien."
-      pied=${html`<button type="button" onClick=${repondre(true)} className="bouton-or">Activer les rappels</button>
-        <button type="button" onClick=${repondre(false)} className="bouton-texte">Plus tard</button>`}>
-      <${ApercuNotification} delai=${profil.delai} />
+    const [possible] = useState(possibilite);
+    const [attente, setAttente] = useState(false);
+    const activer = async () => { setAttente(true); poser('notifications')(await demanderAutorisation()); suivant(); };
+    const passer = () => { poser('notifications')(null); suivant(); };
+    return html`<${Page} progres=${progres} titre="NOTIFICATIONS" phrase=${PHRASES[possible] ?? PHRASES.impossible}
+      pied=${possible === 'possible' ? html`<button type="button" disabled=${attente} onClick=${activer} className="bouton-or">Activer les rappels</button>
+        <button type="button" onClick=${passer} className="bouton-texte">Plus tard</button>` : html`<button type="button" onClick=${passer} className="bouton-or">Continuer</button>`}>
+      <${ApercuNotification} titre=${`Minha dans ${profil.delai} minutes`} corps="Cinq minutes pour toi et Hachem." />
       <p className="mt-5 text-balance text-center text-[16px] leading-snug text-sable">Jamais pendant Chabbat ni les fêtes. Jamais pour te faire la morale.</p>
+      ${possible === 'possible' && html`<p className="mt-4 text-balance text-center text-[14px] leading-snug text-cendre">Pour te prévenir même appli fermée, un petit service reçoit ta ville, ton rite, tes choix et les prières notées du jour. Ni ton prénom, ni ton historique. Le détail est dans les Réglages.</p>`}
     <//>`;
   },
 };
 
-function ApercuNotification({ delai }) {
-  return html`<div className="notification" role="img" aria-label="Exemple de notification">
-    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[11px] border border-or/40 bg-nuit"><${EtoileTracee} taille=${30} pleine=${true} /></span>
-    <span className="flex-1">
-      <span className="flex items-baseline justify-between gap-2"><strong className="text-[16px] font-bold">Minha dans ${delai} minutes</strong><span className="text-[13px] text-ivoire/60">maintenant</span></span>
-      <span className="mt-0.5 block text-[15px] leading-snug text-ivoire/90">Cinq minutes pour toi et Hachem.</span>
-    </span>
-  </div>`;
-}
+const PHRASES = {
+  possible: 'Kavana te prévient à temps, même quand elle est fermée.',
+  bientot: 'Kavana te préviendra à temps, même fermée. Ça arrive très bientôt.',
+  installer: 'Sur iPhone, ils marchent quand Kavana est sur l’écran d’accueil. Tu les activeras depuis l’appli installée.',
+  refuse: 'Elles sont bloquées sur ton téléphone. Tu pourras les autoriser plus tard.',
+  impossible: 'Ce navigateur ne sait pas les recevoir. Tu pourras les activer depuis un autre.',
+};
 
 function Pret({ profil, surFin }) {
   const [plein, setPlein] = useState(false);
@@ -158,11 +166,8 @@ function Pret({ profil, surFin }) {
   const ms = maintenant();
   const premiere = premierePriere(ms, profil.ville);
   const enCours = premiere.statut !== 'a-venir';
-  const quand = jourRelatif(premiere.n, jourDePriere(ms, profil.ville));
-  // Jamais de rappel pendant Chabbat ou une fête : il attend la sortie
-  const avant = premiere.debut - profil.delai * MINUTE;
-  const bloc = blocSaint(avant, profil.ville);
-  const rappel = bloc.enCours ? bloc.fin : avant;
+  const quand = jourRelatif(premiere.n, jourCivil(ms, profil.ville));
+  const [rappel] = profil.notifications ? prochainsRappels(reglagesDesRappels(profil, []), ms) : [];
   return html`<div className="relative flex h-full flex-col overflow-hidden px-6">
     <${Particules} nombre=${42} />
     <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center text-center">
@@ -174,7 +179,7 @@ function Pret({ profil, surFin }) {
         <p className="mt-3 text-[18px]">${enCours
           ? html`C’est maintenant, jusqu’à <strong className="font-bold text-or-clair">${hhmm(premiere.statut === 'en-cours' ? premiere.limite : premiere.tardive, profil.ville.tz)}</strong>`
           : html`${quand}, à partir de <strong className="font-bold text-or-clair">${hhmm(premiere.debut, profil.ville.tz)}</strong>`}</p>
-        ${!enCours && profil.notifications && rappel > ms && html`<p className="mt-2 text-balance text-[15px] leading-snug text-sable">Dans la version finale, tu recevras ton rappel à ${hhmm(rappel, profil.ville.tz)}${bloc.enCours ? `, une fois ${bloc.fete ? 'la fête terminée' : 'Chabbat terminé'}` : ''}. Ce prototype n’en envoie pas.</p>`}
+        ${rappel && html`<p className="mt-2 text-balance text-[15px] leading-snug text-sable">Ton premier rappel : ${jourRelatif(jourCivil(rappel.ms, profil.ville), jourCivil(ms, profil.ville)).toLowerCase()} à ${hhmm(rappel.ms, profil.ville.tz)}.</p>`}
       </div>
     </div>
     <div className="relative pt-4 pb-[max(24px,env(safe-area-inset-bottom))]">

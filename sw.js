@@ -1,23 +1,24 @@
 // Garde Kavana sur le téléphone : elle s'ouvre tout de suite, même sans réseau.
-// Fichier fabriqué par outils/web.mjs, à ne pas modifier à la main. Version du 1 janvier 2027 à 22:42.
+// Fichier fabriqué par outils/web.mjs, à ne pas modifier à la main. Version du 2 janvier 2027 à 10:59.
 //
 // Mise à jour : une nouvelle version n'est utilisée que si tous ses fichiers sont arrivés, et arrivés intacts.
 // Seuls les fichiers qui ont changé sont téléchargés.
 // Les livres du Tanakh et de la Michna sont lourds : chacun est gardé la première fois qu'on l'ouvre.
 
 const FICHIERS = {
-  "app.js": "a2bbaf09a59d5750",
+  "app.js": "d45aa7e5dc6e9f4e",
+  "composants/ApercuNotification.js": "619ae0397589a58e",
   "composants/AvisOmer.js": "a1b394f82058281c",
   "composants/Boussole.js": "c744afb92ea95003",
   "composants/BoutonFaite.js": "30279e1b19c7ab19",
   "composants/Cadran.js": "e66edd560bf48072",
-  "composants/Champs.js": "eca1588cd2127a6c",
+  "composants/Champs.js": "84f0eceb82ecb7a8",
   "composants/Chiffres.js": "f030202743ebd06a",
   "composants/Etoile.js": "52edc8d59300acd6",
   "composants/Feuille.js": "fea6f953bab7336f",
   "composants/Grenade.js": "b153a4cf3ad0ced8",
   "composants/HistoriqueMitsvot.js": "f4a6e0184b0aedbd",
-  "composants/Icones.js": "2ffb7a99ea26bcef",
+  "composants/Icones.js": "0f26a47340a92f14",
   "composants/Installer.js": "abbf5de41fbcc131",
   "composants/ListeHoraires.js": "a0fb8f4bd5ba2188",
   "composants/Navigation.js": "a584e719098ed5a8",
@@ -46,7 +47,7 @@ const FICHIERS = {
   "donnees/textes.js": "31758c6309f2253d",
   "donnees/versets.js": "cec67a62c369a936",
   "donnees/villes.js": "556f46a96ceb7998",
-  "ecrans/Accueil.js": "bc20643d30f562c9",
+  "ecrans/Accueil.js": "60ba5cbbbc44f3ef",
   "ecrans/Aliments.js": "5404ebb61dd2fd01",
   "ecrans/Bientot.js": "46321e09ca3c2eb9",
   "ecrans/Calendrier.js": "4cbbbf87f8c9228a",
@@ -57,13 +58,14 @@ const FICHIERS = {
   "ecrans/Lecteur.js": "78aea09c01bd69cc",
   "ecrans/MesDates.js": "695287293a151cc1",
   "ecrans/Mitsvot.js": "14f6897c413fbc59",
-  "ecrans/Onboarding.js": "2dae3d61858e5a31",
+  "ecrans/Onboarding.js": "7f71b415c08cbdb6",
   "ecrans/PagesEtude.js": "788bc846c2e0458d",
   "ecrans/Parcours.js": "ada4520ccf7ee248",
+  "ecrans/Rappels.js": "5abb50900e2b2273",
   "ecrans/Recherche.js": "3ad5854b854ce2f8",
-  "ecrans/Reglages.js": "20ab46abfd0cab32",
+  "ecrans/Reglages.js": "2f378bca043618e6",
   "ecrans/Siddour.js": "9ad20fec34d0da72",
-  "index.html": "3a2653472140a7bc",
+  "index.html": "30fce068519479ea",
   "lib/htm.umd.js": "7a31776e04bd4afd",
   "lib/react-dom.production.min.js": "35f4f974f4b2bcd4",
   "lib/react.production.min.js": "d949f1c3687aedad",
@@ -85,16 +87,18 @@ const FICHIERS = {
   "logique/mitsvot.js": "f7819ecc6e040a32",
   "logique/moments.js": "3f2b6d801500fe80",
   "logique/nord.js": "9161a3cbd87b5cd7",
+  "logique/notifications.js": "5a98b7fdf2cabce3",
   "logique/office.js": "793999bb3a5fe5a1",
   "logique/parcours.js": "3aee3de61c78de96",
   "logique/partage.js": "95c379f3c164f1e3",
+  "logique/rappels.js": "5719dc30ce04f2e7",
   "logique/recherche.js": "90ab7c52ed25d991",
   "logique/retour.js": "e342f54c7c2b78ec",
-  "logique/stockage.js": "0438f851177919ed",
+  "logique/stockage.js": "2e315d3b02301d69",
   "logique/version.js": "c45e72be0bc81aab",
   "logique/zmanim.js": "cbe73dc32f9d80ef",
-  "manifest.webmanifest": "f5f608f314731876",
-  "polices/assistant-latin-wght-normal.woff2": "8466e124dec36834",
+  "manifest.webmanifest": "7ec47b61cc81f991",
+  "polices/assistant-latin-wght-normal.woff2": "36003b5008373a25",
   "polices/bellefair-hebrew-400-normal.woff2": "62dc6d56251bd226",
   "polices/bellefair-latin-400-normal.woff2": "b9f8e3a52203f3c2",
   "polices/frank-ruhl-libre-hebrew-400-normal.woff2": "01f31bbc623e3e55",
@@ -261,4 +265,38 @@ self.addEventListener('fetch', (e) => {
   if (LIVRES[f]) { e.respondWith(ouvrirLivre(f)); return; }
   if (!FICHIERS[f]) return;
   e.respondWith(caches.open(CACHE).then((cache) => cache.match(adresse(f))).then((garde) => garde ?? fetch(request)));
+});
+
+/* ---------- Rappels (voir logique/notifications.js et le dossier serveur) ---------- */
+
+// Un iPhone récent affiche la notification tout seul. Partout ailleurs, c'est ici.
+self.addEventListener('push', (e) => {
+  let n = {};
+  try { n = e.data.json().notification ?? {}; } catch { /* message illisible : on affiche quand même quelque chose, les téléphones l'exigent */ }
+  e.waitUntil(self.registration.showNotification(n.title ?? 'Kavana', {
+    body: n.body ?? 'Ouvre l’appli pour voir ta prochaine prière.', tag: n.tag, icon: n.icon, badge: n.badge, lang: 'fr', dir: 'ltr', data: { url: n.navigate ?? base },
+  }));
+});
+
+// Notification touchée : on revient dans l'appli si elle est ouverte, sinon on l'ouvre à la bonne page
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = e.notification.data?.url ?? base;
+  e.waitUntil((async () => {
+    const ouverte = (await self.clients.matchAll({ type: 'window' })).find((c) => c.url.startsWith(base));
+    if (!ouverte) { await self.clients.openWindow(url); return; }
+    await ouverte.focus().catch(() => {});
+    ouverte.postMessage({ ouvrir: new URL(url).searchParams.get('ouvrir') ?? 'accueil' });
+  })());
+});
+
+// Le navigateur a changé d'adresse de notification : on la donne au service, pour que les rappels continuent
+self.addEventListener('pushsubscriptionchange', (e) => {
+  e.waitUntil((async () => {
+    const garde = await (await caches.open('kavana-rappels')).match('demande');
+    if (!garde) return;
+    const { service, cle, demande } = await garde.json();
+    const abonnement = e.newSubscription ?? await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: cle });
+    await fetch(`${service}/rappels`, { method: 'POST', body: JSON.stringify({ abonnement, ...demande }), credentials: 'omit' });
+  })());
 });

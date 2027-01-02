@@ -66,3 +66,37 @@ self.addEventListener('fetch', (e) => {
   if (!FICHIERS[f]) return;
   e.respondWith(caches.open(CACHE).then((cache) => cache.match(adresse(f))).then((garde) => garde ?? fetch(request)));
 });
+
+/* ---------- Rappels (voir logique/notifications.js et le dossier serveur) ---------- */
+
+// Un iPhone récent affiche la notification tout seul. Partout ailleurs, c'est ici.
+self.addEventListener('push', (e) => {
+  let n = {};
+  try { n = e.data.json().notification ?? {}; } catch { /* message illisible : on affiche quand même quelque chose, les téléphones l'exigent */ }
+  e.waitUntil(self.registration.showNotification(n.title ?? 'Kavana', {
+    body: n.body ?? 'Ouvre l’appli pour voir ta prochaine prière.', tag: n.tag, icon: n.icon, badge: n.badge, lang: 'fr', dir: 'ltr', data: { url: n.navigate ?? base },
+  }));
+});
+
+// Notification touchée : on revient dans l'appli si elle est ouverte, sinon on l'ouvre à la bonne page
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = e.notification.data?.url ?? base;
+  e.waitUntil((async () => {
+    const ouverte = (await self.clients.matchAll({ type: 'window' })).find((c) => c.url.startsWith(base));
+    if (!ouverte) { await self.clients.openWindow(url); return; }
+    await ouverte.focus().catch(() => {});
+    ouverte.postMessage({ ouvrir: new URL(url).searchParams.get('ouvrir') ?? 'accueil' });
+  })());
+});
+
+// Le navigateur a changé d'adresse de notification : on la donne au service, pour que les rappels continuent
+self.addEventListener('pushsubscriptionchange', (e) => {
+  e.waitUntil((async () => {
+    const garde = await (await caches.open('kavana-rappels')).match('demande');
+    if (!garde) return;
+    const { service, cle, demande } = await garde.json();
+    const abonnement = e.newSubscription ?? await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: cle });
+    await fetch(`${service}/rappels`, { method: 'POST', body: JSON.stringify({ abonnement, ...demande }), credentials: 'omit' });
+  })());
+});

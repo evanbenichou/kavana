@@ -12,7 +12,8 @@ const source = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DOSSIERS = ['composants', 'donnees', 'ecrans', 'lib', 'logique', 'polices'];
 const A_LA_DEMANDE = /^donnees\/(tanakh|michna)\//; // gardés sur le téléphone à la première ouverture
 const NOIR = '#0A0A0A';
-const NOM = 'Kavana';
+const NOM = 'Kavana'; // sous l'icône
+const TITRE = 'Kavana Siddour'; // dans les recherches : seul, le nom désigne aussi un chanteur et d'autres applis
 const SLOGAN = 'Ton Siddour, à ton rythme. Ne rate plus aucune prière.';
 const DESCRIPTION = 'Siddour en français, horaires, mitsvot et calendrier juif. Prototype en test.';
 
@@ -27,10 +28,10 @@ const remplacer = (texte, avant, apres) => {
 
 /* ---------- Fichiers de l'appli ---------- */
 
-for (const d of [...DOSSIERS, 'icones', 'outils']) rmSync(join(sortie, d), { recursive: true, force: true });
+for (const d of [...DOSSIERS, 'icones', 'outils', 'serveur']) rmSync(join(sortie, d), { recursive: true, force: true });
 mkdirSync(sortie, { recursive: true });
-for (const d of [...DOSSIERS, 'outils']) cpSync(join(source, d), join(sortie, d), { recursive: true });
-for (const f of ['app.js', 'style.css']) cpSync(join(source, f), join(sortie, f));
+for (const d of [...DOSSIERS, 'outils', 'serveur']) cpSync(join(source, d), join(sortie, d), { recursive: true });
+for (const f of ['app.js', 'style.css', 'wrangler.jsonc']) cpSync(join(source, f), join(sortie, f));
 cpSync(icones, join(sortie, 'icones'), { recursive: true });
 writeFileSync(join(sortie, '.nojekyll'), '');
 
@@ -44,12 +45,12 @@ const pageGardee = join(source, 'outils/index.prototype.html');
 let page = readFileSync(existsSync(pageGardee) ? pageGardee : join(source, 'index.html'), 'utf8');
 writeFileSync(join(sortie, 'outils/index.prototype.html'), page);
 page = remplacer(page, '<html lang="fr">', '<html lang="fr" data-version="web">');
-page = remplacer(page, '<title>Prototype Kavana</title>', `<title>${NOM}</title>`);
+page = remplacer(page, '<title>Prototype Kavana</title>', `<title>${TITRE}</title>`);
 page = remplacer(page, /<meta name="claude:search"[^>]*>\n/, [
   `<meta name="description" content="${DESCRIPTION}">`,
   '<meta name="robots" content="noindex">', // tant que l'appli est en test, elle ne doit pas sortir dans Google
   `<meta name="kavana-version" content="${date}">`,
-  `<meta property="og:title" content="${NOM}">`,
+  `<meta property="og:title" content="${TITRE}">`,
   `<meta property="og:description" content="${SLOGAN}">`,
   '<meta property="og:type" content="website">',
   `<meta property="og:url" content="${adresse}">`,
@@ -83,7 +84,7 @@ writeFileSync(join(sortie, 'index.html'), page);
 const icone = (px, purpose) => ({ src: `icones/icone-${px}.png`, sizes: `${px}x${px}`, type: 'image/png', purpose });
 writeFileSync(join(sortie, 'manifest.webmanifest'), `${JSON.stringify({
   id: new URL(adresse).pathname, // propre à Kavana : un même compte GitHub peut héberger plusieurs applis
-  name: NOM, short_name: NOM, description: DESCRIPTION, lang: 'fr', dir: 'ltr',
+  name: TITRE, short_name: NOM, description: DESCRIPTION, lang: 'fr', dir: 'ltr',
   start_url: './', scope: './', display: 'standalone', orientation: 'portrait',
   background_color: NOIR, theme_color: NOIR, categories: ['lifestyle', 'books'],
   icons: [icone(192, 'any'), icone(512, 'any'), icone(512, 'maskable')],

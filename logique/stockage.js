@@ -1,4 +1,4 @@
-// Sauvegarde dans le téléphone uniquement (localStorage). Rien n'est envoyé ailleurs.
+// Sauvegarde dans le téléphone uniquement (localStorage). Rien n'est envoyé ailleurs, sauf ce qu'il faut pour les rappels si on les active (voir notifications.js).
 // Les clés ne doivent pas changer d'une livraison à l'autre, sinon les données déjà notées seraient perdues.
 
 const CLE_PROFIL = 'kavana.profil';

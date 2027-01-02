@@ -29,6 +29,14 @@ export function Pastilles({ options, valeur, surChoix, format = (x) => x, nom, e
   </div>`;
 }
 
+/** Plusieurs choix possibles à la fois. choisis : { id: vrai ou faux } ; options : [[id, nom], …] */
+export function PastillesAChoix({ options, choisis, surChange, nom }) {
+  return html`<div role="group" aria-label=${nom} className="grid grid-cols-2 gap-2.5">
+    ${options.map(([id, titre]) => html`<button key=${id} type="button" aria-pressed=${Boolean(choisis[id])} onClick=${() => surChange(id, !choisis[id])}
+      className=${cx('pastille flex items-center justify-center gap-1.5 px-2', choisis[id] && 'pastille-active')}>${choisis[id] && html`<${IconeCoche} taille=${18} />`}${titre}</button>`)}
+  </div>`;
+}
+
 /** Deux vues côte à côte, en grand : options = [[id, nom], …] */
 export function SegmentsOnglet({ options, valeur, surChoix, nom }) {
   return html`<div role="radiogroup" aria-label=${nom} className=${cx('segments', options.length > 3 && 'segments-serres')}>
